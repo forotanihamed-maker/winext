@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>آزمایش تشخیص وضعیت بدن | وینکست</title><link rel="icon" href="./favicon.svg"><link rel="winext-pose-fixture" href="./qa/motion/clips/squat-two.mp4"></head>
+<body><main>
+<h1>آزمایش تشخیص وضعیت بدن</h1>
+<p>برای شمارش شنا، گوشی را روبه‌رو و نزدیک زمین ثابت بگذارید. شانه‌ها، مچ‌ها و لگن در کادر باشند. برای اسکات از پهلو بایستید و شانه تا مچ پا را در کادر نگه دارید. برای پلانکِ ساعد، دوربین را از پهلو در ارتفاع لگن بگذارید. با «شروع آزمون» ست را آغاز کنید و در پایان «توقف» را بزنید.</p>
+<fieldset id="settings"><label>ورودی <select id="source"><option value="pushup-camera">شمارش زندهٔ شنا با دوربین جلو</option><option value="pushup-suite">آزمون شش کلیپ شنا</option><option value="squat-camera">شمارش زندهٔ اسکات با دوربین</option><option value="squat-suite">آزمون چهار کلیپ اسکات</option><option value="plank-camera">زمان‌گیری زندهٔ پلانک با دوربین</option><option value="plank-suite">آزمون سه کلیپ پلانک</option><option value="suite">همهٔ کلیپ‌های تسک ۶</option><option value="camera">دوربین جلو · ۳۰ ثانیه</option></select></label>
+<label>نمونه در ثانیه <select id="rate"><option selected>5</option><option>10</option></select></label>
+<label>پردازنده <select id="delegate"><option>CPU</option><option>GPU</option></select></label>
+<label><input id="rtc" type="checkbox"> هم‌زمان با ارسال و دریافت ویدئو روی همین دستگاه</label></fieldset>
+<div class="actions"><button id="start">شروع آزمون</button><button id="stop" disabled>توقف</button><button id="save" disabled>دریافت گزارش JSON</button></div>
+<section id="pushup-panel" hidden><strong><span id="rep-label">شنای کامل</span> <b id="pushup-count">0</b></strong><span id="plank-best" hidden></span><p id="pushup-cue" role="status"></p></section>
+<p id="status" role="status">آماده</p><div class="stage"><video id="input" playsinline muted></video><canvas id="overlay" aria-label="نقاط بدن"></canvas></div>
+<output id="metrics"></output><section><h2>نتیجهٔ اجرا</h2><ol id="results"></ol></section>
+</main><script type="module" src="/src/pose/lab.ts"></script></body></html>

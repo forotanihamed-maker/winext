@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "units": "milliseconds from clip start; valid intervals are start-inclusive, end-exclusive",
+  "mediaRights": "DVIDS labels the source recordings public domain. Excerpts are muted, resized, and edited only as specified, for internal motion QA. https://www.dvidshub.net/about/copyright",
+  "sources": {
+    "navy": {
+      "title": "Push Up Demonstration",
+      "credit": "Navy Personnel Command / Andrea Perez",
+      "page": "https://www.dvidshub.net/video/283728/push-up-demonstration"
+    },
+    "squat": {
+      "title": "Body Weight Squat",
+      "credit": "USMC Training and Education Command / Matthew Holfinger",
+      "page": "https://www.dvidshub.net/video/548443/body-weight-squat"
+    },
+    "plank": {
+      "title": "Forearm Plank",
+      "credit": "301st Fighter Wing / Randall Moose",
+      "page": "https://www.dvidshub.net/video/825280/forearm-plank"
+    }
+  },
+  "cases": [
+    {
+      "id": "pushup-full",
+      "exercise": "pushup",
+      "label": "valid",
+      "source": "navy",
+      "sourceStartMs": 68900,
+      "edit": "Continuous front view; stable top, descent, bottom, full return before camera change.",
+      "durationMs": 4500,
+      "fps": 20,
+      "expected": {
+        "repTimesMs": [
+          4300
+        ],
+        "count": 1
+      },
+      "sha256": "cf8b47a5cc2f706fb2114fb866f605695fb96d45748e983aae6f39b8d18805b4"
+    },
+    {
+      "id": "pushup-bottom-hold",
+      "exercise": "pushup",
+      "label": "valid",
+      "source": "navy",
+      "sourceStartMs": 91500,
+      "edit": "Continuous frontal view, prolonged top and bottom; exactly one return.",
+      "durationMs": 5450,
+      "fps": 20,
+      "expected": {
+        "repTimesMs": [
+          5300
+        ],
+        "count": 1
+      },
+      "sha256": "5d4ddaff01d3167f725c37a3e81f111421be831598cc57a112be7425cf49cd7d"
+    },
+    {
+      "id": "pushup-unfinished",
+      "exercise": "pushup",
+      "label": "incomplete",
+      "source": "navy",
+      "sourceStartMs": 68900,
+      "edit": "Ends at depth, before returning up.",
+      "durationMs": 3550,
+      "fps": 20,
+      "expected": {
+        "repTimesMs": [],
+        "count": 0
+      },
+      "sha256": "7f48791d4a9fc4d9b6ff017541e6ffa9619c0d522084972398f851b42ddf4ed1"
+    },
+    {
+      "id": "pushup-start-low",
+      "exercise": "pushup",
+      "label": "incomplete",
+      "source": "navy",
+      "sourceStartMs": 43400,
+      "edit": "Begins at bottom; ascending and then holding the top cannot score.",
+      "durationMs": 3800,
+      "fps": 20,
+      "expected": {
+        "repTimesMs": [],
+        "count": 0
+      },
+      "sha256": "601fce515f2814ee3bd21d09bf8be5dde28271826088c6770c17a843d946ddeb"
+    },
+    {
+      "id": "pushup-zoom-only",
+      "exercise": "pushup",
+      "label": "invalid",
+      "source": "navy",
+      "sourceStartMs": 66500,
+      "edit": "Edited top hold: symmetric centre zoom in and out simulates an apparent change of shoulder width.",
+      "durationMs": 4000,
+      "fps": 20,
+      "expected": {
+        "repTimesMs": [],
+        "count": 0
+      },
+      "sha256": "bed0afea4a0eaaee57262fe0287fce5d005127aa66f6bb9df83a4b803bd8cca4"
+    },
+    {
+      "id": "squat-two",
+      "exercise": "squat",
+      "label": "valid",
+      "source": "squat",
+      "sourceStartMs": 15400,
+      "edit": "Two full squats with a stationary start and return to standing after each.",
+      "durationMs": 7400,
+      "fps": 20,
+      "expected": {
+        "repTimesMs": [
+          3750,
+          6750
+        ],
+        "count": 2
+      },
+      "sha256": "b69a7d1873b1d82ebf6cba8bb590e7126aaa844257311c41b7c76da30a7ae93a"
+    },
+    {
+      "id": "squat-unfinished",
+      "exercise": "squat",
+      "label": "incomplete",
+      "source": "squat",
+      "sourceStartMs": 15400,
+      "edit": "Ends at the bottom of the first squat.",
+      "durationMs": 2950,
+      "fps": 20,
+      "expected": {
+        "repTimesMs": [],
+        "count": 0
+      },
+      "sha256": "a8cf48e3ed5080725881c57b1dc52fcb942d4a9718580d5f6c0623f2016be4f2"
+    },
+    {
+      "id": "squat-hidden-legs",
+      "exercise": "squat",
+      "label": "invalid",
+      "source": "squat",
+      "sourceStartMs": 15400,
+      "edit": "Lower part of image masked throughout, concealing knees and feet.",
+      "durationMs": 7400,
+      "fps": 20,
+      "expected": {
+        "repTimesMs": [],
+        "count": 0
+      },
+      "sha256": "591b79cc61204a5a84b90fc10572b9b9db8914c62d1905709f89f91ae54340f3"
+    },
+    {
+      "id": "plank-hold",
+      "exercise": "plank",
+      "label": "valid",
+      "source": "plank",
+      "sourceStartMs": 10000,
+      "edit": "Continuous side view of forearm plank.",
+      "durationMs": 3000,
+      "fps": 20,
+      "expected": {
+        "validIntervalsMs": [
+          [
+            0,
+            3000
+          ]
+        ],
+        "longestMs": 3000,
+        "totalMs": 3000
+      },
+      "sha256": "133014ad42150b4f79e5a26e3f69230459537fa34faeda8031ae567952580425"
+    },
+    {
+      "id": "plank-interrupted",
+      "exercise": "plank",
+      "label": "incomplete",
+      "source": "plank",
+      "sourceStartMs": 10000,
+      "edit": "Frames 40 to 59 blacked out to simulate loss of tracking. Longest 3s, total 5s.",
+      "durationMs": 6000,
+      "fps": 20,
+      "expected": {
+        "validIntervalsMs": [
+          [
+            0,
+            2000
+          ],
+          [
+            3000,
+            6000
+          ]
+        ],
+        "longestMs": 3000,
+        "totalMs": 5000
+      },
+      "sha256": "b4bb1a5cf0497977921caf33fb551db1861617c76246d3f98c91fd2dbc6c05f2"
+    },
+    {
+      "id": "plank-wrong-view",
+      "exercise": "plank",
+      "label": "invalid",
+      "source": "plank",
+      "sourceStartMs": 55000,
+      "edit": "Frontal camera angle makes near-side shoulder/hip/ankle line unjudgeable.",
+      "durationMs": 3000,
+      "fps": 20,
+      "expected": {
+        "validIntervalsMs": [],
+        "longestMs": 0,
+        "totalMs": 0
+      },
+      "sha256": "95de5ee419be45a0302aef69600019ffe1c98f315cddc296287348ee7e34155f"
+    },
+    {
+      "id": "pushup-shallow-return",
+      "exercise": "pushup",
+      "label": "incomplete",
+      "source": "navy",
+      "sourceStartMs": 69200,
+      "edit": "Edited return: the first part of the descent followed by the same frames reversed. Returns to the top without reaching depth.",
+      "durationMs": 4600,
+      "fps": 20,
+      "expected": {
+        "repTimesMs": [],
+        "count": 0
+      },
+      "sha256": "a0527e347adb3e0599fb843b1ffb2c711d12de487d676db587fdf1f6ab323207"
+    },
+    {
+      "id": "squat-shallow-return",
+      "exercise": "squat",
+      "label": "incomplete",
+      "source": "squat",
+      "sourceStartMs": 15350,
+      "edit": "Edited return: the first part of the descent followed by the same frames reversed. Returns to the top without reaching depth.",
+      "durationMs": 4700,
+      "fps": 20,
+      "expected": {
+        "repTimesMs": [],
+        "count": 0
+      },
+      "sha256": "1e773bee4e6e2b65b01939af6e4a72bb940ff0437356371b95a73243b33b7cca"
+    }
+  ]
+}

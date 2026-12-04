@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' version '8.13.0' }
+
+android {
+    namespace 'ir.winext.posebench'
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    compileSdk 36
+    defaultConfig {
+        applicationId 'ir.winext.posebench'
+        minSdk 28
+        targetSdk 35
+    }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('poseAssets')
+    androidResources.noCompress += ['mp4', 'task']
+}
+
+def assets = tasks.register('preparePoseAssets', Sync) {
+    into layout.buildDirectory.dir('poseAssets')
+    from('../cases.json')
+    from('../clips') { into 'clips' }
+    from('../../../public/pose/pose_landmarker_lite.task')
+}
+tasks.named('preBuild').configure { dependsOn assets }
+dependencies { implementation 'com.google.mediapipe:tasks-vision:0.10.35' }

@@ -1,0 +1,259 @@
+{
+  "toleranceMs": 200,
+  "reference": "cases.json",
+  "runs": [
+    {
+      "device": "desktop",
+      "targetHz": 5,
+      "delegate": "CPU",
+      "started": "2026-12-03T21:23:30.458Z",
+      "cases": [
+        {
+          "id": "pushup-full",
+          "count": 1,
+          "repTimesMs": [
+            4250
+          ],
+          "trackingBreaks": 1,
+          "maxFrameGapMs": 650,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-bottom-hold",
+          "count": 1,
+          "repTimesMs": [
+            5250
+          ],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 400,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-unfinished",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 350,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-start-low",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 300,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-zoom-only",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 1,
+          "maxFrameGapMs": 350,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-shallow-return",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 500,
+          "matchesLabel": true
+        }
+      ]
+    },
+    {
+      "device": "desktop",
+      "targetHz": 10,
+      "delegate": "CPU",
+      "started": "2026-12-03T21:23:59.974Z",
+      "cases": [
+        {
+          "id": "pushup-full",
+          "count": 1,
+          "repTimesMs": [
+            4200
+          ],
+          "trackingBreaks": 1,
+          "maxFrameGapMs": 350,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-bottom-hold",
+          "count": 1,
+          "repTimesMs": [
+            5200
+          ],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 350,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-unfinished",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 350,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-start-low",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 500,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-zoom-only",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 1,
+          "maxFrameGapMs": 600,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-shallow-return",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 400,
+          "matchesLabel": true
+        }
+      ]
+    },
+    {
+      "device": "a73",
+      "targetHz": 5,
+      "delegate": "CPU",
+      "started": "2026-12-03T21:23:25.283Z",
+      "cases": [
+        {
+          "id": "pushup-full",
+          "count": 1,
+          "repTimesMs": [
+            4250
+          ],
+          "trackingBreaks": 1,
+          "maxFrameGapMs": 500,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-bottom-hold",
+          "count": 1,
+          "repTimesMs": [
+            5250
+          ],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 300,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-unfinished",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 300,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-start-low",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 250,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-zoom-only",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 1,
+          "maxFrameGapMs": 300,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-shallow-return",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 300,
+          "matchesLabel": true
+        }
+      ]
+    },
+    {
+      "device": "a73",
+      "targetHz": 10,
+      "delegate": "CPU",
+      "started": "2026-12-03T21:23:54.848Z",
+      "cases": [
+        {
+          "id": "pushup-full",
+          "count": 1,
+          "repTimesMs": [
+            4250
+          ],
+          "trackingBreaks": 1,
+          "maxFrameGapMs": 300,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-bottom-hold",
+          "count": 1,
+          "repTimesMs": [
+            5200
+          ],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 500,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-unfinished",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 300,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-start-low",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 250,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-zoom-only",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 1,
+          "maxFrameGapMs": 300,
+          "matchesLabel": true
+        },
+        {
+          "id": "pushup-shallow-return",
+          "count": 0,
+          "repTimesMs": [],
+          "trackingBreaks": 0,
+          "maxFrameGapMs": 300,
+          "matchesLabel": true
+        }
+      ]
+    }
+  ],
+  "liveInputTest": {
+    "source": "Chrome camera test device, looped pushup-full clip",
+    "stop": "manual after second rep; all MediaStream tracks ended",
+    "pushups": {
+      "count": 2,
+      "repTimesMs": [
+        4313,
+        8918
+      ],
+      "trackingBreaks": 0,
+      "maxFrameGapMs": 603
+    }
+  }
+}

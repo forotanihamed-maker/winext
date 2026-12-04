@@ -1,0 +1,7 @@
+WINEXT uses Google's MediaPipe Pose Landmarker Lite (BlazePose GHUM 3D), float16, revision 1.
+Publisher: Google. License: Apache License 2.0 (LICENSE.txt).
+Upstream: https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+Bundle SHA-256: 59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a
+Retrieved from a byte-identical copy in Endika/esku, public/models/pose_landmarker_lite.task.
+Reference digest: https://huggingface.co/litert-community/MediaPipe-PoseLandmarker-Lite
+The JS and WASM runtime comes from the pinned @mediapipe/tasks-vision npm package.

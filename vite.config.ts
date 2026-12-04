@@ -5,4 +5,5 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   base: "./",
   plugins: [react(), tailwindcss()],
+  build: { rollupOptions: { input: { app: "index.html", poseLab: "pose-lab.html" } } },
 });

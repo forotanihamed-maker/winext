@@ -16,3 +16,5 @@ npm run lint
 تصاویر و آیکون‌ها در `public/assets` و فونت‌های Vazirmatn در `src/assets/fonts` هستند.
 تصاویر و متن‌ها از پیش‌نمایش عمومی [aliibanisaeid/winext](https://github.com/aliibanisaeid/winext) گرفته شده‌اند؛ آن ریپو لایسنس ندارد،
 پس برای استفادهٔ عمومی/تجاری اجازهٔ صاحب اثر لازم است. فونت Vazirmatn تحت OFL است (`public/assets/OFL-Vazirmatn.txt`).
+
+نمونهٔ محلی تشخیص وضعیت بدن پس از اجرای Vite در مسیر /pose-lab.html در دسترس است. [گزارش تسک ۷ و روش آزمون](qa/motion/TASK07.md)

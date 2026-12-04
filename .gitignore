@@ -42,3 +42,18 @@ Desktop.ini
 *.njsproj
 *.sln
 *.sw?
+
+# Local client briefs and design references
+/docs/*.pdf
+/docs/*.jpg
+
+# Generated motion QA reports and Python bytecode
+winext-pose-report*.json
+__pycache__/
+*.pyc
+
+# Local PostgreSQL data and backups
+/pgdata/
+/backend/pgdata/
+*.dump
+*.backup
