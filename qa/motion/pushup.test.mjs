@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { PushupJudge } from "../../src/pose/pushup.ts";
+import { PushupJudge } from "../../web/src/pose/pushup.ts";
 
 // Frontal image: wrists stay on the floor, shoulders and hips move down together.
 function body(depth = 0, hipDepth = depth, zoom = 1) {

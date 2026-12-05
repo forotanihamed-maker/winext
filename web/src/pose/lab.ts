@@ -1,14 +1,14 @@
 import "./lab.css";
 import { PoseLandmarker, type NormalizedLandmark } from "@mediapipe/tasks-vision";
-import manifest from "../../qa/motion/cases.json";
+import manifest from "../../../qa/motion/cases.json";
 import { PushupJudge } from "./pushup";
 import { PlankJudge } from "./plank";
 import { SquatJudge } from "./squat";
 import { openModel } from "./model";
 import { localVideoLoad } from "./loopback";
 
-const urls = import.meta.glob<string>("../../qa/motion/clips/*.mp4", { eager: true, import: "default", query: "?url" });
-const clips = manifest.cases.map(c => ({ id: c.id, exercise: c.exercise, url: urls["../../qa/motion/clips/" + c.id + ".mp4"] }));
+const urls = import.meta.glob<string>("../../../qa/motion/clips/*.mp4", { eager: true, import: "default", query: "?url" });
+const clips = manifest.cases.map(c => ({ id: c.id, exercise: c.exercise, url: urls["../../../qa/motion/clips/" + c.id + ".mp4"] }));
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const video = el<HTMLVideoElement>("input");
 const overlay = el<HTMLCanvasElement>("overlay");

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { SquatJudge } from "../../src/pose/squat.ts";
+import { SquatJudge } from "../../web/src/pose/squat.ts";
 
 // Pixel and world coordinates here have the same aspect ratio. Depth offsets
 // between the shoulders represent a camera to the side of the athlete.

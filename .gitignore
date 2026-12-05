@@ -9,8 +9,7 @@ coverage/
 # Local environment and credentials
 .env
 .env.*
-!.env.example
-!.env.*.example
+!/backend/.env.example
 *.local
 *.key
 *.pem
@@ -18,6 +17,16 @@ coverage/
 *.pfx
 *.jks
 *.keystore
+*.p8
+*.mobileprovision
+key.properties
+keystore.properties
+.envrc
+.npmrc
+service-account*.json
+*-firebase-adminsdk-*.json
+.pgpass
+pgpass.conf
 
 # Logs and temporary files
 logs/
@@ -43,9 +52,16 @@ Desktop.ini
 *.sln
 *.sw?
 
-# Local client briefs and design references
-/docs/*.pdf
-/docs/*.jpg
+# Client briefs, designs, handoff and working copies (local only)
+/docs/
+/.local/
+/private/
+/secrets/
+uploads/
+backups/
+/artifacts/
+/test-results/
+/playwright-report/
 
 # Generated motion QA reports and Python bytecode
 winext-pose-report*.json
@@ -57,3 +73,24 @@ __pycache__/
 /backend/pgdata/
 *.dump
 *.backup
+*.zip
+*.7z
+*.rar
+/dump*.sql
+/*-dump.sql
+/backup*.sql
+*.sql.gz
+*.sql.bak
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Local Android tools, captures and release packages
+.gradle/
+local.properties
+*.apk
+*.aab
+*.apks
+*.ipa
+*.xcarchive/

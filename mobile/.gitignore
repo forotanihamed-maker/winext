@@ -1,0 +1,13 @@
+# Flutter development and Android build products
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+build/
+android/.cxx/
+android/captures/
+android/app/debug/
+android/app/profile/
+android/app/release/
+*.symbols
+*.split-debug-info
