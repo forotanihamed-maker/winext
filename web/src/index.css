@@ -5,4 +5,5 @@
 @import "./styles/home.css";
 @import "./styles/calm.css";
 @import "./styles/inner.css";
+@import "./styles/activities.css";
 @import "./styles/mobile.css" (hover: none) and (pointer: coarse);

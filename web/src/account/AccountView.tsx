@@ -24,7 +24,7 @@ const query = new URLSearchParams(location.search);
 const invite = query.get("room") ?? "";
 const afterLogin = query.get("next") === "duels" ? "?view=duels"+(/^[a-f0-9-]{36}$/i.test(invite) ? "&room="+invite : "") : "./";
 export default function AccountView({ destination }: { destination: string }) {
-  const guestPlanner = destination === "account" && <a className="account-skip" href="?view=personal">نظم شخصی بدون ورود</a>;
+  const guestPlanner = destination === "account" && <a className="account-skip" href="?view=activities">نظم شخصی بدون ورود</a>;
   const [step, setStep] = useState<Step>("loading");
   const [phone, setPhone] = useState("");
   const [challengeId, setChallengeId] = useState("");

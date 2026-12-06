@@ -17,10 +17,6 @@ export type SheetName =
   | "timer"
   | "mind"
   | "run"
-  | "disc-d"
-  | "disc-i"
-  | "disc-s"
-  | "disc-c"
   | "people";
 
 export type Ctx = {

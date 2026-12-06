@@ -6,6 +6,7 @@ import { Dock } from "./components/Dock";
 import { Sheet } from "./components/Sheet";
 import { CalmView } from "./views/CalmView";
 import { PersonalView } from "./personal/PersonalView";
+import { OrganizationView } from "./views/OrganizationView";
 import { HomeView } from "./views/HomeView";
 import {
   VIEW_TITLES,
@@ -33,6 +34,7 @@ export default function App() {
   const toastTimer = useRef<number | undefined>(undefined);
   const audioRef = useRef<HTMLAudioElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const winnerReturnUrl = useRef<string | null>(null);
 
   const solo = useSolo(view === "calm" || view === "mind" ? view : null);
 
@@ -55,7 +57,23 @@ export default function App() {
 
   const go = useCallback((to: string) => {
     const next = new URL(to, location.href);
-    if (next.href !== location.href) history.pushState(null, "", next);
+    if (next.href !== location.href) {
+      const current = readView();
+      const destination = next.searchParams.get("view");
+      if (current === "personal" && destination === "activities") {
+        if (history.state?.winnerParent) {
+          if (winnerReturnUrl.current) return;
+          winnerReturnUrl.current = next.href;
+          history.back();
+          return;
+        }
+        // Closing a bookmarked drawer must also work without a previous hub entry.
+        history.replaceState(null, "", next);
+      } else {
+        const fromActivities = current === "activities" && destination === "personal";
+        history.pushState(fromActivities ? { winnerParent: true } : null, "", next);
+      }
+    }
     const target = readView();
     setView(target);
     setSheet(null);
@@ -88,6 +106,11 @@ export default function App() {
   useEffect(() => {
     const onPopState = () => {
       const target = readView();
+      if (target === "activities" && winnerReturnUrl.current) {
+        // Carry the selected day onto the existing activities entry when closing the drawer.
+        history.replaceState(history.state, "", winnerReturnUrl.current);
+      }
+      winnerReturnUrl.current = null;
       setView(target);
       setSheet(null);
     };
@@ -130,7 +153,21 @@ export default function App() {
     [view, state, solo, save, go, link, openSheet, closeSheet, announce],
   );
 
-  if (view === "personal" || view === "routines") return <PersonalView ctx={ctx} />;
+  const guestPlanner = view === "activities" || view === "personal" || view === "routines";
+  useEffect(() => {
+    if (guestPlanner && import.meta.env.PROD && "serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("./planner-sw.js").catch(() => { /* Online use and IndexedDB remain available. */ });
+    }
+  }, [guestPlanner]);
+
+  if (guestPlanner) {
+    return <>
+      {view === "activities"
+        ? <main className="activity-stage"><OrganizationView ctx={ctx} /></main>
+        : <PersonalView ctx={ctx} />}
+      <Sheet name={sheet} ctx={ctx} />
+    </>;
+  }
 
   return (
     <div className="app-page">

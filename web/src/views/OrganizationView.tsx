@@ -1,92 +1,63 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "../components/Icon";
-import type { IconName } from "../components/Icon";
+import { AppHeader } from "../components/AppHeader";
 import { href } from "../lib/preview";
-import type { SheetName, ViewProps } from "../types";
+import type { ViewProps } from "../types";
 
-const DISC: { sheet: SheetName; letter: string; label: string; tone: string }[] = [
-  { sheet: "disc-d", letter: "D", label: "رهبری", tone: "var(--lime)" },
-  { sheet: "disc-i", letter: "I", label: "ارتباط", tone: "var(--orange)" },
-  { sheet: "disc-s", letter: "S", label: "همراهی", tone: "var(--mint)" },
-  { sheet: "disc-c", letter: "C", label: "دقت", tone: "var(--lilac)" },
-];
-
-const LINKS: { to?: string; sheet: SheetName; tile: string; icon: IconName; label: string }[] = [
-  { to: href("calm"), sheet: "personal", tile: "path-calm", icon: "lotus", label: "آرامش درونی" },
-  { to: href("personal"), sheet: "personal", tile: "path-account", icon: "list", label: "نظم شخصی" },
-  { to: href("mind"), sheet: "mind", tile: "path-mind", icon: "growth", label: "رشد ذهنی" },
-  { sheet: "run", tile: "path-run", icon: "run", label: "دویدن" },
-];
+const activities = {
+  D: { label: "نظم شخصی", view: "routines", icon: "list" },
+  I: { label: "دویدن", view: null, icon: "run" },
+  S: { label: "آرامش درونی", view: "calm", icon: "lotus" },
+  C: { label: "رشد ذهنی", view: "mind", icon: "growth" },
+} as const;
+type Shortcut = keyof typeof activities;
+const tileOrder: Shortcut[] = ["D", "S", "I", "C"];
+const letterOrder: Shortcut[] = ["D", "I", "S", "C"];
 
 export function OrganizationView({ ctx }: ViewProps) {
-  const { openSheet, link } = ctx;
+  const [lit, setLit] = useState<Shortcut | null>(null);
+  const timeout = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timeout.current), []);
+  const day = new URLSearchParams(location.search).get("day");
+  const suffix = day ? "&day=" + encodeURIComponent(day) : "";
+
+  function highlight(key: Shortcut) {
+    window.clearTimeout(timeout.current);
+    setLit(key);
+    timeout.current = window.setTimeout(() => setLit(null), key === "D" ? 5000 : 3000);
+  }
 
   return (
-    <div className="organization-view inner-view">
-      <h1 className="sr-only">نظم شخصی</h1>
-      <div className="organization-grid" dir="ltr">
-        {LINKS.map((item) => {
-          const content = (
-            <>
-              <Icon name={item.icon} />
-              <span dir="rtl">{item.label}</span>
-              <Icon name="right" className="path-arrow" />
-            </>
-          );
-          return item.to ? (
-            <a key={item.label} className={`organization-link ${item.tile}`} {...link(item.to)}>
-              {content}
-            </a>
-          ) : (
-            <button
-              key={item.label}
-              className={`organization-link ${item.tile}`}
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => openSheet(item.sheet)}
-            >
-              {content}
-            </button>
-          );
+    <div className="activity-page">
+      <AppHeader ctx={ctx} />
+      <h1 className="sr-only">فعالیت‌های نظم شخصی</h1>
+      <nav className="activity-grid" aria-label="حوزه‌های فعالیت" dir="ltr">
+        {tileOrder.map(key => {
+          const { label, icon, view } = activities[key];
+          const tile = { className: "activity-tile activity-" + key, "data-lit": lit === key || undefined };
+          const content = <><Icon name={icon} /><span dir="rtl">{label}</span><Icon name="right" /></>;
+          if (!view) return <button key={key} type="button" {...tile} disabled>{content}</button>;
+          const to = href(view) + (view === "routines" ? suffix : "");
+          return <a key={key} {...tile} {...ctx.link(to)}>{content}</a>;
         })}
+      </nav>
+      <div className="winner-entry">
+        <a className="icon-button" aria-label="باز کردن وینر" title="وینر" {...ctx.link(href("personal") + suffix)}>
+          <Icon name="left" />
+        </a>
       </div>
-      <section className="disc-card" aria-labelledby="disc-title">
-        <h2 id="disc-title">الگوهای رفتاری DISC</h2>
-        <div className="disc-grid" dir="ltr">
-          {DISC.map((item) => (
-            <button
-              key={item.sheet}
-              type="button"
-              aria-haspopup="dialog"
-              style={{ "--disc": item.tone } as CSSProperties}
-              onClick={() => openSheet(item.sheet)}
-            >
-              <b>{item.letter}</b>
-              <span dir="rtl">{item.label}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-      <div className="organization-actions" dir="ltr">
-        <button
-          className="secondary-button"
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => openSheet("people")}
-        >
-          <Icon name="people" />
-          <span dir="rtl">همراهان</span>
-        </button>
-        <button
-          className="secondary-button"
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => openSheet("reports")}
-        >
-          <Icon name="growth" />
-          <span dir="rtl">گزارش‌ها</span>
-        </button>
+      <div className="activity-letters" dir="ltr" role="group" aria-label="روشن کردن کادر فعالیت">
+        {letterOrder.map((key, index) => (
+          <button key={key} type="button" aria-label={key + "، " + activities[key].label}
+            aria-pressed={lit === key} style={{ backgroundPositionX: index * 100 / 3 + "%" }}
+            onClick={() => highlight(key)} />
+        ))}
       </div>
+      <div className="activity-tools" dir="ltr">
+        <button className="icon-button" type="button" disabled aria-label="همنورد من"><Icon name="people" /></button>
+        <button className="icon-button" type="button" disabled aria-label="رکوردها">R</button>
+      </div>
+      <div className="activity-current" aria-current="page"><Icon name="user" />نظم شخصی<Icon name="right" /></div>
     </div>
   );
 }

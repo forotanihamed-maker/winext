@@ -54,7 +54,9 @@
 .icon-button {
   position: relative;
   display: inline-grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
+  line-height: 1;
   flex: 0 0 auto;
   width: 44px;
   height: 44px;
@@ -66,6 +68,7 @@
   transition: background 0.18s ease, color 0.18s ease;
 }
 .icon-button svg {
+  display: block;
   width: 20px;
   height: 20px;
 }
@@ -79,35 +82,12 @@
   color: var(--lime);
 }
 .rank-button svg { width: 29px; height: 29px; filter: drop-shadow(0 0 4px #aaff335e); }
-.favorite-button {
-  border-color: transparent;
-  background: transparent;
-  color: #cacec6;
-}
-.favorite-button svg {
-  width: 26px;
-  height: 26px;
-}
-.favorite-button[aria-pressed="true"] {
-  color: #ff9da3;
-}
-.favorite-button[aria-pressed="true"] svg {
-  fill: currentColor;
-}
+.inbox-button { color: #e4e9ef; }
+.inbox-button svg { width: 26px; height: 26px; }
 .bell-button {
   color: #e3d9fb;
 }
 .bell-button svg { width: 28px; height: 28px; }
-.unread-dot {
-  position: absolute;
-  right: 9px;
-  top: 8px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--lilac);
-  box-shadow: 0 0 0 2px #24212c;
-}
 #main:focus {
   outline: none;
 }
@@ -147,7 +127,7 @@
   height: clamp(24px, 6.8cqi, 30px);
   color: var(--lime);
 }
-.dock-link:enabled:hover,
+.dock-link:is(a, :enabled):hover,
 .dock-link[aria-current="page"] {
   background: #dafa6915;
   color: var(--lime);
@@ -172,10 +152,18 @@
   line-height: 1;
   transition: background 0.18s ease;
 }
-.dock-main:enabled:hover {
+.dock-main:hover {
   background: #e8ff98;
 }
-body[data-view="organization"] .dock,
+@media (prefers-reduced-motion: no-preference) {
+  .dock-main[aria-current="page"], .activity-current[aria-current="page"] {
+    animation: current-page-glow 5s ease-out infinite;
+  }
+  @keyframes current-page-glow {
+    0%, 15%, 100% { outline: 2px solid transparent; outline-offset: 0; }
+    7% { outline: 2px solid #a9ec48a8; outline-offset: 3px; }
+  }
+}
 body[data-view="progress"] .dock {
   margin-top: 13px;
 }

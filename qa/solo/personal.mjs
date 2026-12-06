@@ -15,7 +15,8 @@ try {
   const btn=(name)=>page.getByRole("button",{name,exact:true});
   async function shot(n){if(process.env.SCREENSHOT_DIR){await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:join(process.env.SCREENSHOT_DIR,"planner-"+n+".png")})}}
   await page.goto(base.href);
-  await page.getByRole("link",{name:"نظم شخصی",exact:true}).first().click();
+  await page.locator(".dock").getByRole("link",{name:"نظم شخصی",exact:true}).click();
+  await page.getByRole("link",{name:"باز کردن وینر"}).click();
   await btn("افزودن هدف ماهانه").waitFor();
   await shot("16");
   const w = ()=>page.getByRole("button",{name:/^کار W، خانهٔ/});
@@ -85,6 +86,7 @@ try {
     await page.getByRole("link",{name:"اهداف و کارها"}).click();
   }
   await page.goto(new URL("?view=account&launch=pwa",base).href);
+  await page.getByRole("link",{name:"باز کردن وینر"}).click();
   await page.getByRole("button",{name:/^کار W،.*ویرایش آفلاین/}).waitFor();
   await ctx.setOffline(false);
   await page.goto(new URL("?view=mind",base).href);

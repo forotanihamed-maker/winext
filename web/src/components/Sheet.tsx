@@ -17,7 +17,7 @@ export function Sheet({ name, ctx }: { name: SheetName | null; ctx: Ctx }) {
   return (
     <dialog
       ref={dialogRef}
-      className="sheet"
+      className="sheet" data-panel={name ?? undefined}
       aria-labelledby="sheet-title"
       onClose={() => {
         if (name) ctx.closeSheet();

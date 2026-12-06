@@ -4,16 +4,26 @@
 }
 body:is([data-view="personal"],[data-view="routines"]) { background:#02050e; }
 .planner-stage { min-height:100svh; margin-inline:auto; }
-.drawer-stage { width:min(100%,54rem); background:#020510 url("../assets/planner/drawer-edge.webp") left top / 26% 100% no-repeat; }
+.drawer-stage { position:relative; isolation:isolate; width:min(100%,54rem); overflow-x:clip; background:#020510; }
+.winner-underlay { position:absolute; inset:0; z-index:-1; overflow:hidden; opacity:.34; pointer-events:none; }
+.winner-underlay .activity-page { height:100%; }
+@media (prefers-reduced-motion:no-preference) {
+  .planner-drawer { animation:winner-in .22s ease-out; }
+  @keyframes winner-in { from { transform:translateX(100%); } }
+}
 .planner-drawer { width:75%; min-height:100svh; padding:clamp(12px,2.4vw,25px); background:radial-gradient(ellipse at top,#071b3a 0,transparent 28%),linear-gradient(130deg,#010614,#010b1d 67%,#030714); border-inline-end:2px solid #1b53a8; border-radius:0 0 0 12px; box-shadow:-5px 0 18px #0066ff59; }
 .planner-nav,.planner-date,.section-title,.reminder-box header,.sleep-box header,.task-heading { display:flex; align-items:center; gap:12px; }
 .planner-nav { direction:ltr; justify-content:space-between; margin-bottom:clamp(12px,2vw,24px); }
 .planner-nav h1 { font-size:clamp(19px,3vw,30px); color:#bfefff; text-align:center; }
 .planner-nav p { text-align:center; color:#b0c1db; }
 .square-button,.planner-switch,.planner-date nav button,.section-title>button,.reminder-items button,.routine-actions button {
-  border:1px solid #2767c2; background:var(--panel); color:#72cfff; border-radius:10px; padding:5px 10px; box-shadow:var(--rim);
+  border:1px solid #2767c2; background:var(--panel); color:#72cfff; border-radius:10px; box-shadow:var(--rim);
 }
-.square-button { display:grid;place-items:center; width:clamp(36px,6vw,56px);height:clamp(36px,6vw,56px);font-size:1.55rem; }
+.planner-switch,.planner-date nav button:not(.icon-button),.reminder-items button,.routine-actions button { padding:5px 10px; }
+.planner-nav .square-button > svg,.dialog-close > svg { width: min(74%, 31px); height: min(74%, 31px); }
+.planner-date nav .icon-button,.section-title > .icon-button { width:34px; height:34px; }
+.planner-date nav .icon-button svg,.section-title > .icon-button svg { width:18px; height:18px; }
+.square-button { width:clamp(36px,6vw,56px);height:clamp(36px,6vw,56px);font-size:1.55rem; }
 .planner-switch { font-size:.86rem; }
 .planner-date { direction:ltr; margin:0 2% 5%; flex-wrap:wrap; }
 .planner-date>svg { padding:8px; width:clamp(44px,9vw,92px);height:auto; aspect-ratio:1;border:3px solid var(--cyan);color:var(--cyan);border-radius:50%;box-shadow:0 0 13px #008dff86; }
@@ -85,7 +95,8 @@ body:is([data-view="personal"],[data-view="routines"]) { background:#02050e; }
 .routine-card.night {grid-column:3;--tone:#448dff;--scene:url("../assets/planner/night.webp");}
 .routine-card h2 {display:flex;gap:6px;align-items:center;justify-content:center;}
 .routine-card h2 span,.sleep-times label {color:var(--tone);font-size:1.3em;}
-.edit-routine { border:1px solid currentColor; border-radius:5px; line-height:1; padding:2px; font-size:.8em; color:var(--tone); }
+.edit-routine { width:28px; height:28px; border:1px solid currentColor; border-radius:6px; color:var(--tone); }
+.edit-routine svg { width:16px; height:16px; }
 .routine-card p {margin:3px 0 8px;text-align:center;}
 .routine-card textarea {flex:1;border-color:color-mix(in srgb,var(--tone) 50%,#111f37);padding:8px 6px 45px;background:#030d1b var(--scene) center bottom / 100% auto no-repeat;resize:vertical;min-height:100px;font-size:clamp(12px,1.7vw,16px);}
 .routine-actions {text-align:center;}
@@ -123,7 +134,7 @@ body:is([data-view="personal"],[data-view="routines"]) { background:#02050e; }
   .drawer-stage .reminder-box .planner-primary { min-height:57px; }
 }
 @media (max-width:600px) {
-  .planner-drawer {width:96%;padding:12px;}
+  .planner-drawer {width:max(75%, min(calc(100% - 12px), 20rem));padding:12px;}
   .planner-date {gap:7px;}
   .routine-stage {padding:9px;}
   .routine-pair {grid-template-columns:minmax(0,1fr) 17% minmax(0,1fr);background-size:20% 90%;}

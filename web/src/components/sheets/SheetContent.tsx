@@ -7,7 +7,9 @@ export function SheetContent({ name, ctx }: { name: SheetName; ctx: Ctx }) {
   const { state, solo, view, save, closeSheet, announce } = ctx;
 
   switch (name) {
-    case "menu":
+    case "menu": {
+      const day = view === "routines" || view === "activities" ? new URLSearchParams(location.search).get("day") : null;
+      const activityUrl = href("activities") + (day ? "&day=" + encodeURIComponent(day) : "");
       return (
         <nav aria-label="مسیرهای منو">
           <a className="sheet-row" href="?view=profile"><Icon name="list" />ورود و پروفایل من</a>
@@ -17,16 +19,13 @@ export function SheetContent({ name, ctx }: { name: SheetName; ctx: Ctx }) {
               <span>{VIEW_TITLES[page]}</span>
             </a>
           ))}
-          <a className="sheet-row" {...ctx.link(href("personal"))}><Icon name="list" />نظم شخصی</a>
+          <a className="sheet-row" {...ctx.link(activityUrl)}><Icon name="list" />نظم شخصی</a>
           <button type="button" className="sheet-row" disabled><Icon name="target" />پیشرفت</button>
         </nav>
       );
+    }
     case "notifications":
-      return (
-        <>
-          <div className="sheet-row"><Icon name="lotus" />برای یک مکث کوتاه وقت بگذارید.</div>
-        </>
-      );
+      return <p>هنوز پیامی برای نمایش وجود ندارد.</p>;
     case "focus":
       return (
         <>

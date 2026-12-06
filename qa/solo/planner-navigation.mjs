@@ -1,0 +1,123 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE ?? "playwright");
+const base = new URL(process.argv[2] ?? "http://127.0.0.1:4371/");
+if (!["localhost", "127.0.0.1"].includes(base.hostname)) throw Error("Use a local build.");
+const browser = await chromium.launch(process.env.CHROME_PATH
+  ? { executablePath: process.env.CHROME_PATH }
+  : { channel: "chrome" });
+
+async function assertIconsCentered(page, selector = ".icon-button") {
+  const values = await page.locator(selector).evaluateAll(controls => controls.flatMap(control => {
+    const svg = control.querySelector("svg");
+    if (!svg || control.closest("[inert]") || !control.getClientRects().length) return [];
+    const frame = control.getBoundingClientRect();
+    const glyph = svg.getBoundingClientRect();
+    return [{
+      name: control.getAttribute("aria-label"),
+      dx: glyph.left + glyph.width / 2 - frame.left - frame.width / 2,
+      dy: glyph.top + glyph.height / 2 - frame.top - frame.height / 2,
+      width: glyph.width,
+      height: glyph.height,
+    }];
+  }));
+  assert.ok(values.length, "No visible controls matched " + selector);
+  for (const value of values) {
+    assert.ok(value.width > 0 && value.height > 0);
+    assert.ok(Math.max(Math.abs(value.dx), Math.abs(value.dy)) < 0.6, JSON.stringify(value));
+  }
+}
+
+async function checkGuestNavigation(width, height, touch) {
+  const page = await browser.newPage({
+    viewport: { width, height }, isMobile: touch, hasTouch: touch, reducedMotion: "reduce",
+  });
+  const button = name => page.getByRole("button", { name, exact: true });
+  const link = name => page.getByRole("link", { name, exact: true });
+
+  await page.goto(base.href);
+  await assertIconsCentered(page, ".app-header .icon-button");
+  await button("صندوق پیام‌ها").click();
+  await page.getByRole("dialog", { name: "صندوق پیام‌ها" }).waitFor();
+  await assertIconsCentered(page, "dialog .icon-button");
+  await page.keyboard.press("Escape");
+  await button("منو").click();
+  const menu = page.getByRole("dialog", { name: "منوی پروفایل" });
+  const rect = await menu.boundingBox();
+  assert.ok(rect && rect.x < 1 && rect.width <= width * .5 + 1 && rect.width > 0);
+  await menu.getByRole("button", { name: "بستن", exact: true }).click();
+
+  await page.locator(".pathway-list").getByRole("link", { name: "نظم شخصی", exact: true }).click();
+  await page.locator(".sleep-times").waitFor();
+  await assertIconsCentered(page);
+  await button("ویرایش روتین صبح").click();
+  const routineText = page.getByRole("textbox", { name: "روتین صبح", exact: true });
+  assert.equal(await routineText.evaluate(el => el === document.activeElement), true);
+  await button("منو").click();
+  await page.getByRole("dialog", { name: "منوی پروفایل" }).getByRole("link", { name: "نظم شخصی" }).click();
+  await page.getByRole("navigation", { name: "حوزه‌های فعالیت" }).waitFor();
+  await assertIconsCentered(page);
+  if (width === 683 && process.env.SCREENSHOT_DIR) {
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: join(process.env.SCREENSHOT_DIR, "activity-hub.png") });
+  }
+  await link("باز کردن وینر").click();
+  await page.getByRole("heading", { name: "وینر", exact: true }).waitFor();
+  await assertIconsCentered(page);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Drawer overflows");
+  await button("روز قبل").click();
+  const selectedDay = new URL(page.url()).searchParams.get("day");
+  assert.ok(selectedDay);
+  await button("افزودن هدف ماهانه").click();
+  await assertIconsCentered(page, "dialog .dialog-close");
+  await button("بستن پنجره").click();
+  await link("بستن وینر و بازگشت به فعالیت‌ها").click();
+  await page.waitForURL(/view=activities/);
+  assert.equal(new URL(page.url()).searchParams.get("day"), selectedDay);
+  await page.goBack();
+  await page.waitForURL(/view=routines/);
+
+  for (const view of ["calm", "mind"]) {
+    await page.goto(new URL("?view=" + view, base).href);
+    await page.locator(".sound-button").waitFor();
+    await assertIconsCentered(page);
+  }
+  await page.close();
+}
+
+try {
+  const viewports = [
+    [500, 572, false], [390, 844, true], [320, 568, true],
+    [844, 390, true], [683, 1024, false], [1366, 768, false],
+  ];
+  for (const viewport of viewports) await checkGuestNavigation(...viewport);
+
+  const page = await browser.newPage();
+  const start = new Date("2026-12-07T10:00:00Z");
+  await page.clock.install({ time: start });
+  await page.goto(new URL("?view=activities", base).href);
+  await page.clock.pauseAt(new Date(start.getTime() + 60000));
+  for (const [key, duration] of [["D", 5000], ["I", 3000], ["S", 3000], ["C", 3000]]) {
+    await page.getByRole("button", { name: new RegExp("^" + key + "،") }).click();
+    const target = page.locator(".activity-" + key);
+    assert.equal(await target.getAttribute("data-lit"), "true");
+    assert.equal(await page.locator(".activity-tile[data-lit]").count(), 1);
+    await page.clock.fastForward(duration - 1);
+    assert.equal(await target.getAttribute("data-lit"), "true");
+    await page.clock.fastForward(1);
+    await page.locator(".activity-tile[data-lit]").waitFor({ state: "detached" });
+    assert.equal(new URL(page.url()).searchParams.get("view"), "activities");
+  }
+
+  await page.goto(new URL("?view=personal&day=2026-12-05", base).href);
+  await page.getByRole("link", { name: "بستن وینر و بازگشت به فعالیت‌ها" }).click();
+  assert.equal(new URL(page.url()).searchParams.get("day"), "2026-12-05");
+  await page.getByRole("link", { name: "باز کردن وینر" }).click();
+  assert.equal(new URL(page.url()).searchParams.get("day"), "2026-12-05");
+  console.log("Passed icon center checks at six viewports, menu, guest navigation, drawer close/Back, selected day and four DISC timers.");
+} finally {
+  await browser.close();
+}

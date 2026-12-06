@@ -28,6 +28,7 @@ export type IconName =
   | "search"
   | "bag"
   | "duel"
+  | "pencil"
   | "plus";
 
 type IconProps = {

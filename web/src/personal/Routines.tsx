@@ -1,3 +1,4 @@
+import { Icon } from "../components/Icon";
 import { useRef, useState } from "react";
 import { faNumber } from "../lib/preview";
 import { sleepMinutes } from "./planner";
@@ -9,7 +10,7 @@ function RoutineCard({morning,value,future,save}:{morning:boolean;value:Routine;
   const input=useRef<HTMLTextAreaElement>(null);
   const title=morning?"روتین صبح":"روتین شب";
   return <section className={"routine-card "+(morning?"morning":"night")}>
-    <h2><span aria-hidden="true">{morning?"☼":"☾"}</span>{title}<button type="button" className="edit-routine" aria-label={"ویرایش "+title} onClick={()=>input.current?.focus()}>✎</button></h2>
+    <h2><span aria-hidden="true">{morning?"☼":"☾"}</span>{title}<button type="button" className="icon-button edit-routine" aria-label={"ویرایش "+title} onClick={()=>input.current?.focus()}><Icon name="pencil"/></button></h2>
     <p>{morning?"انرژی، تمرکز، شروع عالی":"آرامش، بازگشت، فردا بهتر"}</p>
     <textarea ref={input} aria-label={title} value={text} onChange={e=>setText(e.target.value)} maxLength={1500} placeholder={title+" خود را اینجا بنویسید…"}/>
     <div className="routine-actions">

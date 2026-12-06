@@ -1,4 +1,4 @@
-export type View = "home" | "calm" | "mind" | "personal" | "routines";
+export type View = "home" | "calm" | "mind" | "activities" | "personal" | "routines";
 
 export type PreviewState = {
   favorite: boolean;
@@ -14,7 +14,8 @@ export type PreviewState = {
 
 export const VIEW_TITLES: Record<View, string> = {
   home: "خانه",
-  personal: "نظم شخصی",
+  activities: "نظم شخصی",
+  personal: "وینر",
   routines: "روتین و خواب",
   calm: "آرامش درونی",
   mind: "رشد ذهنی",
@@ -60,7 +61,7 @@ export const faTime = new Intl.NumberFormat("fa-IR", { minimumIntegerDigits: 2, 
 
 export function readView(): View {
   const requested = new URLSearchParams(location.search).get("view");
-  return requested === "calm" || requested === "mind" || requested === "personal" || requested === "routines" ? requested : "home";
+  return requested && Object.hasOwn(VIEW_TITLES, requested) ? requested as View : "home";
 }
 
 export function href(view: View) {

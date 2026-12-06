@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { OrganizationView } from "../views/OrganizationView";
 import { Icon } from "../components/Icon";
 import { faNumber, href } from "../lib/preview";
 import type { ViewProps } from "../types";
@@ -37,9 +38,6 @@ export function PersonalView({ctx}:ViewProps) {
     catch{setError("خواندن برنامه از حافظهٔ دستگاه ممکن نشد.")}
   },[]);
   useEffect(()=>{
-    if (import.meta.env.PROD && "serviceWorker" in navigator) {
-      void navigator.serviceWorker.register("./planner-sw.js").catch(()=>{/* Guest data remains available in IndexedDB. */});
-    }
     const refresh=()=>{setNow(new Date());void load()};
     const start=window.setTimeout(refresh,0);
     const timer=window.setInterval(()=>setNow(new Date()),15000);
@@ -60,7 +58,7 @@ export function PersonalView({ctx}:ViewProps) {
   function selectDay(next:string|null){
     setPicked(next);setEditor(null);const url=new URL(location.href);
     if(next)url.searchParams.set("day",next);else url.searchParams.delete("day");
-    history.replaceState(null,"",url);
+    history.replaceState(history.state,"",url);
   }
   function edit(next: Editor) {
     // An open editor belongs to the day on which it was opened, even across midnight.
@@ -76,19 +74,25 @@ export function PersonalView({ctx}:ViewProps) {
   const date=localDate(day);
   const dayName=date.toLocaleDateString("fa-IR",{weekday:"long"});
   return <main className={"planner-stage "+(routines?"routine-stage":"drawer-stage")} dir="rtl">
+    {!routines && <div className="winner-underlay" aria-hidden="true" inert><OrganizationView ctx={ctx}/></div>}
     <article className={routines?"routine-page":"planner-drawer"}>
-      <header className="planner-nav"><a className="square-button" {...ctx.link(routines?href("personal")+(picked?"&day="+picked:""):href("home"))} aria-label={routines?"بازگشت به نظم شخصی":"بازگشت به خانه"}><Icon name={routines?"menu":"close"}/></a>
-        <div><h1>نظم شخصی</h1>{routines&&<p>ساختن نسخهٔ بهتر خودت</p>}</div>
+      <header className="planner-nav">
+        {routines ? (
+          <button type="button" className="icon-button square-button" aria-label="منو" aria-haspopup="dialog" onClick={()=>ctx.openSheet("menu")}><Icon name="menu"/></button>
+        ) : (
+          <a className="icon-button square-button" aria-label="بستن وینر و بازگشت به فعالیت‌ها" {...ctx.link(href("activities")+(picked?"&day="+picked:""))}><Icon name="close"/></a>
+        )}
+        <div><h1>{routines?"نظم شخصی":"وینر"}</h1>{routines&&<p>ساختن نسخهٔ بهتر خودت</p>}</div>
         <a className="planner-switch" {...ctx.link(route)}>{routines?"اهداف و کارها":"روتین و خواب"}</a>
       </header>
       <div className="planner-date">
         <Icon name="user"/><div><strong>{faNumber.format(Number(jalaliDate(new Date(day+"T12:00:00Z")).slice(-2)))}</strong><span>{dayName}<br/>{date.toLocaleDateString("fa-IR",{month:"long",year:"numeric"})}</span></div>
-        <nav aria-label="روز برنامه"><button aria-label="روز قبل" onClick={()=>selectDay(shiftDay(day,-1))}>‹</button><button onClick={()=>selectDay(null)}>امروز</button><button aria-label="روز بعد" onClick={()=>selectDay(shiftDay(day,1))}>›</button></nav>
+        <nav aria-label="روز برنامه"><button className="icon-button" aria-label="روز قبل" onClick={()=>selectDay(shiftDay(day,-1))}><Icon name="left"/></button><button onClick={()=>selectDay(null)}>امروز</button><button className="icon-button" aria-label="روز بعد" onClick={()=>selectDay(shiftDay(day,1))}><Icon name="right"/></button></nav>
       </div>
       {error&&<p role="alert">{error} <button onClick={()=>void load()}>تلاش دوباره</button></p>}
       {!ready&&!error&&<p role="status">در حال خواندن برنامه…</p>}
       {ready && (routines?<Routines day={day} records={records} future={day>today} save={save}/>:<>
-        <section className="goal-section"><header className="section-title"><h2><Icon name="target"/> اهداف ماهانه</h2><span/><button aria-label="افزودن هدف ماهانه" onClick={()=>edit({kind:"goal",existing:false,goal:{kind:"goal",key:"goal:"+month+":"+crypto.randomUUID(),title:"",image:"",target:15}})}>＋</button></header>
+        <section className="goal-section"><header className="section-title"><h2><Icon name="target"/> اهداف ماهانه</h2><span/><button className="icon-button" aria-label="افزودن هدف ماهانه" onClick={()=>edit({kind:"goal",existing:false,goal:{kind:"goal",key:"goal:"+month+":"+crypto.randomUUID(),title:"",image:"",target:15}})}><Icon name="plus"/></button></header>
           {goals.map((goal,i)=>{
             const count=records.filter(r=>r.kind==="mark"&&r.key.startsWith("mark:"+goal.key+":")).length;
             return <button key={goal.key} className="goal-row" style={{"--tone":accents[i%3]} as React.CSSProperties} onClick={()=>edit({kind:"goal",goal,existing:true})}>

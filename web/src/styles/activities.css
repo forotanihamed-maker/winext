@@ -1,0 +1,84 @@
+.activity-stage {
+  max-width: 54rem;
+  margin-inline: auto;
+}
+body[data-view="activities"] { background: #02060e; }
+.activity-page {
+  display: grid;
+  grid-template-rows: auto auto minmax(100px, 1fr) auto auto minmax(74px, 1fr);
+  width: 100%;
+  min-height: min(100svh, 64rem);
+  gap: clamp(8px, 1.8vw, 16px);
+  padding: clamp(8px, 2vw, 16px);
+  container-type: inline-size;
+  color: #f0f7fd;
+  background: linear-gradient(180deg, #01040ad9, transparent 45%, #02060cb3),
+    url("../assets/planner/activities-sky.webp") center / cover, #030811;
+}
+.activity-page .app-header { padding: 0; gap: clamp(5px, 1.5cqi, 12px); }
+.activity-page .header-brand { flex: 1; justify-content: space-between; }
+.activity-page .wordmark { font-size: clamp(26px, 6.9cqi, 47px); }
+.activity-page .wordmark small { color: #b6ed32; }
+.activity-page .app-header .icon-button svg { width: clamp(21px, 5cqi, 34px); height: auto; aspect-ratio: 1; }
+.activity-page .icon-button, .activity-current, .activity-tile {
+  border: 1px solid #4582a9;
+  border-radius: clamp(12px, 3cqi, 20px);
+  background: linear-gradient(150deg, #0d2539, #020914 65%, #0e2429);
+  box-shadow: inset 0 1px 5px #8cd6ff40;
+}
+.activity-page .app-header .icon-button {
+  width: clamp(38px, 11cqi, 68px);
+  height: clamp(38px, 10cqi, 62px);
+}
+.activity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(7px, 2cqi, 15px); }
+.activity-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 6px clamp(6px, 2cqi, 14px);
+  min-height: clamp(52px, 13.7cqi, 88px);
+  color: #e4edf5;
+  font-size: clamp(13px, 3.8cqi, 26px);
+  font-weight: 700;
+}
+.activity-tile > svg:first-child { width: clamp(25px, 7cqi, 48px); height: auto; aspect-ratio: 1; color: #a3dc52; }
+.activity-I > svg:first-child, .activity-S > svg:first-child { color: #3ebcf9; }
+.activity-tile > svg:last-child { color: #afdb5b; }
+.activity-tile[data-lit] { outline: 2px solid #ceff47; background: #25482a; box-shadow: 0 0 15px #8adf4566; }
+.winner-entry { display: flex; align-items: end; padding-bottom: 5cqi; }
+.winner-entry .icon-button {
+  width: clamp(38px, 8cqi, 55px);
+  height: clamp(38px, 8cqi, 55px);
+  border-radius: 50%;
+  border-color: #a8cd4c;
+  color: #c5f448;
+}
+.activity-letters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.activity-letters button {
+  width: 100%;
+  aspect-ratio: 166/156;
+  background: transparent url("../assets/planner/disc-letters.webp") 0 center / 400% 100% no-repeat;
+}
+.activity-tools { display: flex; justify-content: space-between; }
+.activity-tools .icon-button { width: clamp(42px, 12cqi, 82px); height: clamp(40px, 11cqi, 76px); }
+.activity-tools button:first-child { color: #6cc0fa; }
+.activity-tools svg { width: clamp(25px, 7cqi, 44px); height: auto; aspect-ratio: 1; }
+.activity-tools button:last-child { font: bold clamp(22px, 6cqi, 42px)/1 Arial, sans-serif; color: #f2687a; }
+.activity-current {
+  align-self: center;
+  justify-self: center;
+  width: 72%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9%;
+  direction: ltr;
+  font-size: clamp(15px, 3.8cqi, 26px);
+  min-height: clamp(46px, 12cqi, 80px);
+}
+.activity-current svg { color: #32b3ff; width: clamp(23px, 5.2cqi, 36px); height: auto; aspect-ratio: 1; }
+.activity-current svg:last-child { width: clamp(16px, 3.5cqi, 23px); }
+.activity-tile:disabled,
+.activity-tools button:disabled, .activity-page .rank-button:disabled { opacity: .65; }
