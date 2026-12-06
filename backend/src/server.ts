@@ -1,3 +1,4 @@
+import { attachDuelChannel } from "./duel-channel.ts";
 import { handleAccess } from "./access-http.ts";
 import { createServer } from "node:http";
 import type { Pool } from "pg";
@@ -11,7 +12,7 @@ import { kavenegarSender } from "./sms.ts";
 export function createApi(pool: Pool, authenticate: Authenticate = req => sessionUser(pool, req),
     options: AuthOptions = { otpSecret: process.env.OTP_SECRET,
       sendCode: kavenegarSender(process.env.KAVENEGAR_API_KEY, process.env.KAVENEGAR_TEMPLATE) }) {
-  return createServer(async (req, res) => {
+  const server = createServer(async (req, res) => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");
     const path = req.url?.split("?")[0] ?? "";
@@ -24,7 +25,7 @@ export function createApi(pool: Pool, authenticate: Authenticate = req => sessio
       return;
     }
     if (path !== "/health") {
-      await handleDuel(req, res, pool, authenticate);
+      await handleDuel(req, res, pool, authenticate, changed);
       return;
     }
     if (req.method !== "GET") {
@@ -38,4 +39,6 @@ export function createApi(pool: Pool, authenticate: Authenticate = req => sessio
       res.writeHead(503).end(JSON.stringify({ status: "unavailable", database: "disconnected" }));
     }
   });
+  const changed = attachDuelChannel(server,pool,authenticate);
+  return server;
 }

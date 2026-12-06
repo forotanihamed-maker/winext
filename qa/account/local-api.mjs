@@ -22,8 +22,10 @@ const port = Number(process.env.QA_API_PORT ?? 3001);
 const server = createApi(pool, undefined, {
   otpSecret: randomBytes(32).toString("hex"),
   sendCode: async (phone, code) => {
-    if (phone !== "+989990000001") throw new Error("Unexpected test recipient");
-    await writeFile(new URL("latest-code.txt", mailbox), code, { mode: 0o600 });
+    const file = phone === "+989990000001" ? "latest-code.txt" :
+      phone === "+989990000002" ? "guest-code.txt" : null;
+    if (!file) throw new Error("Unexpected test recipient");
+    await writeFile(new URL(file, mailbox), code, { mode: 0o600 });
   },
 });
 server.listen(port, "127.0.0.1", () =>

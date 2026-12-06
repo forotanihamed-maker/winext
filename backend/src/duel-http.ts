@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Pool } from "pg";
+import { roundClock } from "./duel-clock.ts";
 import { cancelWaiting, acceptDuel, createDuel, DuelError } from "./duels.ts";
 import type { LobbyRules } from "./duels.ts";
 
@@ -27,23 +28,30 @@ async function readRules(req: IncomingMessage) {
 }
 
 const statuses: Record<string, number> = {
-  room_closed: 409, time_passed: 400, invalid_rules: 400, invalid_id: 400, unauthenticated: 401, unknown_actor: 401,
+  round_not_open: 409, invalid_round: 400, round_out_of_order: 409, room_closed: 409, time_passed: 400, invalid_rules: 400, invalid_id: 400, unauthenticated: 401, unknown_actor: 401,
   duel_not_found: 404, duel_id_conflict: 409, self_accept: 409, duel_full: 409,
   body_too_large: 413, json_required: 415,
 };
 
-export async function handleDuel(req: IncomingMessage, res: ServerResponse, pool: Pool, authenticate: Authenticate) {
+export async function handleDuel(req: IncomingMessage, res: ServerResponse, pool: Pool, authenticate: Authenticate,
+    onChange: (state: Awaited<ReturnType<typeof roundClock>>["state"]) => void) {
   const [path, query] = (req.url ?? "/").split("?",2);
+  const clock = /^\/duels\/([^/]+)\/clock(?:\/([1-9]\d{0,2})\/ready)?$/.exec(path);
   const lobby = path === "/duels";
   const match = /^\/duels\/([^/]+)(?:\/(accept|cancel|preview))?$/.exec(path);
-  if (!match && !lobby) { res.writeHead(404).end(JSON.stringify({error:"not_found"})); return; }
-  const id = match?.[1].toLowerCase() ?? "", action = match?.[2];
-  const allowed = lobby || action === "preview" ? ["GET"] : action ? ["POST"] : ["PUT","GET"];
+  if (!match && !lobby && !clock) { res.writeHead(404).end(JSON.stringify({error:"not_found"})); return; }
+  const id = (clock?.[1] ?? match?.[1] ?? "").toLowerCase(), action = match?.[2];
+  const allowed = clock ? [clock[2] ? "POST" : "GET"] : lobby || action === "preview" ? ["GET"] : action ? ["POST"] : ["PUT","GET"];
   if (!allowed.includes(req.method ?? "")) { res.writeHead(405,{Allow:allowed.join(", ")}).end(); return; }
   try {
     if (!lobby && !uuid.test(id)) throw new DuelError("invalid_id");
     const actor = (await authenticate(req))?.toLowerCase();
     if (!actor || !uuid.test(actor)) throw new DuelError("unauthenticated");
+    if (clock) {
+      const {state,changed} = await roundClock(pool,id,actor,clock[2] ? Number(clock[2]) : undefined);
+      if (changed) onChange(state);
+      res.writeHead(200).end(JSON.stringify(state)); return;
+    }
     if (lobby || action === "preview") {
       const exercise = new URLSearchParams(query).get("exercise");
       if (exercise && !["push_up","squat","plank"].includes(exercise)) throw new DuelError("invalid_rules");

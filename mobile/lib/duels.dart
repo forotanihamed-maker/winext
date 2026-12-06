@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'account_api.dart';
+import 'round_clock.dart';
 
 const moves = {'push_up': 'شنا سوئدی', 'plank': 'پلانک', 'squat': 'اسکات'};
 const states = {
@@ -332,6 +333,14 @@ class _DuelLobbyState extends State<DuelLobby> {
       ),
       Text(timeLabel(context, r['scheduledAt'])),
       Text(states[r['status']]!),
+      if (r['status'] == 'paired' && r['seat'] != null)
+        RoundClock(
+          key: ValueKey(roomId),
+          api: widget.api,
+          id: roomId!,
+          seat: r['seat'],
+          token: widget.token,
+        ),
       if (r['status'] == 'waiting' && r['seat'] == null)
         FilledButton(
           onPressed: busy

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { accountApi, RequestError } from "../account/api";
 import "./duels.css";
+import { RoundClock } from "./RoundClock";
 
 const art = import.meta.glob<string>("../../../mobile/assets/duels/*.webp", {eager:true,import:"default",query:"?url"});
 const image = (name:string) => art["../../../mobile/assets/duels/"+name+".webp"];
@@ -89,6 +90,7 @@ export default function DuelView() {
     </form> : roomId ? <section className="duel-form"><h1>{room?.seat?"اتاق انتظار دوئل":"دعوت به دوئل"}</h1>
       {room ? <><img className="duel-hero" src={image("arena")} alt=""/><h2>{moves[room.exercise]}</h2>
       <p>{fa(room.roundCount)} راند · هر راند {fa(room.roundSeconds)} ثانیه</p><p>{startTime(room)}</p><p role="status">{statuses[room.status]}</p>
+      {room.status==="paired" && room.seat && <RoundClock key={room.id} id={room.id} seat={room.seat}/>}
       {!room.seat && room.status==="waiting" && <button className="duel-primary" disabled={busy} onClick={()=>void act(()=>accept(room.id))}>پذیرفتن</button>}
       {room.seat==="host" && room.status==="waiting" && <><label>کد دعوت<input readOnly dir="ltr" value={room.id} onFocus={e=>e.target.select()}/></label><button onClick={()=>void act(async()=>{await navigator.clipboard.writeText(location.href);setCopied(true);})}>{copied?"لینک کپی شد":"کپی لینک دعوت"}</button>
       <button disabled={busy} onClick={()=>void act(async()=>{await accountApi("/duels/"+room.id+"/cancel","POST");location.replace(lobbyUrl);})}>لغو دوئل</button></>}

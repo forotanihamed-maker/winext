@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 class AccountError implements Exception {
@@ -28,12 +29,7 @@ class AccountApi {
     'WINEXT_API_URL',
     defaultValue: kDebugMode ? 'http://127.0.0.1:3001' : '',
   );
-  Future<Map<String, dynamic>> request(
-    String path, {
-    String method = 'GET',
-    String? token,
-    Map<String, dynamic>? data,
-  }) async {
+  Uri endpoint(String path) {
     final uri = Uri.tryParse('$origin$path');
     if (uri == null ||
         uri.host.isEmpty ||
@@ -43,6 +39,16 @@ class AccountApi {
                 ['127.0.0.1', '10.0.2.2', 'localhost'].contains(uri.host)))) {
       throw const AccountError('configuration');
     }
+    return uri;
+  }
+
+  Future<Map<String, dynamic>> request(
+    String path, {
+    String method = 'GET',
+    String? token,
+    Map<String, dynamic>? data,
+  }) async {
+    final uri = endpoint(path);
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 10);
     try {
@@ -55,9 +61,9 @@ class AccountApi {
           req.add(utf8.encode(jsonEncode(data)));
         }
         final response = await req.close();
-        final value =
-            jsonDecode(await response.transform(utf8.decoder).join())
-                as Map<String, dynamic>;
+        final value = jsonDecode(
+          await response.transform(utf8.decoder).join(),
+        ) as Map<String, dynamic>;
         if (response.statusCode < 200 || response.statusCode >= 300) {
           throw AccountError(value['error'] as String? ?? 'server');
         }

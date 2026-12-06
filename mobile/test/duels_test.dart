@@ -5,6 +5,9 @@ import 'package:winext_mobile/duels.dart';
 
 class LobbyApi extends AccountApi {
   String? created;
+  int? start;
+  @override
+  Uri endpoint(String path) => throw const AccountError('fixture');
   final room = <String, dynamic>{
     'exercise': 'plank',
     'hostName': 'مربی',
@@ -29,6 +32,17 @@ class LobbyApi extends AccountApi {
       room.addAll({'id': created, 'seat': 'host'});
       return room;
     }
+    if (path.endsWith('/1/ready')) start = 103000;
+    if (path.contains('/clock'))
+      return {
+        'round': 1,
+        'serverNow': 100000,
+        'readyOpensAt': 0,
+        'hostReady': true,
+        'guestReady': start != null,
+        'startsAt': start,
+        'endsAt': start == null ? null : start! + 60000,
+      };
     if (path.endsWith('/preview')) return room;
     if (path.endsWith('/accept')) {
       room['seat'] = 'guest';
@@ -79,6 +93,8 @@ void main() {
     await tester.pumpAndSettle();
     await tap('پذیرفتن');
     expect(find.text('هر دو جایگاه تکمیل شد'), findsOneWidget);
+    await tap('من آماده‌ام');
+    expect(find.textContaining('شروع راند تا'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }
