@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import {createRequire} from "node:module";
+import {join} from "node:path";
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE??"playwright");
+const base=new URL(process.argv[2]??"http://127.0.0.1:4371/");
+if(!["localhost","127.0.0.1"].includes(base.hostname)) throw Error("Use a local build.");
+const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:"chrome"});
+try {
+  const ctx=await browser.newContext({viewport:{width:853,height:1280},timezoneId:"Asia/Tehran"});
+  const errors=[];
+  ctx.on("request",r=>{if(new URL(r.url()).pathname.includes("/api/")) errors.push(r.url())});
+  const page=await ctx.newPage();
+  page.on("pageerror",e=>errors.push(e.message));
+  const btn=(name)=>page.getByRole("button",{name,exact:true});
+  async function shot(n){if(process.env.SCREENSHOT_DIR){await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:join(process.env.SCREENSHOT_DIR,"planner-"+n+".png")})}}
+  await page.goto(base.href);
+  await page.getByRole("link",{name:"نظم شخصی",exact:true}).first().click();
+  await btn("افزودن هدف ماهانه").waitFor();
+  await shot("16");
+  const w = ()=>page.getByRole("button",{name:/^کار W، خانهٔ/});
+  await w().click();
+  await page.getByLabel("کاری که انجام می‌دهم").fill("تمرین ورزشی صبحگاهی");
+  await page.getByLabel("زمان انجام (اختیاری)").fill("07:15");
+  await shot("17");
+  await btn("✓ ثبت").click();
+  await page.getByRole("dialog").waitFor({state:"hidden"});
+  await w().click();await btn("✓ انجام شد").click();
+  await page.getByRole("dialog").waitFor({state:"hidden"});
+  await btn("روز بعد").click();await w().click();
+  await page.getByLabel("کاری که انجام می‌دهم").fill("کار فردا");
+  assert.equal(await btn("✓ انجام شد").isDisabled(),true);
+  await btn("✓ ثبت").click();await page.getByRole("dialog").waitFor({state:"hidden"});
+  await page.reload();await w().waitFor();
+  assert.match(await w().getAttribute("aria-label"),/کار فردا/);
+  await btn("امروز").click();await w().click();await btn("لغو علامت انجام").waitFor();await btn("بستن پنجره").click();
+  await btn("افزودن هدف ماهانه").click();
+  await page.getByLabel("عنوان هدف").fill("هدف آزمایشی");
+  await page.getByLabel("تعداد روز در ماه").fill("8");
+  await page.locator('input[type=file]').setInputFiles({name:"goal.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==","base64")});
+  await page.getByAltText("عکس هدف").waitFor();
+  await btn("ذخیرهٔ هدف").click();
+  const goal=()=>page.locator(".goal-row").filter({hasText:"هدف آزمایشی"});
+  await goal().click();await btn("ثبت انجام در این روز").click();await page.getByRole("dialog").waitFor({state:"hidden"});
+  assert.equal(await goal().locator("progress").getAttribute("value"),"1");
+  await page.getByLabel("نام مناسبت").fill("تمرین عصر");
+  await page.getByLabel("تاریخ شمسی").fill("۱۴۰۲/۱۲/۳۱");
+  await page.getByLabel("ساعت مناسبت").fill("16:00");
+  await btn("＋ افزودن یادآوری").click();await page.getByText("تاریخ شمسی معتبر وارد کنید.").waitFor();
+  await page.getByLabel("تاریخ شمسی").fill("۱۴۰۲/۱۲/۲۹");await btn("＋ افزودن یادآوری").click();
+  await page.getByText("موعد رسیده",{exact:true}).waitFor();await btn("دیده شد").click();
+  await page.getByRole("link",{name:"روتین و خواب"}).click();
+  await page.setViewportSize({width:719,height:960});await shot("18");
+  await page.getByLabel("روتین صبح",{exact:true}).fill("ده دقیقه مطالعه");await btn("ذخیرهٔ روتین").click();
+  await btn("انجام دادم").click();
+  await page.getByLabel("روتین شب",{exact:true}).fill("یادداشت شبانه");await btn("ذخیرهٔ روتین").click();
+  await page.getByLabel("زمان خواب",{exact:true}).fill("23:45");await page.getByLabel("زمان بیداری",{exact:true}).fill("06:15");
+  await page.getByText("۶ ساعت و ۳۰ دقیقه",{exact:true}).waitFor();
+  const other=await ctx.newPage();
+  await other.goto(page.url());
+  await other.getByLabel("زمان خواب",{exact:true}).waitFor();
+  await Promise.all([
+    other.getByLabel("زمان خواب",{exact:true}).fill("22:45"),
+    page.getByLabel("زمان بیداری",{exact:true}).fill("05:15"),
+  ]);
+  await page.waitForFunction(()=>document.querySelector('[aria-label="زمان خواب"]').value==="22:45");
+  await other.waitForFunction(()=>document.querySelector('[aria-label="زمان بیداری"]').value==="05:15");
+  await other.close();
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await ctx.setOffline(true);
+  await page.reload({waitUntil:"domcontentloaded"});
+  await page.getByText("۶ ساعت و ۳۰ دقیقه",{exact:true}).waitFor();
+  assert.equal(await page.getByLabel("روتین صبح",{exact:true}).inputValue(),"ده دقیقه مطالعه");
+  assert.equal(await page.getByLabel("روتین شب",{exact:true}).inputValue(),"یادداشت شبانه");
+  await btn("✓ انجام شد").waitFor();
+  await page.getByRole("link",{name:"اهداف و کارها"}).click();await w().click();
+  await page.getByLabel("کاری که انجام می‌دهم").fill("ویرایش آفلاین");await btn("✓ ثبت").click();
+  await page.getByRole("dialog").waitFor({state:"hidden"});
+  await page.reload({waitUntil:"domcontentloaded"});await page.getByRole("button",{name:/^کار W،.*ویرایش آفلاین/}).waitFor();
+  for(const [width,height] of [[320,568],[844,390],[1900,960]]){
+    await page.setViewportSize({width,height});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Planner overflow");
+    await page.getByRole("link",{name:"روتین و خواب"}).click();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Routine overflow");
+    await page.getByRole("link",{name:"اهداف و کارها"}).click();
+  }
+  await page.goto(new URL("?view=account&launch=pwa",base).href);
+  await page.getByRole("button",{name:/^کار W،.*ویرایش آفلاین/}).waitFor();
+  await ctx.setOffline(false);
+  await page.goto(new URL("?view=mind",base).href);
+  await page.locator(".mind-sprout").waitFor();
+  assert.ok(await page.locator(".mind-sprout").evaluate(i=>i.complete&&i.naturalWidth>0));
+  await page.locator(".calm-start").click();await btn("شروع تمرین").waitFor();
+  assert.deepEqual(errors,[]);
+  console.log("Passed guest planner, daily slots, goal photo, reminders, routines, overnight sleep, offline reload and sprout CTA.");
+} finally {await browser.close()}

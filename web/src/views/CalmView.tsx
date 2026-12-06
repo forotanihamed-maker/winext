@@ -1,79 +1,74 @@
 import type { CSSProperties } from "react";
 import { Icon } from "../components/Icon";
-import { DAILY_GOAL, LEVEL_TARGET, WEEK_DAYS, faNumber } from "../lib/preview";
+import { WEEK_DAYS, faNumber } from "../lib/preview";
 import meditation from "../assets/meditation-orb.webp";
+import { dailyGoal, summarize } from "../lib/solo";
+import sprout from "../assets/mind-sprout.webp";
+import mindOrb from "../assets/mind-orb.webp";
+import mindLake from "../assets/mind-lake.webp";
 import forest from "../assets/forest-lake.webp";
 import type { ViewProps } from "../types";
 
 type CalmProps = ViewProps & { playing: boolean; onToggleSound: () => void };
 
 export function CalmView({ ctx, playing, onToggleSound }: CalmProps) {
-  const { stats, openSheet } = ctx;
-  const saturdayDone = Boolean(stats.added);
+  const { solo, openSheet } = ctx;
+  const mind = ctx.view === "mind";
+  const stats = summarize(solo.journal, solo.today ?? new Date(0));
 
   return (
     <div className="calm-view">
       <section className="calm-hero" aria-labelledby="calm-title">
         <div className="calm-intro">
-          <h1 id="calm-title"><Icon name="lotus" /> آرامش درونی</h1>
-          <p>مدیتیشن کنید. نفس بکشید. رها کنید.</p>
+          <h1 id="calm-title"><Icon name={mind ? "growth" : "lotus"} /> {mind ? "رشد ذهنی" : "آرامش درونی"}</h1>
+          <p>{mind ? "فکر بهتر، یادگیری عمیق‌تر، زندگی بهتر" : "مدیتیشن کنید. نفس بکشید. رها کنید."}</p>
           <blockquote>
             <span className="quote-open" aria-hidden="true">”</span>
-            <p>هر نفس، شروعی دوباره است.</p>
+            <p>{mind ? "ذهنی که رشد کند، تمام زندگی را تغییر می‌دهد." : "هر نفس، شروعی دوباره است."}</p>
             <span className="quote-close" aria-hidden="true">“</span>
           </blockquote>
         </div>
         <div
           className="course-ring"
           role="progressbar"
-          aria-label="پیشرفت دوره"
+          aria-label="پیشرفت هدف امروز"
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={stats.course}
-          style={{ "--percent": stats.course } as CSSProperties}
+          aria-valuenow={stats.percent}
+          style={{ "--percent": stats.percent } as CSSProperties}
         >
           <span className="ring-dust" aria-hidden="true" />
           <span className="ring-tip" aria-hidden="true" />
           <div className="ring-image">
-            <img src={meditation} alt="" width={560} height={560} fetchPriority="high" />
+            <img src={mind ? mindOrb : meditation} alt="" width={560} height={560} fetchPriority="high" />
             <div className="ring-copy" aria-hidden="true">
-              <strong>{faNumber.format(stats.course)}٪</strong>
+              <strong>{faNumber.format(stats.percent)}٪</strong>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="metric-strip" aria-label="آمار مدیتیشن">
+      <section className="metric-strip" aria-label="آمار تمرین">
         <div className="metric goal-metric">
           <span className="metric-icon">
             <Icon name="target" />
           </span>
           <span className="metric-label">هدف امروز</span>
-          <strong>{faNumber.format(Math.max(0, DAILY_GOAL - stats.minutes))}</strong>
+          <strong>{faNumber.format(Math.max(0, dailyGoal - stats.minutes))}</strong>
           <small>دقیقه مانده</small>
           <progress
             className="micro-progress"
-            max={DAILY_GOAL}
-            value={Math.min(DAILY_GOAL, stats.minutes)}
+            max={dailyGoal}
+            value={Math.min(dailyGoal, stats.minutes)}
             aria-label="پیشرفت هدف امروز"
           />
         </div>
-        <div className="metric level-metric">
-          <span className="metric-icon">
-            <Icon name="lotus" />
-          </span>
-          <span className="metric-label">سطح</span>
-          <strong>{faNumber.format(stats.level)}</strong>
-          <small>
-            <bdi dir="ltr">{stats.xp} / {LEVEL_TARGET} XP</bdi>
-          </small>
-          <progress
-            className="micro-progress"
-            max={LEVEL_TARGET}
-            value={stats.xp}
-            aria-label="امتیاز تا سطح بعد"
-          />
-        </div>
+        <button type="button" className="metric level-metric session-history" aria-haspopup="dialog" onClick={()=>openSheet("history")}>
+          <span className="metric-icon"><Icon name="list" /></span>
+          <span className="metric-label">سابقهٔ تمرین</span>
+          <strong>{faNumber.format(solo.journal.history.length)}</strong>
+          <small>جلسهٔ کامل</small>
+        </button>
         <div className="metric streak-metric">
           <span className="metric-icon">
             <Icon name="flame" />
@@ -92,6 +87,7 @@ export function CalmView({ ctx, playing, onToggleSound }: CalmProps) {
         </div>
       </section>
 
+      {solo.failed && <p role="alert">دریافت سابقهٔ دستگاه ممکن نشد. <button onClick={()=>void solo.sync()}>تلاش دوباره</button></p>}
       <div className="meditation-action">
         <button
           className="primary-button calm-start"
@@ -99,8 +95,8 @@ export function CalmView({ ctx, playing, onToggleSound }: CalmProps) {
           aria-haspopup="dialog"
           onClick={() => openSheet("timer")}
         >
-          <span>شروع مدیتیشن</span>
-          <Icon name="lotus-bloom" />
+          <span>{solo.journal.active ? "بازگشت به تمرین" : mind ? "شروع رشد ذهنی" : "شروع مدیتیشن"}</span>
+          {mind ? <><img className="mind-sprout" src={sprout} alt="" /><Icon name="right" className="mind-arrow" /></> : <Icon name="lotus-bloom" />}
         </button>
       </div>
 
@@ -109,9 +105,9 @@ export function CalmView({ ctx, playing, onToggleSound }: CalmProps) {
           <Icon name="headphones" />
         </span>
         <div className="sound-copy">
-          <strong dir="rtl">موسیقی آرامش‌بخش</strong>
+          <strong dir="rtl">{mind ? "موسیقی تمرکز و یادگیری" : "موسیقی آرامش‌بخش"}</strong>
           <span lang="en">
-            Forest Rain <i aria-hidden="true">·</i> 432 Hz
+            Forest Rain
           </span>
         </div>
         <span className="sound-wave" aria-hidden="true">
@@ -136,7 +132,7 @@ export function CalmView({ ctx, playing, onToggleSound }: CalmProps) {
         <h2 id="attendance-title">حضور هفتگی</h2>
         <ol className="week" aria-label="تمرین در روزهای هفته">
           {WEEK_DAYS.map((day, index) => {
-            const done = index > 0 || saturdayDone;
+            const done = stats.week[index];
             return (
               <li
                 key={day}
@@ -153,7 +149,7 @@ export function CalmView({ ctx, playing, onToggleSound }: CalmProps) {
       </section>
 
       <section className="focus-card" aria-labelledby="focus-title">
-        <img src={forest} alt="" width={1100} height={733} loading="lazy" />
+        <img src={mind ? mindLake : forest} alt="" width={mind ? 1536 : 1100} height={mind ? 511 : 733} loading="lazy" />
         <div className="focus-copy">
           <span className="premium-badge" dir="ltr" lang="en">
             <Icon name="crown" /> Premium

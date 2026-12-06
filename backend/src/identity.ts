@@ -7,7 +7,7 @@ export class AuthError extends Error {
   status: number;
   constructor(status: number, code: string) { super(code); this.status = status; }
 }
-export type AuthOptions = { otpSecret?: string; sendCode?: SendCode };
+export type AuthOptions = { otpSecret?: string; sendCode?: SendCode; profileTestPassword?: string };
 export const sha256 = (value: string) => createHash("sha256").update(value).digest();
 
 export function asciiDigits(value: string) {
@@ -85,6 +85,20 @@ export async function verifyCode(pool: Pool, secret: string | undefined, id: str
   });
   if (!session) throw new AuthError(401,"invalid_code");
   return session;
+}
+
+// This ordinary account belongs only to the dedicated profile-test database.
+export const profileTestUserId = "fe960690-e5c8-4437-90b2-a68103e1aa24";
+
+export async function loginProfileTester(pool: Pool, supplied: string, expected: string, ip: string) {
+  await limit(pool,"profile-test-ip",ip,30);
+  if (!timingSafeEqual(sha256(supplied),sha256(expected))) throw new AuthError(401,"invalid_credentials");
+  return transaction(pool, async db => {
+    await db.query("INSERT INTO winext.users(id) VALUES ($1) ON CONFLICT (id) DO NOTHING",[profileTestUserId]);
+    const account = await db.query("SELECT id FROM winext.users WHERE id=$1 AND role='user' AND phone IS NULL FOR UPDATE",[profileTestUserId]);
+    if (!account.rowCount) throw new AuthError(409,"test_account_conflict");
+    return issueSession(db,profileTestUserId,false);
+  });
 }
 
 function derive(password: string, salt: string) {

@@ -4,7 +4,7 @@ import type { Ctx } from "../types";
 
 export function AppHeader({ ctx }: { ctx: Ctx }) {
   const { view, state, save, openSheet, announce, link } = ctx;
-  const isCalm = view === "calm";
+  const isCalm = view !== "home";
 
   function toggleFavorite() {
     save("favorite", !state.favorite);

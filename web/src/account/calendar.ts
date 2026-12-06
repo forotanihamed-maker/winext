@@ -17,7 +17,7 @@ export function jalaliDate(date: Date) {
     values.day.padStart(2, "0"),
   ].join("/");
 }
-export function isoBirthDate(input: string, today = new Date()) {
+export function isoCalendarDate(input: string) {
   const parts = digits(input.trim()).match(
     /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/,
   );
@@ -37,9 +37,14 @@ export function isoBirthDate(input: string, today = new Date()) {
     const date = new Date(mid * 86400000);
     const key = jalaliDate(date);
     if (key === target)
-      return date <= today ? date.toISOString().slice(0, 10) : null;
+      return date.toISOString().slice(0, 10);
     if (key < target) low = mid + 1;
     else high = mid - 1;
   }
   return null;
+}
+
+export function isoBirthDate(input: string, today = new Date()) {
+  const iso = isoCalendarDate(input);
+  return iso && new Date(iso) <= today ? iso : null;
 }

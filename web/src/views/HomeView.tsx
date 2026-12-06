@@ -5,8 +5,8 @@ import athlete from "../assets/training-hero.webp";
 import earth from "../assets/iran-night.webp";
 
 const paths: { label: string; icon: IconName; to?: string }[] = [
-  { label: "رشد ذهنی", icon: "growth" },
-  { label: "نظم شخصی", icon: "list" },
+  { label: "رشد ذهنی", icon: "growth", to: href("mind") },
+  { label: "نظم شخصی", icon: "list", to: href("personal") },
   { label: "آرامش درون", icon: "lotus", to: href("calm") },
   { label: "ورزش", icon: "run", to: "./practice.html" },
 ];

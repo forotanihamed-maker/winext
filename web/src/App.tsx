@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { AppHeader } from "./components/AppHeader";
+import { useSolo } from "./lib/useSolo";
 import { Dock } from "./components/Dock";
 import { Sheet } from "./components/Sheet";
 import { CalmView } from "./views/CalmView";
+import { PersonalView } from "./personal/PersonalView";
 import { HomeView } from "./views/HomeView";
 import {
   VIEW_TITLES,
   asset,
-  getStats,
   loadState,
   persist,
   readView,
@@ -33,7 +34,7 @@ export default function App() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
 
-  const stats = useMemo(() => getStats(state), [state]);
+  const solo = useSolo(view === "calm" || view === "mind" ? view : null);
 
   const save = useCallback(function save<K extends keyof PreviewState>(
     key: K,
@@ -95,15 +96,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.body.dataset.view = view;
+    document.body.dataset.view = view === "mind" ? "calm" : view;
+    document.body.dataset.activity = view;
     document.title = `${VIEW_TITLES[view]} | وینکست`;
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
       "content",
-      view === "calm" ? "#082525" : "#02070d",
+      view !== "home" ? "#082525" : "#02070d",
     );
     frameRef.current?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
-    if (view !== "calm") audioRef.current?.pause();
+    audioRef.current?.pause();
     scrollToFocusCard();
   }, [view]);
 
@@ -124,9 +126,11 @@ export default function App() {
   }
 
   const ctx: Ctx = useMemo(
-    () => ({ view, state, stats, save, go, link, openSheet, closeSheet, announce }),
-    [view, state, stats, save, go, link, openSheet, closeSheet, announce],
+    () => ({ view, state, solo, save, go, link, openSheet, closeSheet, announce }),
+    [view, state, solo, save, go, link, openSheet, closeSheet, announce],
   );
+
+  if (view === "personal" || view === "routines") return <PersonalView ctx={ctx} />;
 
   return (
     <div className="app-page">
@@ -138,7 +142,7 @@ export default function App() {
           <AppHeader ctx={ctx} />
           <main id="main" tabIndex={-1}>
             {view === "home" && <HomeView ctx={ctx} />}
-            {view === "calm" && <CalmView ctx={ctx} playing={playing} onToggleSound={toggleSound} />}
+            {view !== "home" && <CalmView ctx={ctx} playing={playing} onToggleSound={toggleSound} />}
           </main>
           {view === "home" && <Dock />}
         </div>

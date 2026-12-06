@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci && npm --prefix backend ci && npm --prefix backend run build:profile",
+  "buildCommand": "npm run build -- --mode profile-test && node backend/scripts/prepare-profile-preview.mjs",
+  "outputDirectory": "dist",
+  "build": { "env": { "NODEJS_HELPERS": "0" } },
+  "env": { "NODEJS_HELPERS": "0" }
+}

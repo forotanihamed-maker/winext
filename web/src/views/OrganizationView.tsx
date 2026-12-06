@@ -13,8 +13,8 @@ const DISC: { sheet: SheetName; letter: string; label: string; tone: string }[] 
 
 const LINKS: { to?: string; sheet: SheetName; tile: string; icon: IconName; label: string }[] = [
   { to: href("calm"), sheet: "personal", tile: "path-calm", icon: "lotus", label: "آرامش درونی" },
-  { sheet: "personal", tile: "path-account", icon: "list", label: "نظم شخصی" },
-  { sheet: "mind", tile: "path-mind", icon: "growth", label: "رشد ذهنی" },
+  { to: href("personal"), sheet: "personal", tile: "path-account", icon: "list", label: "نظم شخصی" },
+  { to: href("mind"), sheet: "mind", tile: "path-mind", icon: "growth", label: "رشد ذهنی" },
   { sheet: "run", tile: "path-run", icon: "run", label: "دویدن" },
 ];
 

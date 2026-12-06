@@ -1,7 +1,7 @@
 import { readBody } from "./read-body.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Pool } from "pg";
-import { AuthError, asciiDigits, normalizePhone, passwordLogin, requestCode, setPassword, sha256, verifyCode } from "./identity.ts";
+import { AuthError, asciiDigits, normalizePhone, loginProfileTester, profileTestUserId, passwordLogin, requestCode, setPassword, sha256, verifyCode } from "./identity.ts";
 import type { AuthOptions } from "./identity.ts";
 
 const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
@@ -78,12 +78,17 @@ export async function handleAuth(req: IncomingMessage, res: ServerResponse, pool
       respondSession(await verifyCode(pool,options.otpSecret,id,code,birthDate(data.birthDate),
         data.inviteCode == null ? null : field(data.inviteCode,1,64)));
     } else if (path === "/auth/login") {
+      if (options.profileTestPassword) {
+        const data = await readBody(req,["password"]);
+        respondSession(await loginProfileTester(pool,field(data.password,1,128),options.profileTestPassword,ip));
+        return;
+      }
       const data = await readBody(req,["phone","password"]);
       respondSession(await passwordLogin(pool,normalizePhone(data.phone),field(data.password,1,128),ip));
     } else {
       const actor = await sessionUser(pool,req);
       const token = bearer(req);
-      if (!actor || !token) throw new AuthError(401,"unauthenticated");
+      if (!actor || !token || (options.profileTestPassword && actor !== profileTestUserId)) throw new AuthError(401,"unauthenticated");
       if (path === "/auth/logout") {
         await pool.query("DELETE FROM winext.sessions WHERE token_hash=$1",[sha256(token)]);
         if (req.headers["x-winext-client"] === "web") res.setHeader("Set-Cookie","__Secure-winext_session=; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=0");

@@ -12,6 +12,7 @@ export const SHEET_TITLES: Record<SheetName, string> = {
   domino: "دومینوی موفقیت",
   duel: "دوئل هفتگی",
   create: "ساخت چالش",
+  history: "سابقهٔ تمرین",
   timer: "مدیتیشن",
   mind: "رشد ذهنی",
   run: "دویدن",

@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import type { PreviewState, Stats, View } from "./lib/preview";
+import type { PreviewState, View } from "./lib/preview";
 
 export type SheetName =
   | "menu"
@@ -13,6 +13,7 @@ export type SheetName =
   | "domino"
   | "duel"
   | "create"
+  | "history"
   | "timer"
   | "mind"
   | "run"
@@ -25,7 +26,7 @@ export type SheetName =
 export type Ctx = {
   view: View;
   state: PreviewState;
-  stats: Stats;
+  solo: ReturnType<typeof import("./lib/useSolo").useSolo>;
   save: <K extends keyof PreviewState>(key: K, value: PreviewState[K]) => void;
   go: (to: string) => void;
   link: (to: string) => {

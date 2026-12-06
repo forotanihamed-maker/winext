@@ -28,7 +28,7 @@ export function Sheet({ name, ctx }: { name: SheetName | null; ctx: Ctx }) {
     >
       <div className="sheet-inner">
         <header className="sheet-header">
-          <h2 id="sheet-title">{name ? SHEET_TITLES[name] : ""}</h2>
+          <h2 id="sheet-title">{name === "timer" && ctx.view === "mind" ? "تمرین رشد ذهنی" : name ? SHEET_TITLES[name] : ""}</h2>
           <form method="dialog">
             <button className="icon-button" type="submit" aria-label="بستن">
               <Icon name="close" />

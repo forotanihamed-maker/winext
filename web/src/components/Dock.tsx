@@ -7,9 +7,9 @@ export function Dock() {
         <Icon name="growth" /><span dir="rtl">پیشرفت</span>
       </button>
       <button className="dock-main" type="button" aria-label="حساب وینکست" disabled>W</button>
-      <button className="dock-link" type="button" disabled>
+      <a className="dock-link" href="?view=personal">
         <Icon name="user" /><span dir="rtl">نظم شخصی</span>
-      </button>
+      </a>
     </div>
   );
 }
