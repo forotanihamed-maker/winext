@@ -1,4 +1,4 @@
-// The production build supplies the static files needed by the guest planner routes.
+// The production build supplies the static shell and the assets used by the guest routes.
 const files = /* planner-files */ [];
 const scope = new URL(self.registration.scope);
 const prefix = "winext-planner:" + scope.pathname + ":";
@@ -25,11 +25,11 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== scope.origin) return;
-  const planner = ["activities","personal","routines"].includes(url.searchParams.get("view"));
+  const guestView = ["home","activities","personal","routines","run","run-week"].includes(url.searchParams.get("view") ?? "home");
   const appLaunch = url.pathname === scope.pathname && url.searchParams.get("view") === "account" && url.searchParams.get("launch") === "pwa";
   if (event.request.mode === "navigate" && appLaunch) {
     event.respondWith(fetch(event.request).catch(() => Response.redirect(new URL("?view=activities", scope).href)));
-  } else if (event.request.mode === "navigate" && planner && (url.pathname === scope.pathname || url.href.split("?")[0] === shell)) {
+  } else if (event.request.mode === "navigate" && guestView && (url.pathname === scope.pathname || url.href.split("?")[0] === shell)) {
     event.respondWith(fetch(event.request).catch(async () => (await (await caches.open(cacheName)).match(shell)) || Response.error()));
   } else if (event.request.mode !== "navigate" && urls.has(url.href)) {
     event.respondWith((async () => (await (await caches.open(cacheName)).match(event.request.url, {ignoreVary:true})) || fetch(event.request))());

@@ -28,6 +28,10 @@ export type IconName =
   | "search"
   | "bag"
   | "duel"
+  | "pin"
+  | "weights"
+  | "bed"
+  | "flask"
   | "pencil"
   | "plus";
 

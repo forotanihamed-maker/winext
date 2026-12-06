@@ -8,6 +8,7 @@ import { CalmView } from "./views/CalmView";
 import { PersonalView } from "./personal/PersonalView";
 import { OrganizationView } from "./views/OrganizationView";
 import { HomeView } from "./views/HomeView";
+import { RunningView } from "./running/RunningView";
 import {
   VIEW_TITLES,
   asset,
@@ -154,11 +155,15 @@ export default function App() {
   );
 
   const guestPlanner = view === "activities" || view === "personal" || view === "routines";
+  const runningView = view === "run" || view === "run-week";
+  const offlineView = view === "home" || guestPlanner || runningView;
   useEffect(() => {
-    if (guestPlanner && import.meta.env.PROD && "serviceWorker" in navigator) {
+    if (offlineView && import.meta.env.PROD && "serviceWorker" in navigator) {
       void navigator.serviceWorker.register("./planner-sw.js").catch(() => { /* Online use and IndexedDB remain available. */ });
     }
-  }, [guestPlanner]);
+  }, [offlineView]);
+
+  if (runningView) return <><RunningView ctx={ctx} /><Sheet name={sheet} ctx={ctx} /></>;
 
   if (guestPlanner) {
     return <>

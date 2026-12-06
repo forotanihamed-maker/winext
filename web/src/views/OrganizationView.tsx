@@ -6,7 +6,7 @@ import type { ViewProps } from "../types";
 
 const activities = {
   D: { label: "نظم شخصی", view: "routines", icon: "list" },
-  I: { label: "دویدن", view: null, icon: "run" },
+  I: { label: "دویدن", view: "run", icon: "run" },
   S: { label: "آرامش درونی", view: "calm", icon: "lotus" },
   C: { label: "رشد ذهنی", view: "mind", icon: "growth" },
 } as const;
@@ -36,7 +36,6 @@ export function OrganizationView({ ctx }: ViewProps) {
           const { label, icon, view } = activities[key];
           const tile = { className: "activity-tile activity-" + key, "data-lit": lit === key || undefined };
           const content = <><Icon name={icon} /><span dir="rtl">{label}</span><Icon name="right" /></>;
-          if (!view) return <button key={key} type="button" {...tile} disabled>{content}</button>;
           const to = href(view) + (view === "routines" ? suffix : "");
           return <a key={key} {...tile} {...ctx.link(to)}>{content}</a>;
         })}

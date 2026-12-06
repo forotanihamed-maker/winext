@@ -1,14 +1,15 @@
 import { Icon, type IconName } from "../components/Icon";
 import { href } from "../lib/preview";
+import type { View } from "../lib/preview";
 import type { ViewProps } from "../types";
 import athlete from "../assets/training-hero.webp";
 import earth from "../assets/iran-night.webp";
 
-const paths: { label: string; icon: IconName; to?: string }[] = [
-  { label: "رشد ذهنی", icon: "growth", to: href("mind") },
-  { label: "نظم شخصی", icon: "list", to: href("routines") },
-  { label: "آرامش درون", icon: "lotus", to: href("calm") },
-  { label: "ورزش", icon: "run", to: "./practice.html" },
+const paths: { label: string; icon: IconName; to: View }[] = [
+  { label: "رشد ذهنی", icon: "growth", to: "mind" },
+  { label: "نظم شخصی", icon: "list", to: "routines" },
+  { label: "آرامش درون", icon: "lotus", to: "calm" },
+  { label: "ورزش", icon: "run", to: "run" },
 ];
 
 export function HomeView({ ctx: { link } }: ViewProps) {
@@ -24,9 +25,7 @@ export function HomeView({ ctx: { link } }: ViewProps) {
               <span dir="rtl">{label}</span>
               <Icon name="right" className="path-arrow" />
             </>;
-            return to
-              ? <a key={label} className="pathway" {...(to === "./practice.html" ? {href:to} : link(to))}>{content}</a>
-              : <button key={label} className="pathway" type="button" disabled>{content}</button>;
+            return <a key={label} className="pathway" {...link(href(to))}>{content}</a>;
           })}
           <a className="pathway" href="?view=duels"><span className="path-icon" aria-hidden="true">⚔</span><span>دوئل‌ها</span><Icon name="right" /></a>
           <a className="pathway pathway-cta" href="?view=sample">
