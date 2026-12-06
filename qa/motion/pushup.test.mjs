@@ -107,3 +107,10 @@ test("duplicate or late timestamps cannot confirm a second depth frame",()=>{
   for (const ms of [1400,1300]) s.judge.update(ms,[body(1)],[body(1)],640,640);
   s.top(); assert.deepEqual(s.judge.repTimesMs,[]);
 });
+
+test("a frame rotation preserves completed work and interrupts the current movement", () => {
+  const s=set(); s.top(); s.down(); s.hold(body(),1); s.down();
+  s.judge.resetFrame(); s.top();
+  assert.equal(s.judge.repTimesMs.length,1);
+  s.down(); s.hold(body(),1); assert.equal(s.judge.repTimesMs.length,2);
+});

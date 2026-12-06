@@ -8,7 +8,7 @@ const paths: { label: string; icon: IconName; to?: string }[] = [
   { label: "رشد ذهنی", icon: "growth" },
   { label: "نظم شخصی", icon: "list" },
   { label: "آرامش درون", icon: "lotus", to: href("calm") },
-  { label: "ورزش", icon: "run" },
+  { label: "ورزش", icon: "run", to: "./practice.html" },
 ];
 
 export function HomeView({ ctx: { link } }: ViewProps) {
@@ -25,13 +25,13 @@ export function HomeView({ ctx: { link } }: ViewProps) {
               <Icon name="right" className="path-arrow" />
             </>;
             return to
-              ? <a key={label} className="pathway" {...link(to)}>{content}</a>
+              ? <a key={label} className="pathway" {...(to === "./practice.html" ? {href:to} : link(to))}>{content}</a>
               : <button key={label} className="pathway" type="button" disabled>{content}</button>;
           })}
-          <button className="pathway pathway-cta" type="button" disabled>
-            <span dir="rtl">اهداف</span>
-            <Icon name="double-right" />
-          </button>
+          <a className="pathway" href="?view=duels"><span className="path-icon" aria-hidden="true">⚔</span><span>دوئل‌ها</span><Icon name="right" /></a>
+          <a className="pathway pathway-cta" href="?view=sample">
+            <span dir="rtl">مشاهدهٔ چالش نمونه</span><Icon name="double-right" />
+          </a>
         </nav>
       </section>
 

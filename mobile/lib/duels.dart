@@ -1,0 +1,433 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'account_api.dart';
+
+const moves = {'push_up': 'شنا سوئدی', 'plank': 'پلانک', 'squat': 'اسکات'};
+const states = {
+  'waiting': 'در انتظار حریف',
+  'paired': 'هر دو جایگاه تکمیل شد',
+  'finished': 'پایان‌یافته',
+  'expired': 'مهلت پذیرش تمام شد',
+  'cancelled': 'لغو شد',
+};
+final validId = RegExp(
+  r'^[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}$',
+);
+String newId() {
+  final random = Random.secure(),
+      bytes = List.generate(16, (_) => random.nextInt(256));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  return [
+    hex.substring(0, 8),
+    hex.substring(8, 12),
+    hex.substring(12, 16),
+    hex.substring(16, 20),
+    hex.substring(20),
+  ].join('-');
+}
+
+String fa(dynamic n) => n.toString().replaceAllMapped(
+  RegExp(r'[0-9]'),
+  (m) => '۰۱۲۳۴۵۶۷۸۹'[int.parse(m[0]!)],
+);
+String timeLabel(BuildContext ctx, dynamic utc) {
+  if (utc == null) return 'پس از پیوستن حریف';
+  final d = DateTime.parse(utc as String).toLocal(),
+      loc = MaterialLocalizations.of(ctx);
+  return '${loc.formatMediumDate(d)} · ${TimeOfDay.fromDateTime(d).format(ctx)}';
+}
+
+class DuelLobby extends StatefulWidget {
+  final AccountApi api;
+  final String token;
+  const DuelLobby({super.key, required this.api, required this.token});
+  @override
+  State<DuelLobby> createState() => _DuelLobbyState();
+}
+
+class _DuelLobbyState extends State<DuelLobby> {
+  final code = TextEditingController();
+  String filter = '', move = 'push_up';
+  int rounds = 1, revision = 0;
+  bool form = false, busy = false, listed = true;
+  TimeOfDay? time;
+  String? roomId, error, signature, requestId, scheduled;
+  Map<String, dynamic>? room, lobby;
+  Timer? timer;
+  Future<Map<String, dynamic>> api(
+    String path, {
+    String method = 'GET',
+    Map<String, dynamic>? data,
+  }) =>
+      widget.api.request(path, method: method, token: widget.token, data: data);
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    code.dispose();
+    super.dispose();
+  }
+
+  Future<void> load() async {
+    timer?.cancel();
+    final version = ++revision;
+    if (form) return;
+    try {
+      final value = await api(
+        roomId == null
+            ? '/duels${filter.isEmpty ? '' : '?exercise=$filter'}'
+            : '/duels/$roomId/preview',
+      );
+      if (!mounted || version != revision) return;
+      setState(() {
+        if (roomId == null) {
+          lobby = value;
+        } else {
+          room = value;
+        }
+        error = null;
+      });
+      timer = Timer(const Duration(seconds: 4), load);
+    } catch (e) {
+      if (mounted && version == revision) setState(() => error = e.toString());
+    }
+  }
+
+  void navigate({String? id, bool create = false}) {
+    timer?.cancel();
+    revision++;
+    setState(() {
+      roomId = id;
+      form = create;
+      room = null;
+      error = null;
+      signature = null;
+      if (create) {
+        move = 'push_up';
+        rounds = 1;
+        listed = true;
+        time = null;
+      }
+    });
+    if (!create) load();
+  }
+
+  Future<void> act(Future<void> Function() task) async {
+    if (busy) return;
+    timer?.cancel();
+    revision++;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await task();
+    } catch (e) {
+      if (mounted) setState(() => error = e.toString());
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> createRoom() async {
+    final key = '$move/$rounds/$listed/$time';
+    if (key != signature) {
+      signature = key;
+      requestId = newId();
+      scheduled = null;
+      if (time != null) {
+        final now = DateTime.now();
+        var d = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          time!.hour,
+          time!.minute,
+        );
+        if (!d.isAfter(now))
+          d = DateTime(
+            now.year,
+            now.month,
+            now.day + 1,
+            time!.hour,
+            time!.minute,
+          );
+        scheduled = d.toUtc().toIso8601String();
+      }
+    }
+    await api(
+      '/duels/$requestId',
+      method: 'PUT',
+      data: {
+        'exercise': move,
+        'roundCount': rounds,
+        'roundSeconds': 60,
+        'listed': listed,
+        'scheduledAt': scheduled,
+      },
+    );
+    if (mounted) navigate(id: requestId);
+  }
+
+  Widget hero() => Image.asset('assets/duels/arena.webp', fit: BoxFit.contain);
+  Widget card(dynamic r) {
+    final key = r['exercise'] as String;
+    final photo = key == 'push_up'
+        ? 'push-card'
+        : key == 'plank'
+        ? 'plank-card'
+        : 'squat';
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: Image.asset(
+          'assets/duels/$photo.webp',
+          width: 60,
+          fit: BoxFit.cover,
+        ),
+        title: Text(moves[key]!),
+        subtitle: Text(
+          "${r['hostName'] ?? 'ورزشکار وینکست'} · ${fa(r['roundCount'])} راند\n${timeLabel(context, r['scheduledAt'])}",
+        ),
+        trailing: const Icon(Icons.chevron_left),
+        onTap: () => navigate(id: r['id'] as String),
+      ),
+    );
+  }
+
+  List<Widget> listView() => [
+    TextField(
+      controller: code,
+      decoration: InputDecoration(
+        labelText: 'جست‌وجو با کد دعوت',
+        suffixIcon: IconButton(
+          icon: const Icon(Icons.search),
+          onPressed: () {
+            final id = code.text.trim();
+            if (validId.hasMatch(id)) {
+              navigate(id: id);
+            } else {
+              setState(() => error = 'کد دعوت معتبر نیست.');
+            }
+          },
+        ),
+      ),
+    ),
+    FilledButton(
+      onPressed: () => navigate(create: true),
+      child: const Text('＋ ایجاد دوئل'),
+    ),
+    DropdownButton<String>(
+      value: filter,
+      isExpanded: true,
+      items: [
+        const DropdownMenuItem(value: '', child: Text('همهٔ حرکت‌ها')),
+        for (final e in moves.entries)
+          DropdownMenuItem(value: e.key, child: Text(e.value)),
+      ],
+      onChanged: (v) {
+        setState(() => filter = v ?? '');
+        load();
+      },
+    ),
+    if (lobby == null && error == null) const LinearProgressIndicator(),
+    if ((lobby?['mine'] as List? ?? []).isNotEmpty) const Text('اتاق‌های من'),
+    for (final r in lobby?['mine'] ?? []) card(r),
+    const Text('در انتظار حریف'),
+    if (lobby != null && (lobby!['open'] as List).isEmpty)
+      const Text('دوئل بازی برای این انتخاب وجود ندارد.'),
+    for (final r in lobby?['open'] ?? []) card(r),
+  ];
+  List<Widget> createView() => [
+    const Center(child: Text('با دوستت رقابت کن!')),
+    hero(),
+    const Center(child: Text('حرکت مورد نظر را انتخاب کن')),
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        children: [
+          for (final e in moves.entries)
+            Expanded(
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(
+                    color: move == e.key ? Colors.cyanAccent : Colors.blueGrey,
+                  ),
+                  padding: const EdgeInsets.all(4),
+                ),
+                onPressed: busy ? null : () => setState(() => move = e.key),
+                child: Column(
+                  children: [
+                    Image.asset('assets/duels/${e.key}.webp', height: 58),
+                    Text(e.value),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+    const Center(child: Text('تعداد راندها')),
+    Center(
+      child: SegmentedButton<int>(
+        segments: [
+          for (final n in [1, 2, 3])
+            ButtonSegment(value: n, label: Text(fa(n))),
+        ],
+        selected: {rounds},
+        onSelectionChanged: busy
+            ? null
+            : (s) => setState(() => rounds = s.first),
+      ),
+    ),
+    ListTile(
+      title: const Text('زمان برگزاری دوئل'),
+      subtitle: Text(time?.format(context) ?? 'پس از پیوستن حریف'),
+      trailing: const Icon(Icons.schedule),
+      onTap: busy
+          ? null
+          : () async {
+              final t = await showTimePicker(
+                context: context,
+                initialTime: time ?? TimeOfDay.now(),
+              );
+              if (mounted && t != null) setState(() => time = t);
+            },
+    ),
+    if (time != null)
+      TextButton(
+        onPressed: busy ? null : () => setState(() => time = null),
+        child: const Text('حذف زمان'),
+      ),
+    const Text('هر راند ۶۰ ثانیه'),
+    CheckboxListTile(
+      value: listed,
+      onChanged: busy ? null : (v) => setState(() => listed = v ?? true),
+      title: const Text('نمایش در فهرست حریفان'),
+    ),
+    FilledButton(
+      onPressed: busy ? null : () => act(createRoom),
+      child: const Text('ثبت دوئل'),
+    ),
+  ];
+  List<Widget> roomView() {
+    final r = room;
+    if (r == null) return [if (error == null) const LinearProgressIndicator()];
+    return [
+      hero(),
+      Text(moves[r['exercise']]!),
+      Text(
+        "${fa(r['roundCount'])} راند · هر راند ${fa(r['roundSeconds'])} ثانیه",
+      ),
+      Text(timeLabel(context, r['scheduledAt'])),
+      Text(states[r['status']]!),
+      if (r['status'] == 'waiting' && r['seat'] == null)
+        FilledButton(
+          onPressed: busy
+              ? null
+              : () => act(() async {
+                  await api('/duels/$roomId/accept', method: 'POST');
+                  if (mounted) await load();
+                }),
+          child: const Text('پذیرفتن'),
+        ),
+      if (r['status'] == 'waiting' && r['seat'] == 'host') ...[
+        SelectableText(roomId!, textDirection: TextDirection.ltr),
+        OutlinedButton(
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: roomId!));
+            if (mounted)
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('کد دعوت کپی شد')));
+          },
+          child: const Text('کپی کد دعوت'),
+        ),
+        TextButton(
+          onPressed: busy
+              ? null
+              : () => act(() async {
+                  await api('/duels/$roomId/cancel', method: 'POST');
+                  if (mounted) navigate();
+                }),
+          child: const Text('لغو دوئل'),
+        ),
+      ],
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = form || roomId != null;
+    return PopScope(
+      canPop: !detail && !busy,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !busy && detail) navigate();
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xff020b1a),
+        appBar: AppBar(
+          title: Text(
+            form
+                ? '⚔ دوئل'
+                : roomId != null
+                ? 'اتاق انتظار دوئل'
+                : 'دوئل‌ها',
+          ),
+          leading: BackButton(
+            onPressed: busy
+                ? null
+                : () {
+                    if (detail) {
+                      navigate();
+                    } else {
+                      Navigator.pop(context);
+                    }
+                  },
+          ),
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (error != null) ...[
+                    Text(error!),
+                    if (!form)
+                      TextButton(
+                        onPressed: load,
+                        child: const Text('تلاش دوباره'),
+                      ),
+                  ],
+                  for (final child
+                      in (form
+                          ? createView()
+                          : roomId == null
+                          ? listView()
+                          : roomView()))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: child,
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

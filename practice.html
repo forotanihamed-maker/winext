@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101817"><title>تمرین با دوربین | وینکست</title></head>
+<body><main class="practice">
+<a href="./">بازگشت به خانه</a><h1>تمرین با دوربین</h1>
+<label>حرکت <select id="exercise"><option value="pushup">شنا سوئدی</option><option value="squat">اسکات</option><option value="plank">پلانک ساعد</option></select></label>
+<label>دوربین <select id="facing"><option value="user">جلو</option><option value="environment">پشت</option></select></label>
+<p id="guide"></p><div class="workout-view">
+<div class="stage"><video id="input" playsinline muted></video><canvas id="overlay" aria-hidden="true"></canvas></div>
+<div class="workout-controls"><div class="actions"><button id="start" type="button">شروع تمرین</button><button id="stop" type="button" disabled>پایان ست</button>
+</div>
+<label class="selfie-setting"><input type="checkbox" id="selfie-fix"> اصلاح سلفی وارونه در حالت افقی</label><p id="status" role="status">آماده</p><section id="pushup-panel" hidden><strong><span id="rep-label"></span> <b id="pushup-count">۰</b></strong><span id="plank-best" hidden></span><p id="pushup-cue" role="status"></p></section>
+<p id="metrics"></p></div></div><p id="result" role="status"></p>
+</main><script type="module" src="/web/src/pose/practice.ts"></script></body></html>

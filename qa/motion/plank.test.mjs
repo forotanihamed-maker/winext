@@ -66,3 +66,10 @@ test("abrupt reframing starts a separate interval", () => {
   hold(j,body(),0,1200); hold(j,shifted,1200,2200); j.finish(2200);
   assert.deepEqual(j.validIntervalsMs,[[0,1200],[1200,2200]]);
 });
+
+test("a frame rotation preserves completed work and interrupts the current movement", () => {
+  const j=new PlankJudge(), valid=body();
+  hold(j,valid,0,1200); j.resetFrame(); hold(j,valid,1200,1800); j.finish(1800);
+  assert.deepEqual(j.validIntervalsMs,[[0,1000],[1200,1800]]);
+  assert.equal(j.longestMs,1000);
+});

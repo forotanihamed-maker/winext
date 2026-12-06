@@ -92,6 +92,8 @@ export class PushupJudge {
     this.cue = reason;
   }
 
+  resetFrame() { this.interrupt("قاب تغییر کرد. دوباره در وضعیت بالا ثابت بمانید."); }
+
   update(ms: number, poses: Point[][], world: Point[][], width: number, height: number) {
     if (!Number.isFinite(ms) || ms <= this.lastMs) return;
     if (Number.isFinite(this.lastMs)) this.maxFrameGapMs = Math.max(this.maxFrameGapMs,Math.round(ms-this.lastMs));

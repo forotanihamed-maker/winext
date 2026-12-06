@@ -10,6 +10,7 @@ export function SheetContent({ name, ctx }: { name: SheetName; ctx: Ctx }) {
     case "menu":
       return (
         <nav aria-label="مسیرهای منو">
+          <a className="sheet-row" href="?view=profile"><Icon name="list" />ورود و پروفایل من</a>
           {(["home", "calm"] as const).map((page) => (
             <a className="sheet-row" key={page} aria-current={view === page ? "page" : undefined} {...ctx.link(href(page))}>
               <Icon name={page === "home" ? "growth" : "lotus"} />

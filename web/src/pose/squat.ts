@@ -38,6 +38,8 @@ export class SquatJudge {
     this.cue = cue;
   }
 
+  resetFrame() { this.reset("قاب تغییر کرد. دوباره صاف بایستید."); }
+
   update(ms: number, poses: Point[][], worlds: Point[][], width: number, height: number) {
     if (!Number.isFinite(ms) || ms <= this.lastMs) return;
     if (Number.isFinite(this.lastMs)) {

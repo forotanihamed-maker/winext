@@ -1,0 +1,319 @@
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { accountApi, RequestError } from "./api";
+import type { Profile } from "./api";
+import { digits, isoBirthDate, jalaliDate } from "./calendar";
+import { BirthField } from "./BirthField";
+import { OnboardingHeader, OtpField, PhotoField } from "./Onboarding";
+import { thumbnail } from "./thumbnail";
+import type { Stage } from "./Onboarding";
+import "./account.css";
+
+type Step = "loading" | Stage | "challenge";
+const titles = {
+  phone: "ورود به وینکست",
+  code: "تأیید شماره موبایل",
+  profile: "تکمیل پروفایل",
+};
+function localNumber(value: string) {
+  return digits(value)
+    .replace(/[\s-]/g, "")
+    .replace(/^(?:\+98|0098|0)(?=9)/, "");
+}
+const query = new URLSearchParams(location.search);
+const invite = query.get("room") ?? "";
+const afterLogin = query.get("next") === "duels" ? "?view=duels"+(/^[a-f0-9-]{36}$/i.test(invite) ? "&room="+invite : "") : "./";
+export default function AccountView({ destination }: { destination: string }) {
+  const [step, setStep] = useState<Step>("loading");
+  const [phone, setPhone] = useState("");
+  const [challengeId, setChallengeId] = useState("");
+  const [code, setCode] = useState("");
+  const [name, setName] = useState("");
+  const [birth, setBirth] = useState("");
+  const [avatar, setAvatar] = useState("");
+  const [changedPhoto, setChangedPhoto] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [attempt, retry] = useState(0);
+  const [resendAt, setResendAt] = useState(0);
+  const [now, setNow] = useState(0);
+  const wait = Math.max(0, Math.ceil((resendAt - now) / 1000));
+  const national = localNumber(phone);
+  const number =
+    "+98 " + national.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3");
+
+  useEffect(() => {
+    if (step !== "code" || !resendAt) return;
+    const timer = window.setInterval(() => {
+      const stamp = Date.now();
+      setNow(stamp);
+      if (stamp >= resendAt) window.clearInterval(timer);
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [step, resendAt]);
+
+  useEffect(() => {
+    let active = true;
+    accountApi<Profile>("/me")
+      .then((user) => {
+        if (!active) return;
+        setError("");
+        setName(user.displayName ?? "");
+        setAvatar(user.avatarJpeg ?? "");
+        setChangedPhoto(false);
+        setBirth(
+          user.birthDate
+            ? jalaliDate(new Date(user.birthDate + "T00:00:00Z"))
+            : "",
+        );
+        if (destination === "profile" || !user.displayName || !user.birthDate)
+          setStep("profile");
+        else if (destination === "sample") setStep("challenge");
+        else location.replace(afterLogin);
+      })
+      .catch((e) => {
+        if (!active) return;
+        if (
+          e instanceof RequestError &&
+          (e.status === 401 || (destination === "account" && attempt === 0))
+        )
+          setStep("phone");
+        else setError(e.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [destination, attempt]);
+
+  async function sendCode() {
+    if (!/^9\d{9}$/.test(national))
+      throw new Error("شماره موبایل ایران را درست وارد کنید.");
+    const result = await accountApi<{ challengeId: string }>(
+      "/auth/otp/request",
+      "POST",
+      { phone: "+98" + national },
+    );
+    setChallengeId(result.challengeId);
+    setCode("");
+    setStep("code");
+    const stamp = Date.now();
+    setNow(stamp);
+    setResendAt(stamp + 60000);
+  }
+  async function run(action: () => Promise<void>) {
+    if (busy) return;
+    setError("");
+    setBusy(true);
+    try {
+      await action();
+    } catch (e) {
+      if (e instanceof RequestError && e.status === 401 && step === "profile")
+        setStep("phone");
+      setError(e instanceof Error ? e.message : "دوباره امتحان کنید.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    void run(async () => {
+      if (step === "phone") await sendCode();
+      if (step === "code") {
+        await accountApi("/auth/otp/verify", "POST", { challengeId, code });
+        setStep("loading");
+        retry((n) => n + 1);
+      }
+      if (step === "profile") {
+        const date = isoBirthDate(birth);
+        if (!date) throw new Error("تاریخ شمسی معتبر تا امروز وارد کنید.");
+        if (!name.trim()) throw new Error("نام کاربری را وارد کنید.");
+        await accountApi("/me", "PATCH", {
+          displayName: name.trim(),
+          birthDate: date,
+          ...(changedPhoto ? { avatarJpeg: avatar } : {}),
+        });
+        if (destination === "sample") setStep("challenge");
+        else location.replace(afterLogin);
+      }
+    });
+  }
+  if (step === "loading" || step === "challenge")
+    return (
+      <main className="account-page" dir="rtl">
+        <section className="account-card account-status">
+          <h1>{step === "challenge" ? "باشگاه ۵ صبحی‌ها" : "حساب کاربری"}</h1>
+          {step === "challenge" ? (
+            <>
+              <p>چالش نمونه · ۵ روز</p>
+              <p>هر صبح یک تمرین کوتاه برای شروع روز انجام دهید.</p>
+              <h2>روز اول</h2>
+              <p>پس از بیدارشدن، هدف امروزتان را یادداشت کنید.</p>
+              <a href="./">بازگشت به خانه</a>
+            </>
+          ) : error ? (
+            <>
+              <p role="alert">{error}</p>
+              <button
+                onClick={() => {
+                  setError("");
+                  retry((n) => n + 1);
+                }}
+              >
+                تلاش دوباره
+              </button>
+            </>
+          ) : (
+            <p role="status">در حال دریافت حساب…</p>
+          )}
+        </section>
+      </main>
+    );
+  return (
+    <main className="account-page" dir="rtl">
+      <section
+        className={"account-card stage-" + step}
+        aria-labelledby="account-title"
+      >
+        <OnboardingHeader stage={step} />
+        <h1 id="account-title">{titles[step]}</h1>
+        <p className="account-intro">
+          {step === "phone"
+            ? "برای ادامه، شماره موبایل خود را وارد کنید"
+            : step === "code"
+              ? "کد ۶ رقمی ارسال شده به شماره"
+              : "لطفاً نام کاربری و تصویر پروفایل خود را وارد کنید"}
+        </p>
+        {step === "code" && (
+          <button
+            className="account-number"
+            type="button"
+            disabled={busy}
+            title="تغییر شماره موبایل"
+            onClick={() => {
+              setStep("phone");
+              setError("");
+            }}
+          >
+            <bdi>{number}</bdi>
+          </button>
+        )}
+        <form onSubmit={submit}>
+          {step === "phone" && (
+            <label className="phone-field">
+              <span>شماره موبایل</span>
+              <span className="phone-row" dir="ltr">
+                <span className="prefix">
+                  <select aria-label="پیش‌شماره کشور" defaultValue="+98">
+                    <option value="+98">+98</option>
+                  </select>
+                  <span aria-hidden="true">⌄</span>
+                </span>
+                <input
+                  aria-label="شمارهٔ موبایل"
+                  type="tel"
+                  autoComplete="tel-national"
+                  dir="ltr"
+                  placeholder="912 345 6789"
+                  value={phone}
+                  maxLength={24}
+                  required
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+              </span>
+            </label>
+          )}
+          {step === "code" && (
+            <section className="code-box">
+              <p>کد تأیید را وارد کنید</p>
+              <OtpField value={code} onChange={setCode} />
+              <small>
+                {wait > 0 ? (
+                  <>
+                    ارسال مجدد کد تا{" "}
+                    <bdi>
+                      {String(Math.floor(wait / 60)).padStart(2, "0")}:
+                      {String(wait % 60).padStart(2, "0")}
+                    </bdi>
+                  </>
+                ) : (
+                  "امکان ارسال مجدد کد فراهم است"
+                )}
+              </small>
+            </section>
+          )}
+          {step === "profile" && (
+            <>
+              <PhotoField
+                value={avatar}
+                disabled={busy}
+                onPick={(file) =>
+                  void run(async () => {
+                    try {
+                      if (file.size > 16 * 1024 * 1024) throw new Error();
+                      setAvatar(await thumbnail(file));
+                      setChangedPhoto(true);
+                    } catch {
+                      throw new Error(
+                        "یک تصویر معتبر با حجم کمتر از ۱۶ مگابایت انتخاب کنید.",
+                      );
+                    }
+                  })
+                }
+              />
+              <fieldset className="name-field">
+                <legend>نام کاربری</legend>
+                <label>
+                  <span aria-hidden="true" />
+                  <input
+                    aria-label="نام کاربری"
+                    placeholder="نام کاربری خود را وارد کنید"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    maxLength={80}
+                    autoComplete="nickname"
+                    required
+                  />
+                </label>
+              </fieldset>
+              <BirthField value={birth} onChange={setBirth} />
+            </>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <button className="account-action" disabled={busy}>
+            {busy
+              ? "لطفاً صبر کنید…"
+              : step === "phone"
+                ? "ارسال کد تأیید"
+                : step === "code"
+                  ? "تأیید و ادامه"
+                  : "تکمیل و شروع"}
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+        {step === "phone" && (
+          <p className="account-foot">
+            با ورود یا ثبت‌نام در وینکست، شما با <em>شرایط استفاده</em> و{" "}
+            <em>سیاست حریم خصوصی</em> موافقت می‌کنید.
+          </p>
+        )}
+        {step === "code" && (
+          <div className="account-foot">
+            کدی دریافت نکردید؟
+            <br />
+            <button
+              disabled={busy || wait > 0}
+              onClick={() => void run(sendCode)}
+            >
+              ارسال مجدد
+            </button>
+          </div>
+        )}
+        {step === "profile" && (
+          <a className="account-skip" href={afterLogin}>
+            بعداً انجام می‌دهم
+          </a>
+        )}
+      </section>
+    </main>
+  );
+}

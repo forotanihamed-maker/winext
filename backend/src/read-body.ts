@@ -1,12 +1,12 @@
 import type { IncomingMessage } from "node:http";
 import { AuthError } from "./identity.ts";
 
-export async function readBody(req: IncomingMessage, keys: string[]) {
+export async function readBody(req: IncomingMessage, keys: string[], maxBytes = 4096) {
   if (req.headers["content-type"]?.split(";")[0].trim() !== "application/json") throw new AuthError(415,"json_required");
   let size = 0;
   const chunks: Buffer[] = [];
   for await (const chunk of req.iterator({destroyOnReturn:false})) {
-    if ((size += chunk.length)>4096) { req.resume(); throw new AuthError(413,"body_too_large"); }
+    if ((size += chunk.length)>maxBytes) { req.resume(); throw new AuthError(413,"body_too_large"); }
     chunks.push(chunk);
   }
   let value: unknown;

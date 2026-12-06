@@ -1,0 +1,15 @@
+.duel-page{min-height:100svh;background:radial-gradient(ellipse at 70% 20%,#032044 0%,#020916 38%,#020409 75%);color:#eaf5ff;padding:1rem;font-family:Vazirmatn,sans-serif}
+.duel-shell{max-width:31rem;margin:auto}.duel-shell nav,.duel-bar,.duel-search{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:1rem}
+.duel-shell nav b{font:800 1.7rem system-ui}.duel-shell nav span{color:#c6fa43}.duel-shell h1{font-size:1.75rem;font-weight:800}.duel-shell h2{font-size:1.18rem;font-weight:700}.duel-shell p{margin-block:.45rem}
+.duel-shell a,.duel-shell button,.duel-shell select,.duel-shell input:not([type=checkbox]){background:#041226;border:1px solid #33789b;border-radius:.9rem;color:inherit;padding:.45rem .8rem;font:inherit}.duel-shell input:not([type=checkbox]){min-width:0}.duel-shell button:enabled{cursor:pointer}.duel-shell [role=alert]{padding:.75rem;color:#ffd2af}
+.duel-shell .duel-primary,.duel-shell button[aria-pressed=true]{background:linear-gradient(140deg,#06388f,#05226d);border-color:#59e9ff;box-shadow:inset 0 0 .7rem #07aaffaa,0 0 .65rem #065aff}
+.duel-form{max-width:25rem;margin:.5rem auto;padding:1rem;border:2px solid #228eff;border-radius:1rem;background:#020b1a;box-shadow:0 0 .9rem #1244af;text-align:center;display:grid;gap:.6rem}.duel-form p{margin:0}.duel-hero{width:100%;border-radius:.5rem}.duel-form fieldset{margin:0;padding:.5rem 0;border:0;border-top:1px solid #173971}.duel-form legend{padding-inline:.6rem}.duel-options{display:flex;direction:ltr;gap:.5rem}.duel-options button{flex:1;min-width:0}.duel-options img{max-width:100%;height:clamp(2.8rem,10vw,4.7rem);object-fit:contain;display:block;margin:auto}.duel-form label{display:flex;align-items:center;justify-content:center;gap:.5rem}.duel-form small{color:#a7c7da}.duel-search input{flex:1}.duel-card{padding:1rem;margin: .75rem 0;border:1px solid #3284aa;border-radius:1rem;background-size:cover,auto 100%;background-position:right;background-repeat:no-repeat;text-align:left;overflow:hidden}.duel-card a{display:inline-block;margin-top:.4rem}.duel-card h2,.duel-card p{text-shadow:0 1px 5px #000}.duel-shell button:disabled{opacity:.55}
+
+.duel-create{position:relative;padding-block:.4rem;background:radial-gradient(ellipse at 48% 32%,#08234a,#020611 68%,#000)}
+.duel-create .duel-shell nav{position:absolute;inset-block-start:.6rem;inset-inline-end:.55rem;z-index:1}
+.duel-create nav b{display:none}.duel-create nav a{font-size:.77rem;padding:.25rem .4rem}
+.duel-create .duel-form{max-width:23.65rem;gap:.45rem;margin-block:0;border-color:#1bbfff;box-shadow:0 0 .45rem #007fff,inset 0 0 .85rem #053484,0 0 1.45rem #002c86}
+.duel-create .duel-options img{mix-blend-mode:screen}.duel-create .duel-options button[aria-pressed=true]{box-shadow:inset 0 0 .8rem #0086ff,0 0 .7rem #006aff}
+.duel-create .duel-primary{font-size:1.28rem;font-weight:800;border-radius:2rem;padding-block:.6rem}
+.duel-card small{display:block;color:#a8e6e1}.duel-card a{border-color:#28b9ff;box-shadow:inset 0 0 .5rem #1269a5}
+@media(max-width:440px){.duel-create .duel-shell nav{inset-inline-end:1.55rem;inset-block-start:1rem}}

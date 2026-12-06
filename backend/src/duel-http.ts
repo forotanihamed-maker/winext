@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Pool } from "pg";
-import { acceptDuel, createDuel, DuelError } from "./duels.ts";
-import type { Rules } from "./duels.ts";
+import { cancelWaiting, acceptDuel, createDuel, DuelError } from "./duels.ts";
+import type { LobbyRules } from "./duels.ts";
 
 export type Authenticate = (request: IncomingMessage) => Promise<string | null>;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -20,37 +20,54 @@ async function readRules(req: IncomingMessage) {
   let body;
   try { body = JSON.parse(Buffer.concat(chunks).toString("utf8")); }
   catch { throw new DuelError("invalid_rules"); }
-  if (!body || typeof body !== "object" || Object.keys(body).some(k => !["exercise","roundCount","roundSeconds"].includes(k))) {
+  if (!body || typeof body !== "object" || Object.keys(body).some(k => !["exercise","roundCount","roundSeconds","listed","scheduledAt"].includes(k))) {
     throw new DuelError("invalid_rules");
   }
-  return body as Rules;
+  return body as LobbyRules;
 }
 
 const statuses: Record<string, number> = {
-  invalid_rules: 400, invalid_id: 400, unauthenticated: 401, unknown_actor: 401,
+  room_closed: 409, time_passed: 400, invalid_rules: 400, invalid_id: 400, unauthenticated: 401, unknown_actor: 401,
   duel_not_found: 404, duel_id_conflict: 409, self_accept: 409, duel_full: 409,
   body_too_large: 413, json_required: 415,
 };
 
 export async function handleDuel(req: IncomingMessage, res: ServerResponse, pool: Pool, authenticate: Authenticate) {
-  const match = /^\/duels\/([^/]+)(\/accept)?$/.exec((req.url ?? "").split("?")[0]);
-  if (!match) { res.writeHead(404).end(JSON.stringify({ error: "not_found" })); return; }
-  const id = match[1].toLowerCase();
-  const accepting = Boolean(match[2]);
-  const allowed = accepting ? ["POST"] : ["PUT", "GET"];
-  if (!allowed.includes(req.method ?? "")) {
-    res.writeHead(405, { Allow: allowed.join(", ") }).end(JSON.stringify({ error: "method_not_allowed" }));
-    return;
-  }
+  const [path, query] = (req.url ?? "/").split("?",2);
+  const lobby = path === "/duels";
+  const match = /^\/duels\/([^/]+)(?:\/(accept|cancel|preview))?$/.exec(path);
+  if (!match && !lobby) { res.writeHead(404).end(JSON.stringify({error:"not_found"})); return; }
+  const id = match?.[1].toLowerCase() ?? "", action = match?.[2];
+  const allowed = lobby || action === "preview" ? ["GET"] : action ? ["POST"] : ["PUT","GET"];
+  if (!allowed.includes(req.method ?? "")) { res.writeHead(405,{Allow:allowed.join(", ")}).end(); return; }
   try {
-    if (!uuid.test(id)) throw new DuelError("invalid_id");
+    if (!lobby && !uuid.test(id)) throw new DuelError("invalid_id");
     const actor = (await authenticate(req))?.toLowerCase();
     if (!actor || !uuid.test(actor)) throw new DuelError("unauthenticated");
-    if (req.method === "PUT") await createDuel(pool, id, actor, await readRules(req));
-    if (accepting) await acceptDuel(pool, id, actor);
-    const { rows } = await pool.query(`SELECT d.id, d.exercise, d.round_count AS "roundCount",
+    if (lobby || action === "preview") {
+      const exercise = new URLSearchParams(query).get("exercise");
+      if (exercise && !["push_up","squat","plank"].includes(exercise)) throw new DuelError("invalid_rules");
+      const summary = `SELECT d.id,d.exercise,d.round_count AS "roundCount", d.round_seconds AS "roundSeconds",
+        d.scheduled_at AS "scheduledAt", d.listed, u.display_name AS "hostName",
+        CASE WHEN d.host_id=$1 THEN 'host' WHEN d.guest_id=$1 THEN 'guest' END AS seat,
+        CASE WHEN d.cancelled THEN 'cancelled' WHEN r.duel_id IS NOT NULL THEN 'finished'
+          WHEN d.guest_id IS NOT NULL THEN 'paired' WHEN d.scheduled_at<=now() THEN 'expired' ELSE 'waiting' END AS status
+        FROM winext.duels d JOIN winext.users u ON u.id=d.host_id LEFT JOIN winext.duel_results r ON r.duel_id=d.id`;
+      if (action === "preview") {
+        const {rows} = await pool.query(summary+" WHERE d.id=$2 AND ($1 IN (d.host_id,d.guest_id) OR (d.guest_id IS NULL AND NOT d.cancelled AND (d.scheduled_at IS NULL OR d.scheduled_at>now())))",[actor,id]);
+        if (!rows[0]) throw new DuelError("duel_not_found");
+        res.writeHead(200).end(JSON.stringify(rows[0])); return;
+      }
+      const mine = await pool.query(summary+" WHERE $1 IN (d.host_id,d.guest_id) AND NOT d.cancelled AND r.duel_id IS NULL AND (d.guest_id IS NOT NULL OR d.scheduled_at IS NULL OR d.scheduled_at>now()) ORDER BY d.created_at DESC,d.id LIMIT 50",[actor]);
+      const open = await pool.query(summary+" WHERE d.listed AND d.guest_id IS NULL AND NOT d.cancelled AND d.host_id<>$1 AND (d.scheduled_at IS NULL OR d.scheduled_at>now()) AND ($2::text IS NULL OR d.exercise=$2) ORDER BY d.created_at DESC,d.id LIMIT 50",[actor,exercise || null]);
+      res.writeHead(200).end(JSON.stringify({mine:mine.rows,open:open.rows})); return;
+    }
+    if (req.method === "PUT") await createDuel(pool,id,actor,await readRules(req));
+    if (action === "accept") await acceptDuel(pool,id,actor);
+    if (action === "cancel") await cancelWaiting(pool,id,actor);
+    const { rows } = await pool.query(`SELECT d.id, d.exercise, d.scheduled_at AS "scheduledAt", d.listed, CASE WHEN d.host_id=$2 THEN 'host' ELSE 'guest' END AS seat, d.round_count AS "roundCount",
       d.round_seconds AS "roundSeconds", d.host_id AS "hostId", d.guest_id AS "guestId",
-      CASE WHEN r.duel_id IS NOT NULL THEN 'finished' WHEN d.guest_id IS NULL THEN 'waiting' ELSE 'paired' END AS status,
+      CASE WHEN d.cancelled THEN 'cancelled' WHEN d.guest_id IS NULL AND d.scheduled_at <= now() THEN 'expired' WHEN r.duel_id IS NOT NULL THEN 'finished' WHEN d.guest_id IS NULL THEN 'waiting' ELSE 'paired' END AS status,
       CASE WHEN r.duel_id IS NOT NULL THEN json_build_object('winner',r.winner,'reason',r.reason,
         'rewardPoints',r.reward_points) END AS result,
       COALESCE((SELECT json_agg(json_build_object('host',s.host_score,'guest',s.guest_score) ORDER BY s.round_number)

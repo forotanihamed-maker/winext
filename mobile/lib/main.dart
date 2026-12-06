@@ -1,0 +1,323 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+
+import 'account_api.dart';
+import 'duels.dart';
+import 'login_panel.dart';
+
+void main() => runApp(const WinextApp());
+
+class WinextApp extends StatelessWidget {
+  const WinextApp({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'وینکست',
+    debugShowCheckedModeBanner: false,
+    locale: const Locale('fa'),
+    supportedLocales: const [Locale('fa')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    theme: ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xffdafa69),
+        brightness: Brightness.dark,
+      ),
+      useMaterial3: true,
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xff040817),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(9)),
+      ),
+    ),
+    home: const AccountHome(),
+  );
+}
+
+enum Screen { loading, phone, code, profile, home }
+
+class AccountHome extends StatefulWidget {
+  final AccountApi? accountApi;
+  const AccountHome({super.key, this.accountApi});
+  @override
+  State<AccountHome> createState() => _AccountHomeState();
+}
+
+class _AccountHomeState extends State<AccountHome> {
+  static const platform = MethodChannel('ir.winext/account');
+  late final api = widget.accountApi ?? AccountApi();
+  final phone = TextEditingController(), code = TextEditingController();
+  final name = TextEditingController(), birth = TextEditingController();
+  Screen screen = Screen.loading;
+  String? token, challengeId, error;
+  bool busy = false, editing = false, photoChanged = false;
+  String photo = '', savedName = '';
+  DateTime? resendAt;
+  String get national =>
+      asciiDigits(phone.text.trim())
+          .replaceAll(RegExp(r'[ -]'), '')
+          .replaceFirst(RegExp(r'^(?:\+98|0098|0)(?=9)'), '');
+  Future<void> requestOtp() async {
+    if (!RegExp(r'^9[0-9]{9}$').hasMatch(national))
+      throw const AccountError('invalid_phone');
+    final answer = await api.request(
+      '/auth/otp/request',
+      method: 'POST',
+      data: {'phone': '+98' + national},
+    );
+    challengeId = answer['challengeId'] as String;
+    code.clear();
+    resendAt = DateTime.now().add(const Duration(seconds: 60));
+    screen = Screen.code;
+  }
+
+  Future<void> choosePhoto() async {
+    final selected = await platform.invokeMethod<String>('pickAvatar');
+    if (selected != null) {
+      photo = selected;
+      photoChanged = true;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    run(restore);
+  }
+
+  @override
+  void dispose() {
+    for (final c in [phone, code, name, birth]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> run(Future<void> Function() task) async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await task();
+    } catch (e) {
+      if (!mounted) return;
+      if (e is AccountError && e.code == 'unauthenticated') {
+        await platform.invokeMethod<void>('clearSession');
+        token = null;
+        screen = Screen.phone;
+      }
+      error = e is AccountError
+          ? e.toString()
+          : 'عملیات کامل نشد. دوباره امتحان کنید.';
+    } finally {
+      if (mounted)
+        setState(() {
+          busy = false;
+        });
+    }
+  }
+
+  Future<void> restore() async {
+    token = await platform.invokeMethod<String>('readSession');
+    if (token == null) {
+      screen = Screen.phone;
+      return;
+    }
+    final profile = await api.request('/me', token: token);
+    final iso = profile['birthDate'] as String?;
+    final local = iso == null
+        ? ''
+        : await platform.invokeMethod<String>('persianDate', iso);
+    if (!mounted) return;
+    savedName = profile['displayName'] as String? ?? '';
+    name.text = savedName;
+    birth.text = local ?? '';
+    photo = profile['avatarJpeg'] as String? ?? '';
+    photoChanged = false;
+    screen = name.text.isEmpty || birth.text.isEmpty
+        ? Screen.profile
+        : Screen.home;
+  }
+
+  Future<void> submit() async {
+    switch (screen) {
+      case Screen.phone:
+        await requestOtp();
+      case Screen.code:
+        final answer = await api.request(
+          '/auth/otp/verify',
+          method: 'POST',
+          data: {
+            'code': asciiDigits(code.text.trim()),
+            'challengeId': challengeId,
+          },
+        );
+        await platform.invokeMethod<void>('writeSession', answer['token']);
+        screen = Screen.loading;
+        await restore();
+      case Screen.profile:
+        final date = await platform.invokeMethod<String>(
+          'isoBirthDate',
+          asciiDigits(birth.text.trim()),
+        );
+        if (date == null) throw const AccountError('invalid_birth_date');
+        if (name.text.trim().isEmpty) {
+          error = 'نام نمایشی را بنویسید.';
+          return;
+        }
+        await api.request(
+          '/me',
+          method: 'PATCH',
+          token: token,
+          data: {
+            'displayName': name.text.trim(),
+            'birthDate': date,
+            if (photoChanged) 'avatarJpeg': photo,
+          },
+        );
+        savedName = name.text.trim();
+        name.text = savedName;
+        editing = false;
+        screen = Screen.home;
+      case Screen.loading:
+        await restore();
+      case Screen.home:
+        return;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = switch (screen) {
+      Screen.loading => 'حساب کاربری',
+      Screen.phone => 'ورود به وینکست',
+      Screen.code => 'تأیید شمارهٔ موبایل',
+      Screen.profile => 'تکمیل پروفایل',
+      Screen.home => 'خانهٔ وینکست',
+    };
+    final intercept =
+        screen == Screen.code || (screen == Screen.profile && editing);
+    return PopScope(
+      canPop: !busy && !intercept,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || busy || !intercept) return;
+        if (screen == Screen.code) {
+          setState(() {
+            error = null;
+            screen = Screen.phone;
+          });
+        } else {
+          editing = false;
+          screen = Screen.loading;
+          run(restore);
+        }
+      },
+      child:
+          screen == Screen.phone ||
+              screen == Screen.code ||
+              screen == Screen.profile
+          ? LoginPanel(
+              step: screen == Screen.phone
+                  ? LoginStep.phone
+                  : screen == Screen.code
+                  ? LoginStep.code
+                  : LoginStep.profile,
+              phone: phone,
+              code: code,
+              name: name,
+              birth: birth,
+              error: error,
+              photo: photo,
+              busy: busy,
+              resendAt: resendAt,
+              formattedPhone:
+                  '+98 ' +
+                  national.replaceFirstMapped(
+                    RegExp(r'^(\d{3})(\d{3})(\d{4})$'),
+                    (m) => '${m[1]} ${m[2]} ${m[3]}',
+                  ),
+              submit: () => run(submit),
+              resend: () => run(requestOtp),
+              changePhone: () => setState(() {
+                error = null;
+                screen = Screen.phone;
+              }),
+              pickPhoto: () => run(choosePhoto),
+              skip: () => setState(() {
+                name.text = savedName;
+                error = null;
+                editing = false;
+                screen = Screen.home;
+              }),
+            )
+          : Scaffold(
+              appBar: AppBar(title: const Text('WINEXT')),
+              body: SafeArea(
+                child: ListView(
+                  padding: const EdgeInsets.all(24),
+                  children: [
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    if (screen == Screen.home) ...[
+                      Text(
+                        name.text.isEmpty ? 'خوش آمدید' : 'سلام، ${name.text}',
+                      ),
+                      FilledButton(
+                        onPressed: busy || token==null ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DuelLobby(api: api, token: token!))),
+                        child: const Text('دوئل‌ها'),
+                      ),
+                      FilledButton(
+                        onPressed: busy ? null : () => run(() => platform.invokeMethod<void>('openPractice')),
+                        child: const Text('تمرین با دوربین'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const SampleChallenge(),
+                          ),
+                        ),
+                        child: const Text('مشاهدهٔ چالش نمونه'),
+                      ),
+                      TextButton(
+                        onPressed: () => run(() async {
+                          await restore();
+                          editing = true;
+                          screen = Screen.profile;
+                        }),
+                        child: const Text('پروفایل من'),
+                      ),
+                    ] else if (busy)
+                      const LinearProgressIndicator()
+                    else
+                      TextButton(
+                        onPressed: () => run(restore),
+                        child: const Text('تلاش دوباره'),
+                      ),
+                    if (error != null) Text(error!),
+                  ],
+                ),
+              ),
+            ),
+    );
+  }
+}
+
+class SampleChallenge extends StatelessWidget {
+  const SampleChallenge({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('باشگاه ۵ صبحی‌ها')),
+    body: ListView(
+      padding: const EdgeInsets.all(24),
+      children: const [
+        Text('چالش نمونه · ۵ روز'),
+        Text('هر صبح یک تمرین کوتاه برای شروع روز انجام دهید.'),
+        Divider(),
+        Text('روز اول'),
+        Text('پس از بیدارشدن، هدف امروزتان را یادداشت کنید.'),
+      ],
+    ),
+  );
+}

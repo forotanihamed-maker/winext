@@ -49,6 +49,37 @@ test("HTTP seats, replay protection and final rewards on PostgreSQL", async t =>
     assert.equal((await call(id,"PUT",0,rules)).status,200);
     return id;
   };
+  const collection = async (actor, suffix="") => {
+    const response = await fetch("http://127.0.0.1:"+server.address().port+"/duels"+suffix,
+      {headers:{authorization:"Bearer test-"+actor}});
+    return {status:response.status, data:await response.json()};
+  };
+  assert.equal((await collection(99)).status,401);
+  const publicId=randomUUID(), privateId=randomUUID(), lateId=randomUUID();
+  ids.push(publicId,privateId,lateId);
+  const scheduledAt=new Date(Date.now()+3600000).toISOString();
+  const published={...rules,listed:true,scheduledAt};
+  assert.equal((await call(publicId,"PUT",0,published)).status,200);
+  assert.equal((await call(publicId,"PUT",0,published)).status,200);
+  assert.equal((await call(publicId,"PUT",0,rules)).status,409);
+  assert.equal((await call(privateId,"PUT",0,rules)).status,200);
+  assert.equal((await call(lateId,"PUT",0,{...published,scheduledAt:"2001-01-01T12:00:00.000Z"})).status,400);
+  const page=await collection(1,"?exercise=push_up");
+  assert.ok(page.data.open.some(r=>r.id===publicId&&r.scheduledAt===scheduledAt));
+  assert.ok(!page.data.open.some(r=>r.id===privateId));
+  assert.ok(!(await collection(1,"?exercise=plank")).data.open.some(r=>r.id===publicId));
+  assert.equal((await call(privateId+"/preview","GET",1)).status,200);
+  assert.equal((await call(privateId+"/cancel","POST",1)).status,404);
+  assert.equal((await call(privateId+"/cancel","POST",0)).status,200);
+  assert.equal((await call(privateId+"/cancel","POST",0)).status,200);
+  assert.equal((await call(privateId+"/accept","POST",1)).status,409);
+  assert.equal((await call(privateId+"/preview","GET",1)).status,404);
+  const simultaneous=await Promise.all([1,2].map(n=>call(publicId+"/accept","POST",n)));
+  assert.deepEqual(simultaneous.map(x=>x.status).sort(),[200,409]);
+  const accepted=simultaneous.findIndex(x=>x.status===200)+1;
+  assert.ok((await collection(accepted)).data.mine.some(r=>r.id===publicId&&r.seat==="guest"&&r.status==="paired"));
+  assert.equal((await call(publicId+"/cancel","POST",0)).status,409);
+  assert.equal((await call(publicId+"/preview","GET",accepted===1?2:1)).status,404);
   const id = await create();
   assert.equal((await call(id,"PUT",0,rules)).status,200);
   assert.equal((await call(id,"PUT",0,{...rules,roundCount:3})).status,409);

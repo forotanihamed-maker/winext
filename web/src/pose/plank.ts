@@ -76,6 +76,8 @@ export class PlankJudge {
     this.end();
   }
 
+  resetFrame() { this.end(); }
+
   update(timestamp: number, poses: Point[][], worlds: WorldPoint[][], width: number, height: number) {
     if (!Number.isFinite(timestamp) || timestamp < 0) return;
     const ms = Math.round(timestamp);

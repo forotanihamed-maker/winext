@@ -2,9 +2,13 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: "./",
-  publicDir: "web/public",
+  publicDir: mode === "android-practice" ? false : "web/public",
+  server: {
+    fs: { deny: [".env", ".env.*", "*.{crt,pem,key,p12,pfx,cer,der}", ".npmrc", ".yarnrc.yml", "**/.git/**", "**/.local/**"] },
+    proxy: { "/api/": { target: process.env.WINEXT_API_ORIGIN ?? "http://127.0.0.1:3001", rewrite: path => path.slice(4) } },
+  },
   plugins: [react(), tailwindcss()],
-  build: { rollupOptions: { input: { app: "index.html", poseLab: "pose-lab.html" } } },
-});
+  build: { rollupOptions: { input: mode === "android-practice" ? "practice.html" : { practice: "practice.html", app: "index.html", poseLab: "pose-lab.html" } } },
+}));

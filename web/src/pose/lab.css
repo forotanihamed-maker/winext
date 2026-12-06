@@ -1,3 +1,54 @@
 @font-face{font-family:Vazirmatn;src:url("../assets/fonts/vazirmatn-arabic.woff2")}*{box-sizing:border-box}body{margin:0;background:#101817;color:#ecf4ee;font:1rem/1.8 Vazirmatn,system-ui,sans-serif}main{max-width:52rem;margin:auto;padding:1.5rem}h1{font-size:clamp(1.45rem,4vw,2.2rem)}fieldset,.actions{display:flex;gap:.8rem;flex-wrap:wrap;align-items:center}fieldset{border:1px solid #47726a;border-radius:.75rem;padding:1rem}select,button{font:inherit;border:1px solid #689488;color:inherit;background:#203832;border-radius:.5rem;padding:.3rem .6rem}button:enabled{cursor:pointer}button:disabled{opacity:.5}.actions{margin-top:1rem}#start{background:#24674d}.stage{position:relative;background:#070c0b;max-width:42rem}.stage video{display:block;width:100%;height:auto}.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}output{display:block;margin:.5rem 0}li{overflow-wrap:anywhere}
 
 #pushup-panel strong{display:flex;align-items:baseline;gap:.5rem}#pushup-count{font:700 2rem/1.2 system-ui;color:#89edaf;font-variant-numeric:tabular-nums}#pushup-cue{min-height:1.8em;margin:.3rem 0}
+
+
+
+.practice {
+  padding: max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));
+}
+.practice a { color:#89edaf }
+.practice #result:not(:empty) { font-size:1.35rem; font-weight:700 }
+.practice .stage { display:none }
+.running .practice {
+  container: workout / size;
+  width:100%; height:100dvh; max-width:76rem; overflow:auto;
+}
+.running .practice .stage {
+  display:block; position:relative; isolation:isolate; overflow:hidden;
+  width:100%; height:50svh; margin-inline:auto; container-type:size;
+}
+.practice .stage video, .practice .stage canvas {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
+}
+.stage video[data-turn="half"] { transform:rotate(180deg) }
+.practice .stage video[data-turn="quarter"] {
+  inset:auto; top:50%; left:50%; width:100cqh; height:100cqw;
+  transform:translate(-50%,-50%) rotate(var(--camera-rotation));
+}
+.running[data-camera-quarter] .practice {
+  position:fixed; width:100dvh; height:100dvw; max-width:none;
+  transform-origin:top left; background:#101817;
+}
+body[data-camera-quarter="1"] .practice { left:100%; top:0; transform:rotate(90deg) }
+body[data-camera-quarter="-1"] .practice { left:0; top:100%; transform:rotate(-90deg) }
+
+/* Both a native landscape viewport and a sensor-rotated frame use this grid. */
+@container workout (orientation: landscape) {
+  .practice > h1, .practice > label, .practice > #guide { display:none }
+  .workout-view {
+    display:grid; grid-template-columns:minmax(0, 3fr) minmax(10rem, 2fr);
+    gap:clamp(.5rem,2cqw,1.25rem); height:calc(100cqh - 2.2rem);
+    min-height:0; margin-block-start:.25rem;
+  }
+  .running .practice .stage {
+    grid-column:1; grid-row:1; width:100%; height:100%; max-width:none; margin:0;
+  }
+  .workout-controls {
+    grid-column:2; grid-row:1; min-width:0; min-height:0;
+    overflow:auto; overflow-wrap:anywhere; padding-inline:.25rem; overscroll-behavior:contain;
+  }
+  .workout-controls .actions { margin:0 0 .4rem }
+  .workout-controls #start:disabled { display:none }
+  .workout-controls p { margin-block:.3rem }
+}

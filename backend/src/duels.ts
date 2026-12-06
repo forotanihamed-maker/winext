@@ -4,9 +4,10 @@ import type { Pool, PoolClient } from "pg";
 export type Exercise = "push_up" | "squat" | "plank";
 type Seat = "host" | "guest";
 export type Rules = { exercise: Exercise; roundCount: number; roundSeconds: number };
+export type LobbyRules = Rules & { listed?: boolean; scheduledAt?: string | null };
 export type Round = { host: number; guest: number };
 export type Finish = { rounds: Round[]; disconnected?: Seat };
-type Duel = Rules & { id: string; hostId: string; guestId: string | null;
+type Duel = Rules & { listed: boolean; scheduledAt: Date | null; cancelled: boolean; id: string; hostId: string; guestId: string | null;
   hostTier: number | null; guestTier: number | null };
 type Result = { winner: Seat | null; reason: "rounds" | "disconnect"; rewardPoints: number | null };
 
@@ -15,7 +16,7 @@ export class DuelError extends Error {
   constructor(code: string) { super(code); this.code = code; }
 }
 
-const duelColumns = `id, exercise, round_count AS "roundCount", round_seconds AS "roundSeconds",
+const duelColumns = `id, exercise, listed, scheduled_at AS "scheduledAt", cancelled, round_count AS "roundCount", round_seconds AS "roundSeconds",
   host_id AS "hostId", guest_id AS "guestId", host_tier AS "hostTier", guest_tier AS "guestTier"`;
 const resultColumns = 'winner, reason, reward_points AS "rewardPoints"';
 
@@ -29,7 +30,14 @@ async function lockDuel(db: PoolClient, id: string) {
   return rows[0];
 }
 
-export async function createDuel(pool: Pool, id: string, actor: string, rules: Rules) {
+export async function createDuel(pool: Pool, id: string, actor: string, rules: LobbyRules) {
+  const scheduledAt = rules.scheduledAt ?? null;
+  if ((rules.listed !== undefined && typeof rules.listed !== "boolean") ||
+      (scheduledAt !== null && (typeof scheduledAt !== "string" ||
+        !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(scheduledAt) ||
+        !Number.isFinite(Date.parse(scheduledAt)) || new Date(scheduledAt).toISOString() !== scheduledAt))) {
+    throw new DuelError("invalid_rules");
+  }
   if (!["push_up", "squat", "plank"].includes(rules.exercise) ||
       !bounded(rules.roundCount, 1, 100) || !bounded(rules.roundSeconds, 1, 86400)) {
     throw new DuelError("invalid_rules");
@@ -37,11 +45,12 @@ export async function createDuel(pool: Pool, id: string, actor: string, rules: R
   return transaction(pool, async db => {
     const { rows } = await db.query("SELECT competition_tier FROM winext.users WHERE id=$1", [actor]);
     if (!rows.length) throw new DuelError("unknown_actor");
-    await db.query(`INSERT INTO winext.duels (id, host_id, host_tier, exercise, round_count, round_seconds)
-      VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING`,
-      [id, actor, rows[0].competition_tier, rules.exercise, rules.roundCount, rules.roundSeconds]);
+    const insert = await db.query(`INSERT INTO winext.duels (id, host_id, host_tier, exercise, round_count, round_seconds, listed, scheduled_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING`,
+      [id, actor, rows[0].competition_tier, rules.exercise, rules.roundCount, rules.roundSeconds, rules.listed ?? false, scheduledAt]);
+    if (insert.rowCount && scheduledAt && Date.parse(scheduledAt) <= Date.now()) throw new DuelError("time_passed");
     const duel = await lockDuel(db, id);
-    if (duel.hostId !== actor || duel.exercise !== rules.exercise ||
+    if (duel.hostId !== actor || duel.listed !== (rules.listed ?? false) || (duel.scheduledAt?.toISOString() ?? null) !== scheduledAt || duel.exercise !== rules.exercise ||
         duel.roundCount !== rules.roundCount || duel.roundSeconds !== rules.roundSeconds) {
       throw new DuelError("duel_id_conflict");
     }
@@ -54,6 +63,7 @@ export async function acceptDuel(pool: Pool, id: string, actor: string) {
     const duel = await lockDuel(db, id);
     if (duel.hostId === actor) throw new DuelError("self_accept");
     if (duel.guestId === actor) return duel;
+    if (duel.cancelled || (duel.scheduledAt && duel.scheduledAt.getTime() <= Date.now())) throw new DuelError("room_closed");
     if (duel.guestId) throw new DuelError("duel_full");
     const { rows } = await db.query<Duel>(`UPDATE winext.duels d SET guest_id=u.id, guest_tier=u.competition_tier
       FROM winext.users u WHERE d.id=$1 AND u.id=$2 RETURNING d.id, d.exercise,
@@ -61,6 +71,15 @@ export async function acceptDuel(pool: Pool, id: string, actor: string) {
       d.guest_id AS "guestId", d.host_tier AS "hostTier", d.guest_tier AS "guestTier"`, [id, actor]);
     if (!rows.length) throw new DuelError("unknown_actor");
     return rows[0];
+  });
+}
+
+export async function cancelWaiting(pool: Pool, id: string, actor: string) {
+  return transaction(pool, async db => {
+    const duel = await lockDuel(db,id);
+    if (duel.hostId !== actor) throw new DuelError("duel_not_found");
+    if (duel.guestId) throw new DuelError("duel_full");
+    await db.query("UPDATE winext.duels SET cancelled=true WHERE id=$1", [id]);
   });
 }
 

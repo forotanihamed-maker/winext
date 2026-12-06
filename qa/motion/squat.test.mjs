@@ -75,3 +75,10 @@ test("duplicate or out-of-order frames cannot confirm depth", () => {
   s.stand();
   assert.deepEqual(s.judge.repTimesMs,[]);
 });
+
+test("a frame rotation preserves completed work and interrupts the current movement", () => {
+  const s=session(); s.stand(); s.squat(); s.hold("deep",3);
+  s.judge.resetFrame(); s.stand();
+  assert.equal(s.judge.repTimesMs.length,1);
+  s.squat(); assert.equal(s.judge.repTimesMs.length,2);
+});

@@ -1,0 +1,100 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:winext_mobile/account_api.dart';
+import 'package:winext_mobile/main.dart';
+
+class FakeApi extends AccountApi {
+  String? savedName, savedDate;
+  @override
+  Future<Map<String, dynamic>> request(
+    String path, {
+    String method = 'GET',
+    String? token,
+    Map<String, dynamic>? data,
+  }) async {
+    if (path == '/auth/otp/request') {
+      expect(data?['phone'], '+989990000001');
+      return {'challengeId': 'test'};
+    }
+    if (path == '/auth/otp/verify') {
+      if (data?['code'] != '123456') throw const AccountError('invalid_code');
+      return {'token': 'test-session'};
+    }
+    expect(token, 'test-session');
+    if (method == 'PATCH') {
+      savedName = data?['displayName'];
+      savedDate = data?['birthDate'];
+    }
+    return {'displayName': savedName, 'birthDate': savedDate};
+  }
+}
+
+void main() {
+  testWidgets('OTP, profile, sample challenge and restored session', (
+    tester,
+  ) async {
+    final api = FakeApi();
+    String? token;
+    var practiceOpened = false;
+    const channel = MethodChannel('ir.winext/account');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          switch (call.method) {
+            case 'openPractice':
+              practiceOpened = true;
+              return null;
+            case 'readSession':
+              return token;
+            case 'writeSession':
+              token = call.arguments as String;
+              return null;
+            case 'isoBirthDate':
+              return call.arguments == '1380/1/1' ? '2001-03-21' : null;
+            case 'persianDate':
+              return '1380/01/01';
+          }
+          throw StateError(call.method);
+        });
+    Widget app() => MaterialApp(home: AccountHome(accountApi: api));
+    Future<void> tap(String s) async {
+      await tester.ensureVisible(find.text(s).last);
+      await tester.tap(find.text(s).last);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '۰۹۹۹۰۰۰۰۰۰۱');
+    await tap('ارسال کد تأیید');
+    await tester.enterText(find.byType(TextField), '000000');
+    await tap('تأیید و ادامه');
+    expect(find.textContaining('کد اشتباه'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '۱۲۳۴۵۶');
+    await tap('تأیید و ادامه');
+    await tester.enterText(find.byType(TextField).first, 'کاربر آزمون');
+    await tester.enterText(find.byType(TextField).last, '۱۵۰۰');
+    await tester.ensureVisible(find.byType(DropdownButton<int>).first);
+    await tester.tap(find.byType(DropdownButton<int>).first);
+    await tester.pumpAndSettle();
+    await tap('فروردین');
+    await tester.tap(find.byType(DropdownButton<int>).last);
+    await tester.pumpAndSettle();
+    await tap('1');
+    await tap('تکمیل و شروع');
+    expect(find.textContaining('تا امروز'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '۱۳۸۰');
+    await tap('تکمیل و شروع');
+    expect(api.savedDate, '2001-03-21');
+    await tap('تمرین با دوربین');
+    expect(practiceOpened, isTrue);
+    await tap('مشاهدهٔ چالش نمونه');
+    expect(find.text('روز اول'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(find.text('سلام، کاربر آزمون'), findsOneWidget);
+  });
+}

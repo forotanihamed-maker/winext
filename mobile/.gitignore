@@ -11,3 +11,4 @@ android/app/profile/
 android/app/release/
 *.symbols
 *.split-debug-info
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
