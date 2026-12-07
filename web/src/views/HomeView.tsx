@@ -55,7 +55,10 @@ export function HomeView({ ctx: { link } }: ViewProps) {
             حساب ویژه
           </button>
         </h2>
-        <span className="discount"><bdi>۵۰٪</bdi> تخفیف</span>
+        <span className="level-flag">
+          <span className="sr-only">سطح </span>
+          <bdi>۵۰٪</bdi>
+        </span>
       </section>
     </div>
   );

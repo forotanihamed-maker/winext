@@ -41,6 +41,9 @@ lerna-debug.log*
 *.tmp
 
 # Editor and OS files
+/opencode.json
+/.opencode/
+/.codex/
 .vscode/*
 !.vscode/extensions.json
 .idea/
