@@ -5,6 +5,7 @@ plugins {
 android {
     namespace = "ir.winext.mobile"
     compileSdk = 36
+    ndkVersion = flutter.ndkVersion
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -19,15 +20,16 @@ android {
 }
 flutter { source = "../.." }
 
-// Package the same local-only camera judges used by the web and iPhone clients.
+// Package the locally available guides, guest sports screens and camera judges.
 val webRoot = rootProject.projectDir.resolve("../..")
 val practiceDist = layout.buildDirectory.dir("generated/practice-web")
 val buildPractice by tasks.registering(Exec::class) {
     workingDir(webRoot)
     commandLine("node", "node_modules/vite/bin/vite.js", "build", "--mode", "android-practice",
         "--outDir", practiceDist.get().asFile.absolutePath, "--emptyOutDir")
-    inputs.files(fileTree(webRoot.resolve("web/src/pose")), fileTree(webRoot.resolve("web/src/assets/fonts")))
-    inputs.files(listOf("practice.html", "vite.config.ts", "package.json", "package-lock.json").map { webRoot.resolve(it) })
+    inputs.dir(webRoot.resolve("web/src"))
+    inputs.file(webRoot.resolve("web/public/assets/icons.svg"))
+    inputs.files(listOf("practice.html", "sports.html", "help.html", "vite.config.ts", "package.json", "package-lock.json").map { webRoot.resolve(it) })
     outputs.dir(practiceDist)
 }
 val practiceAssets = layout.buildDirectory.dir("generated/practice-assets")

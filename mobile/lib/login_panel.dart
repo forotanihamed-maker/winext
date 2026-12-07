@@ -8,18 +8,33 @@ import 'birth_field.dart';
 
 enum LoginStep { phone, code, profile }
 
+class HelpLinks extends StatelessWidget {
+  final ValueChanged<String> open;
+  const HelpLinks({super.key, required this.open});
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    children: [
+      TextButton(onPressed: () => open('tutorial'), child: const Text('آموزش برنامه')),
+      TextButton(onPressed: () => open('about'), child: const Text('درباره ما و قوانین')),
+    ],
+  );
+}
+
 const _lime = Color(0xffcef123);
 const _edge = Color(0xff2b3447);
 const _panel = Color(0xff040714);
 
 class LoginPanel extends StatefulWidget {
   final LoginStep step;
+  final ValueChanged<String> openHelp;
   final TextEditingController phone, code, name, birth;
   final String? error;
   final String photo, formattedPhone;
   final DateTime? resendAt;
   final bool busy;
-  final VoidCallback submit, resend, changePhone, pickPhoto, skip;
+  final VoidCallback submit, resend, changePhone, pickPhoto, skip, openSport;
   const LoginPanel({
     super.key,
     required this.step,
@@ -37,6 +52,8 @@ class LoginPanel extends StatefulWidget {
     required this.changePhone,
     required this.pickPhoto,
     required this.skip,
+    required this.openSport,
+    required this.openHelp,
   });
   @override
   State<LoginPanel> createState() => _LoginPanelState();
@@ -423,7 +440,9 @@ class _LoginPanelState extends State<LoginPanel> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      if (step == LoginStep.phone)
+                      if (step == LoginStep.phone) ...[
+                        TextButton(onPressed: widget.busy ? null : widget.openSport, child: const Text('ورزش بدون ورود')),
+                        HelpLinks(open: widget.openHelp),
                         const Text(
                           'با ورود یا ثبت‌نام در وینکست، شما با شرایط استفاده و سیاست حریم خصوصی موافقت می‌کنید.',
                           textAlign: TextAlign.center,
@@ -431,8 +450,8 @@ class _LoginPanelState extends State<LoginPanel> {
                             color: Color(0xffb3b6c1),
                             fontSize: 12,
                           ),
-                        )
-                      else if (code) ...[
+                        ),
+                      ] else if (code) ...[
                         const Text('کدی دریافت نکردید؟'),
                         TextButton(
                           onPressed: seconds > 0 || widget.busy

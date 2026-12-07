@@ -2,6 +2,8 @@ package ir.winext.mobile;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Intent;
+import android.webkit.GeolocationPermissions;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -19,19 +21,33 @@ import java.util.Collections;
 public final class PracticeActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net";
     private static final int CAMERA_REQUEST = 83;
+    private static final int LOCATION_REQUEST = 84;
+    private GeolocationPermissions.Callback locationPrompt;
+    private String locationOrigin;
+    private boolean sport;
+    private boolean help;
     private WebView web;
     private PermissionRequest pending;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        String helpSection = getIntent().getStringExtra("help");
+        help = "tutorial".equals(helpSection) || "about".equals(helpSection);
+        sport = !help && getIntent().getBooleanExtra("sport", false);
         web = new WebView(this);
         setContentView(web);
         web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setDomStorageEnabled(sport);
+        web.getSettings().setGeolocationEnabled(sport);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
-                if (req.isForMainFrame() && (ORIGIN + "/").equals(req.getUrl().toString())) finish();
+                Uri uri = req.getUrl();
+                if (!req.isForMainFrame() || !localOrigin(uri)) return true;
+                if ("/".equals(uri.getPath())) finish();
+                if (sport && "/sports.html".equals(uri.getPath()) && "GET".equals(req.getMethod())) return false;
+                if (sport && "/practice.html".equals(uri.getPath())) startActivity(new Intent(PracticeActivity.this, PracticeActivity.class));
                 return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
@@ -48,8 +64,19 @@ public final class PracticeActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (!sport || !localOrigin(Uri.parse(origin)) || locationPrompt != null) {
+                    callback.invoke(origin, false, false);
+                } else if (hasLocation()) {
+                    callback.invoke(origin, true, false);
+                } else {
+                    locationPrompt = callback;
+                    locationOrigin = origin;
+                    requestPermissions(new String[] { Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION }, LOCATION_REQUEST);
+                }
+            }
             @Override public void onPermissionRequest(PermissionRequest request) {
-                if (!localOrigin(request.getOrigin()) || !Arrays.asList(request.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
+                if (sport || help || !localOrigin(request.getOrigin()) || !Arrays.asList(request.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
                     request.deny();
                 } else if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
                     request.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
@@ -62,7 +89,15 @@ public final class PracticeActivity extends Activity {
                 if (request == pending) pending = null;
             }
         });
-        web.loadUrl(ORIGIN + "/practice.html");
+        String page = help ? "/help.html?help=" + helpSection : sport ? "/sports.html" : "/practice.html";
+        web.loadUrl(ORIGIN + page);
+    }
+    private boolean hasLocation() {
+        return checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+    @Override public void onBackPressed() {
+        if (sport && web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
     private static boolean localOrigin(Uri uri) {
         return "https".equals(uri.getScheme()) && "appassets.androidplatform.net".equals(uri.getEncodedAuthority());
@@ -72,11 +107,19 @@ public final class PracticeActivity extends Activity {
         if (path.endsWith(".js")) return "application/javascript";
         if (path.endsWith(".css")) return "text/css";
         if (path.endsWith(".wasm")) return "application/wasm";
+        if (path.endsWith(".svg")) return "image/svg+xml";
+        if (path.endsWith(".mp4")) return "video/mp4";
+        if (path.endsWith(".webp")) return "image/webp";
         if (path.endsWith(".woff2")) return "font/woff2";
         return "application/octet-stream";
     }
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] grants) {
         super.onRequestPermissionsResult(code, permissions, grants);
+        if (code == LOCATION_REQUEST && locationPrompt != null) {
+            locationPrompt.invoke(locationOrigin, hasLocation(), false);
+            locationPrompt = null;
+            return;
+        }
         if (code != CAMERA_REQUEST || pending == null) return;
         if (grants.length > 0 && grants[0] == PackageManager.PERMISSION_GRANTED) {
             pending.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
@@ -89,6 +132,7 @@ public final class PracticeActivity extends Activity {
     }
     @Override protected void onDestroy() {
         if (pending != null) { pending.deny(); pending = null; }
+        if (locationPrompt != null) { locationPrompt.invoke(locationOrigin, false, false); locationPrompt = null; }
         web.destroy();
         super.onDestroy();
     }

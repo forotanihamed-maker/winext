@@ -37,10 +37,14 @@ void main() {
     final api = FakeApi();
     String? token;
     var practiceOpened = false;
+    var sportEntries = 0;
+    final helpSections = <String>[];
     const channel = MethodChannel('ir.winext/account');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           switch (call.method) {
+            case 'openHelp': helpSections.add(call.arguments as String); return null;
+            case 'openSport': sportEntries++; return null;
             case 'openPractice':
               practiceOpened = true;
               return null;
@@ -65,6 +69,11 @@ void main() {
 
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
+    await tap('ورزش بدون ورود');
+    expect(sportEntries, 1);
+    await tap('آموزش برنامه');
+    await tap('درباره ما و قوانین');
+    expect(helpSections, ['tutorial', 'about']);
     await tester.enterText(find.byType(TextField), '۰۹۹۹۰۰۰۰۰۰۱');
     await tap('ارسال کد تأیید');
     await tester.enterText(find.byType(TextField), '000000');
@@ -86,6 +95,10 @@ void main() {
     await tester.enterText(find.byType(TextField).last, '۱۳۸۰');
     await tap('تکمیل و شروع');
     expect(api.savedDate, '2001-03-21');
+    await tap('دویدن و یویوتست');
+    expect(sportEntries, 2);
+    await tap('آموزش برنامه');
+    expect(helpSections.last, 'tutorial');
     await tap('تمرین با دوربین');
     expect(practiceOpened, isTrue);
     await tap('مشاهدهٔ چالش نمونه');

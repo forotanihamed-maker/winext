@@ -64,5 +64,9 @@ export function RunWeek({ now, revision, onRestChange }: { now: number; revision
           </div>}
         </div>;
       })}
+    <details className="run-rest-guide"><summary>روزهای استراحت بر اساس سطح حساب</summary>
+      <p>سطح ۵۰ درصد، ۴ روز · سطح ۱۳ درصد، ۳ روز · سطح ۱ درصد، ۱ روز</p>
+      <p>در حالت مهمان، روزهای استراحت را در تقویم همین دستگاه علامت بزنید.</p>
+    </details>
   </section>;
 }

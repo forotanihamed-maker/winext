@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { HelpLink } from "../help/HelpLink";
+import { readHelp, subscribeHelp } from "../help/navigation";
 import type { FormEvent } from "react";
 import { accountApi, RequestError } from "./api";
 import type { Profile } from "./api";
@@ -23,7 +25,20 @@ function localNumber(value: string) {
 const query = new URLSearchParams(location.search);
 const invite = query.get("room") ?? "";
 const afterLogin = query.get("next") === "duels" ? "?view=duels"+(/^[a-f0-9-]{36}$/i.test(invite) ? "&room="+invite : "") : "./";
-export default function AccountView({ destination }: { destination: string }) {
+// A bookmarked guide from sign-in opens offline without fetching a private profile.
+export default function AccountEntry({ destination }: { destination: string }) {
+  const [ready, setReady] = useState(() => !readHelp());
+  useEffect(() => {
+    if (ready) return;
+    const reveal = () => { if (!readHelp()) setReady(true); };
+    const unsubscribe = subscribeHelp(reveal);
+    reveal();
+    return unsubscribe;
+  }, [ready]);
+  return ready ? <AccountView destination={destination} /> : null;
+}
+
+function AccountView({ destination }: { destination: string }) {
   const guestPlanner = destination === "account" && <a className="account-skip" href="?view=activities">نظم شخصی بدون ورود</a>;
   const [step, setStep] = useState<Step>("loading");
   const [phone, setPhone] = useState("");
@@ -166,7 +181,7 @@ export default function AccountView({ destination }: { destination: string }) {
           ) : (
             <p role="status">در حال دریافت حساب…</p>
           )}
-          {step === "loading" && guestPlanner}
+          {step === "loading" && <>{guestPlanner}<nav aria-label="راهنمای برنامه" className="account-help-links"><HelpLink section="tutorial">آموزش برنامه</HelpLink><HelpLink section="about">درباره ما و قوانین</HelpLink></nav></>}
         </section>
       </main>
     );
@@ -294,8 +309,8 @@ export default function AccountView({ destination }: { destination: string }) {
         </form>
         {step === "phone" && (
           <p className="account-foot">
-            با ورود یا ثبت‌نام در وینکست، شما با <em>شرایط استفاده</em> و{" "}
-            <em>سیاست حریم خصوصی</em> موافقت می‌کنید.
+            با ورود یا ثبت‌نام در وینکست، شما با <HelpLink section="about">شرایط استفاده و سیاست حریم خصوصی</HelpLink> موافقت می‌کنید.
+            <br /><HelpLink section="tutorial">آموزش برنامه</HelpLink>
           </p>
         )}
         {step === "code" && (

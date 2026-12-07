@@ -1,0 +1,144 @@
+.account-help-links { display:flex; flex-wrap:wrap; justify-content:center; gap:0 1.15em; margin-top:.5em; }
+.account-help-links a,.account-foot a { display:inline-flex; align-items:center; min-height:40px; color:#d5ec62; text-decoration:underline; text-underline-offset:.2em; }
+.help-dialog {
+  box-sizing: border-box;
+  container-type: inline-size;
+  color: #eef4fa;
+  font-family: Vazirmatn, Tahoma, sans-serif;
+  position: fixed;
+  inset: 0;
+  min-width: 0;
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: #020910;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #235272 #06101a;
+}
+body:has(.help-dialog[open]) { overflow: hidden; }
+.help-dialog::backdrop { background: rgb(0 3 10 / 75%); }
+.help-dialog *, .help-dialog *::before, .help-dialog *::after { box-sizing: border-box; }
+.help-dialog button, .help-dialog summary { font: inherit; color: inherit; cursor: pointer; }
+.help-dialog :focus-visible { outline: 2px solid #d5f652; outline-offset: -3px; }
+.help-tutorial-dialog {
+  width: calc(100% - 20px);
+  max-width: min(max(350px, min(65vw, 43.5dvh)), 660px);
+  max-height: calc(100dvh - 16px);
+  background: linear-gradient(160deg, #041523, #01070f 50%, #031421);
+  border-radius: 2.8cqw;
+}
+.help-guide { position: relative; padding: 2.8% 4.4% 4%; isolation: isolate; }
+.help-guide::before, .help-about::before {
+  content: ""; pointer-events: none; position: absolute; z-index: -1; inset: 0;
+  border: solid transparent; border-width: clamp(13px, 4.4cqw, 33px);
+  border-image: url("../assets/help/guide-rim.webp") 35 stretch;
+}
+.help-guide-title, .help-about-card, .help-about-head h1, .help-about-footer, .help-tabs button, .help-video {
+  position: relative; isolation: isolate;
+}
+.help-guide-title::before, .help-tabs button::before, .help-about-card::before, .help-about-head h1::before, .help-about-footer::before, .help-video::before {
+  content: ""; position: absolute; pointer-events: none; z-index: -1; inset: 0;
+  border: clamp(8px,2.1cqw,21px) solid transparent;
+  border-image: url("../assets/help/panel-rim.webp") 34 stretch;
+}
+.help-guide-title {
+  display: flex; direction: ltr; align-items: center; gap: 3%; padding: 0 2.5%;
+  min-height: max(44px, 12cqw); margin: 0 -2% 2%;
+  background: linear-gradient(155deg,#102530,#021123 60%,#09212b); border-radius: 3cqw;
+}
+.help-dialog h1:focus { outline: none; }
+.help-guide-title h1 { font-size: clamp(18px,4.2cqw,27px); font-weight: 750; line-height: 1.4; }
+.help-movie-icon { color: #d3eb48; display: grid; place-items: center; border: 2px solid; border-radius: 28%; width: 1.65em; height: 1.25em; font-size: clamp(16px,4cqw,25px); }
+.help-movie-icon svg { width:.7em; height:.7em; }
+.help-close, .help-back { display: grid; place-items: center; background: transparent; border: 0; min-width: 44px; min-height: 44px; padding: 0; }
+.help-close { margin-left: auto; }
+.help-close svg { height: clamp(17px, 4.8cqw, 31px); width: clamp(17px,4.8cqw,31px); }
+.help-video { aspect-ratio: 1.86; overflow: hidden; background: #031016; border-radius: 3%; }
+.help-video::before { z-index: 3; }
+.help-video video, .help-poster { display: block; position: absolute; inset: 2%; width: 96%; height: 96%; }
+.help-video video { object-fit: contain; background: #02050a; }
+.help-video:not([data-started]) video { object-fit: cover; }
+.help-poster { pointer-events: none; }
+.help-poster-title { position: absolute; top: 18%; right: 4%; width: 40%; text-align: center; line-height: 1.48; text-shadow: 0 2px 6px #000; }
+.help-poster-title b, .help-poster-title span, .help-poster-title small { display: block; }
+.help-poster-title b { font-size: clamp(20px,7cqw,45px); font-weight: 900; }
+.help-poster-title span { font-size: clamp(10px,2.7cqw,18px); }
+.help-poster-title small { width: fit-content; margin: .4em auto 0; padding: .08em .7em; border: 1px solid #c5e74b; border-radius: 1em; background: #274019; color: #e6f793; font-size: clamp(10px,2.25cqw,16px); }
+.help-play { display:grid;place-items:center; position:absolute; left:50%; top:53%; transform:translate(-50%,-50%); pointer-events:auto;
+  width:max(44px,13%); aspect-ratio:1; padding:0; border-radius:50%; border:2px solid #b6e986; box-shadow:0 0 8px #2ca8b8; background:#051016c9; }
+.help-play svg { width:45%;height:45%; fill:currentColor; }
+.help-play:disabled { opacity:.65; }
+.help-media-error { position:absolute; inset:auto 4% 4%; z-index:4; background:#071220ee; border-radius:.5em; padding:.4em; text-align:center; font-size:14px; }
+.help-media-error button { background:transparent; color:#d5ee74; border:0; text-decoration:underline; }
+.help-tabs { display:grid;grid-template-columns: repeat(3,minmax(0,1fr)); gap:1.6%; margin:2% 0; }
+.help-tabs button { display:grid; place-content:center; justify-items:center; gap: .1em; border:0;
+  min-height: max(55px,15cqw); background:linear-gradient(150deg,#071d2c,#010b15 64%,#092535); border-radius:9%;
+  font-size:clamp(14px,3.2cqw,21px);line-height:1.5; }
+.help-tabs button svg,.help-star { width:1.55em;height:1.55em;color:#a6d9fc; }
+.help-star { font-size:1.55em;line-height:1.1;height:1em; }
+.help-tabs [aria-selected="true"] { color:#f2fa9e; background:linear-gradient(145deg,#19301c,#061313 70%,#1d3815); }
+.help-tabs [aria-selected="true"]::before { filter:sepia(1) saturate(5) hue-rotate(27deg) brightness(1.6) drop-shadow(0 0 2px #affa49); }
+.help-tabs button::before, .help-about-card::before, .help-about-head h1::before, .help-about-footer::before, .help-video::before {
+  filter:brightness(1.45) saturate(1.3) drop-shadow(0 0 2px #28bcdb9c);
+}
+.help-about-card { box-shadow:inset 4px 0 16px #1178d738, inset -4px 0 16px #45c56e27; }
+.help-tabs [aria-selected="true"] :first-child { color:#d4ef57; }
+.help-lesson { border:1px solid #19425b; background:linear-gradient(130deg,#061321,#020b15); border-radius:1.6cqw; padding:3.5% 4% 2.5%; }
+.help-lesson h2 { display:flex;align-items:center;gap:.45em;font-size:clamp(14px,3.05cqw,20px);line-height:1.65; }
+.help-lesson h2 svg,.help-feature-list h2 { color:#dcf36b; }
+.help-lesson p,.help-lesson li { font-size:clamp(13px,2.9cqw,19px);line-height:1.85; }
+.help-lesson p { margin:.6em 0; }
+.help-feature-list { margin-top:3%; padding-top:2.5%; border-top:1px dashed #32515c; }
+.help-lesson ul { list-style:none; padding:0;margin:.3em 0; }
+.help-lesson ul li { display:flex;align-items:baseline;gap:.4em; }
+.help-lesson li svg { color:#c6ec51;width:1em;height:1em;align-self:center; }
+.help-lesson details { margin-top:3%; }
+.help-lesson summary { display:flex;align-items:center;justify-content:center;gap:7px;min-height:36px;width:max-content;max-width:100%;
+  margin:auto;padding:.1em 10%;border:1px solid #bed944;border-radius:6px;color:#edfa88;list-style:none;font-size:clamp(13px,2.8cqw,18px); }
+.help-lesson summary::-webkit-details-marker { display:none; }
+.help-lesson summary::after { content:"⌄"; }
+.help-less,.help-lesson details[open] .help-more {display:none;}
+.help-lesson details[open] .help-less {display:inline;}
+.help-lesson details[open] summary::after { transform:rotate(180deg); }
+.help-lesson ol { padding-inline-start:1.4em;margin:.8em 0 .2em; }
+.help-lesson [hidden], .help-lesson[hidden] {display:none;}
+.help-about-dialog {
+  width:100%;
+  max-width:min(max(420px,66.667dvh),1024px);
+  background:#01060d;
+}
+.help-about { position:relative; isolation:isolate; padding:0 5.9% 6%; min-height:min(100dvh,148cqw);
+  background:radial-gradient(ellipse at 65% 7%,#174b5c40,transparent 28%),linear-gradient(0deg,#020812aa 72%,#01061052),url("../assets/help/night-sky.webp"); }
+.help-about::before {z-index:-1; border-width:clamp(15px,4.8cqw,53px);border-image-source:url("../assets/help/page-rim.webp");border-image-slice:52;}
+.help-about-head { position:relative; height:max(139px,28.6cqw); display:flex;align-items:flex-end;justify-content:center;padding-bottom:1%; }
+.help-about-head img {position:absolute;top:3%;left:50%;transform:translateX(-50%);width:20%;height:62%;object-fit:contain;z-index:2; }
+.help-back {position:absolute;top:8%;left:-1%;z-index:3;color:#d0f951;}
+.help-back svg {width:clamp(23px,5.4cqw,52px);height:clamp(23px,5.4cqw,52px);}
+.help-about-head h1 {width:100%;text-align:center;display:grid;align-content:end;min-height:63%; padding:5% 2% 1.8%;
+ background:linear-gradient(155deg,#04111e94,#010911b8);color:#c4ef46;font-size:clamp(26px,5.4cqw,57px);font-weight:850;line-height:1.35;}
+.help-about-card { min-height:20.5cqw; margin-top:1.5cqw; padding:1.55% 4.3% 1.7%;
+  background:linear-gradient(150deg,#041220ee,#020911f5 65%,#062021df); clip-path:polygon(2.8% 0,97% 0,100% 9%,100% 90%,97% 100%,3% 100%,0 90%,0 9%); }
+.help-about-card h2 {display:flex;align-items:center;gap:1.1em;margin:0;color:#d0f24c;font-size:clamp(18px,3.45cqw,35px);font-weight:780;line-height:1.45;}
+.help-about-symbol {width:clamp(31px,6.1cqw,63px);aspect-ratio:1;flex:none;background:url("../assets/help/about-symbols.webp") 0 center / 400% 100% no-repeat;}
+.help-about-card p { margin:0 auto .25em;max-width:96%;font-size:clamp(15px,2.5cqw,26px);line-height:1.52;text-align:center; }
+.help-about-card p+p {margin-top:.45em;}
+.help-about-footer {display:flex;align-items:center;justify-content:center;min-height:max(49px,9cqw);margin-top:2.4cqw;padding:1% 9%;background:#031019ed;font-size:clamp(14px,3cqw,30px);}
+.help-about-footer>span {position:absolute;left:4%;color:#24dcf4;font:700 1.6em sans-serif;}
+.help-about-footer strong,.help-about-footer i {color:#dcf069;}
+.help-tutorial-dialog::backdrop {
+  background:linear-gradient(to bottom,#01071025,#01071009 35%),url("../assets/help/tutorial-portrait.webp") center top / min(52vw,34dvh,520px) auto no-repeat, rgb(0 3 10 / 65%);
+}
+.help-embedded { margin:0; min-height:100dvh; background:#020710; }
+@media (max-width:460px) {
+  .help-about-card {padding:3% 5% 4%;}
+  .help-lesson summary {min-height:44px;}
+}
+@media (max-height:520px) and (orientation:landscape) {
+    .help-tutorial-dialog {width:92%;max-width:540px;}
+    .help-about-dialog {width:96%;max-width:650px;}
+}

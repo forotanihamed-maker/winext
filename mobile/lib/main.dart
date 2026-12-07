@@ -91,6 +91,14 @@ class _AccountHomeState extends State<AccountHome> {
     super.dispose();
   }
 
+  Future<void> openHelp(String section) async {
+    try {
+      await platform.invokeMethod<void>('openHelp', section);
+    } on PlatformException {
+      if (mounted) setState(() => error = 'باز کردن راهنما ممکن نشد. دوباره امتحان کنید.');
+    }
+  }
+
   Future<void> run(Future<void> Function() task) async {
     if (busy) return;
     setState(() {
@@ -243,6 +251,8 @@ class _AccountHomeState extends State<AccountHome> {
                 screen = Screen.phone;
               }),
               pickPhoto: () => run(choosePhoto),
+              openSport: () => run(() => platform.invokeMethod<void>('openSport')),
+              openHelp: openHelp,
               skip: () => setState(() {
                 name.text = savedName;
                 error = null;
@@ -273,6 +283,10 @@ class _AccountHomeState extends State<AccountHome> {
                         child: const Text('تمرین با دوربین'),
                       ),
                       FilledButton(
+                        onPressed: busy ? null : () => run(() => platform.invokeMethod<void>('openSport')),
+                        child: const Text('دویدن و یویوتست'),
+                      ),
+                      FilledButton(
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => const SampleChallenge(),
@@ -295,6 +309,7 @@ class _AccountHomeState extends State<AccountHome> {
                         onPressed: () => run(restore),
                         child: const Text('تلاش دوباره'),
                       ),
+                    HelpLinks(open: openHelp),
                     if (error != null) Text(error!),
                   ],
                 ),

@@ -12,7 +12,7 @@ const signalLabels = {
   unsupported: "مکان در این مرورگر در دسترس نیست. زمان‌سنج ادامه دارد.",
 };
 
-export function useRun() {
+export function useRun(trackLocation = true) {
   const [active, setActive] = useState<Run | null>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
@@ -81,7 +81,7 @@ export function useRun() {
   }, [running, visible]);
 
   useEffect(() => {
-    if (!id || leg === undefined || !running || !visible || !available) return;
+    if (!trackLocation || !id || leg === undefined || !running || !visible || !available) return;
     let watching = true, first = true;
     const location = navigator.geolocation;
     const onPosition = (position: GeolocationPosition) => {
@@ -111,7 +111,7 @@ export function useRun() {
       queueMicrotask(() => { if (watching) setLocationStatus({ key, kind: "unavailable" }); });
     }
     return () => { watching = false; if (watch !== undefined) location.clearWatch(watch); };
-  }, [id, leg, running, visible, available, key, send]);
+  }, [id, leg, running, visible, available, key, send, trackLocation]);
 
   function start() {
     const id = Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, "0")).join("");

@@ -140,6 +140,10 @@ try {
   await route.reload();
   await route.waitForFunction(() => window.watchCount() === 1);
   await route.evaluate(() => window.feedLatitude(35.03));
+  await link(route, "آزمون یویو").click();
+  await route.waitForFunction(() => window.watchCount() === 0);
+  await link(route, "دویدن").click();
+  await route.waitForFunction(() => window.watchCount() === 1);
   await btn(route, "پایان و ثبت").click();
   await btn(route, "شروع دویدن").waitFor();
   const records = (await stored(route)).records;

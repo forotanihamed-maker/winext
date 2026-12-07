@@ -1,4 +1,5 @@
 import { Icon } from "../Icon";
+import { HelpLink } from "../../help/HelpLink";
 import { VIEW_TITLES, faNumber, href } from "../../lib/preview";
 import type { Ctx, SheetName } from "../../types";
 import { TimerSheet } from "./TimerSheet";
@@ -21,6 +22,8 @@ export function SheetContent({ name, ctx }: { name: SheetName; ctx: Ctx }) {
           ))}
           <a className="sheet-row" {...ctx.link(activityUrl)}><Icon name="list" />نظم شخصی</a>
           <button type="button" className="sheet-row" disabled><Icon name="target" />پیشرفت</button>
+          <HelpLink section="tutorial" className="sheet-row"><Icon name="play" />آموزش برنامه</HelpLink>
+          <HelpLink section="about" className="sheet-row"><Icon name="info" />درباره ما و قوانین</HelpLink>
         </nav>
       );
     }

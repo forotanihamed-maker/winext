@@ -4,6 +4,7 @@ import { AppHeader } from "./components/AppHeader";
 import { useSolo } from "./lib/useSolo";
 import { Dock } from "./components/Dock";
 import { Sheet } from "./components/Sheet";
+import { pageWithoutHelp } from "./help/navigation";
 import { CalmView } from "./views/CalmView";
 import { PersonalView } from "./personal/PersonalView";
 import { OrganizationView } from "./views/OrganizationView";
@@ -36,6 +37,7 @@ export default function App() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const winnerReturnUrl = useRef<string | null>(null);
+  const pageUrl = useRef(pageWithoutHelp());
 
   const solo = useSolo(view === "calm" || view === "mind" ? view : null);
 
@@ -75,6 +77,7 @@ export default function App() {
         history.pushState(fromActivities ? { winnerParent: true } : null, "", next);
       }
     }
+    pageUrl.current = pageWithoutHelp();
     const target = readView();
     setView(target);
     setSheet(null);
@@ -106,12 +109,15 @@ export default function App() {
 
   useEffect(() => {
     const onPopState = () => {
+      // Closing help returns focus to the existing menu and keeps the selected day.
+      if (pageWithoutHelp() === pageUrl.current && !winnerReturnUrl.current) return;
       const target = readView();
       if (target === "activities" && winnerReturnUrl.current) {
         // Carry the selected day onto the existing activities entry when closing the drawer.
         history.replaceState(history.state, "", winnerReturnUrl.current);
       }
       winnerReturnUrl.current = null;
+      pageUrl.current = pageWithoutHelp();
       setView(target);
       setSheet(null);
     };
@@ -155,7 +161,7 @@ export default function App() {
   );
 
   const guestPlanner = view === "activities" || view === "personal" || view === "routines";
-  const runningView = view === "run" || view === "run-week";
+  const runningView = view === "run" || view === "run-week" || view === "yoyo";
   const offlineView = view === "home" || guestPlanner || runningView;
   useEffect(() => {
     if (offlineView && import.meta.env.PROD && "serviceWorker" in navigator) {

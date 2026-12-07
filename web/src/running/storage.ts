@@ -2,7 +2,7 @@ import { step } from "./run";
 import type { Command, Run, RunRecord } from "./run";
 
 let connection: Promise<IDBDatabase> | undefined;
-function database() {
+export function database() {
   if (connection) return connection;
   connection = new Promise<IDBDatabase>((resolve, reject) => {
     const open = indexedDB.open("winext-running", 1);

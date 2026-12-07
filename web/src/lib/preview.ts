@@ -1,4 +1,4 @@
-export type View = "home" | "calm" | "mind" | "activities" | "personal" | "routines" | "run" | "run-week";
+export type View = "home" | "calm" | "mind" | "activities" | "personal" | "routines" | "run" | "run-week" | "yoyo";
 
 export type PreviewState = {
   favorite: boolean;
@@ -19,6 +19,7 @@ export const VIEW_TITLES: Record<View, string> = {
   routines: "روتین و خواب",
   run: "دویدن",
   "run-week": "سابقهٔ دویدن",
+  yoyo: "آزمون یویو",
   calm: "آرامش درونی",
   mind: "رشد ذهنی",
 };

@@ -112,6 +112,9 @@ body:is([data-view="run"], [data-view="run-week"]) { background: #102d30; }
 .run-day-detail { padding: 8px; font-size: clamp(13px,3.4cqi,18px); }
 .run-day-detail li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding-block: 4px; }
 .run-day-detail button { margin-top: 6px; }
+.run-rest-guide { margin: 10px 4px 2px; font-size: clamp(13px,3cqi,18px); }
+.run-rest-guide summary { cursor:pointer; padding: 5px 0; }
+.run-rest-guide p { margin: 4px 0; }
 .run-week + .run-promo { margin-top: 1cqi; }
 @media (max-width: 600px) {
   .run-scene { padding-block-start: max(12px,env(safe-area-inset-top)); }
