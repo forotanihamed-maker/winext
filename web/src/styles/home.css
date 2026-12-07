@@ -186,16 +186,16 @@ body[data-view="home"] .dock-main {
   position: absolute;
   top: 0;
   left: 0;
-  width: 35%;
-  aspect-ratio: 1.7;
-  padding: 4px 0 0 8px;
+  width: 23%;
+  aspect-ratio: 1.55;
+  padding: 3px 0 0 6px;
   text-align: left;
   clip-path: polygon(0 0, 100% 0, 0 100%);
   background: linear-gradient(154deg, #ff5559 0, #bd182c 19%, #960c21 66%, #500a17);
   box-shadow: inset 0 2px 1px #ffa9a9ae;
   border-bottom: 1px solid #ff8089;
   color: white;
-  font-size: clamp(13px, 3.7cqi, 20px);
+  font-size: clamp(11px, 2.6cqi, 16px);
   font-weight: 800;
   line-height: 1.6;
 }
@@ -290,5 +290,5 @@ body[data-view="home"] .dock-main {
     transform: translate(-50%, -50%);
     mask-image: linear-gradient(90deg, transparent, black 12% 88%, transparent);
   }
-  .level-flag { width: clamp(112px, 14cqi, 175px); }
+  .level-flag { width: clamp(76px, 8cqi, 108px); }
 }
