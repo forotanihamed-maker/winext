@@ -199,6 +199,44 @@ body[data-view="home"] .dock-main {
   font-weight: 800;
   line-height: 1.6;
 }
+@media (prefers-reduced-motion: no-preference) {
+  /* پیوست فنی: هر ۵ ثانیه یک انیمیشن روی کنترل‌های صفحهٔ اصلی؛ نوارِ شیشه‌ای از چپ به راست. */
+  body[data-view="home"] :is(.dock-link, .dock-main) {
+    position: relative;
+  }
+  body[data-view="home"] :is(.dock-link, .dock-main, .premium-link, .level-flag) {
+    overflow: hidden;
+    isolation: isolate;
+  }
+  body[data-view="home"] :is(.dock-link, .dock-main, .premium-link, .level-flag)::after {
+    content: "";
+    position: absolute;
+    /* نوار هم‌قد کادر است تا حتی اگر مرورگری برش گوشه‌ها را دیرتر اعمال کند،
+       از بالا و پایین کنترل بیرون نزند. */
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 55%;
+    background: linear-gradient(102deg, transparent 0 18%, #ffffff2e 38%, #ffffffc2 50%, #ffffff2e 62%, transparent 82%);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-230%) skewX(-16deg);
+    animation: glass-bar 5s linear infinite;
+  }
+  body[data-view="home"] .dock-link:first-child::after { animation-delay: 0s; }
+  body[data-view="home"] .dock-main::after { animation-delay: 0.22s; }
+  body[data-view="home"] .dock-link:last-child::after { animation-delay: 0.44s; }
+  body[data-view="home"] .premium-link::after { animation-delay: 0.1s; }
+  body[data-view="home"] .level-flag::after { animation-delay: 0.32s; }
+}
+
+@keyframes glass-bar {
+  0% { transform: translateX(-230%) skewX(-16deg); opacity: 0; }
+  1.5% { opacity: 0.9; }
+  13% { transform: translateX(230%) skewX(-16deg); opacity: 0; }
+  100% { transform: translateX(230%) skewX(-16deg); opacity: 0; }
+}
+
 @media (min-width: 560px) {
   body[data-view="home"] .app-page { align-items: center; padding: clamp(16px, 3vw, 36px); }
   body[data-view="home"] .device {
