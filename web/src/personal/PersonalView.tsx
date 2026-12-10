@@ -3,7 +3,7 @@ import { OrganizationView } from "../views/OrganizationView";
 import { Icon } from "../components/Icon";
 import { faNumber, href } from "../lib/preview";
 import type { ViewProps } from "../types";
-import { commit, dayKey, entries, goalsFor, letters, localDate, monthKey, shiftDay } from "./planner";
+import { commit, dayKey, entries, goalsFor, letters, localDate, monthKey, newGoal, shiftDay } from "./planner";
 import type { Entry, Goal, Reminder, Slot } from "./planner";
 import { GoalEditor, SlotEditor } from "./Editors";
 import { Reminders } from "./Reminders";
@@ -92,7 +92,7 @@ export function PersonalView({ctx}:ViewProps) {
       {error&&<p role="alert">{error} <button onClick={()=>void load()}>تلاش دوباره</button></p>}
       {!ready&&!error&&<p role="status">در حال خواندن برنامه…</p>}
       {ready && (routines?<Routines day={day} records={records} future={day>today} save={save}/>:<>
-        <section className="goal-section"><header className="section-title"><h2><Icon name="target"/> اهداف ماهانه</h2><span/><button className="icon-button" aria-label="افزودن هدف ماهانه" onClick={()=>edit({kind:"goal",existing:false,goal:{kind:"goal",key:"goal:"+month+":"+crypto.randomUUID(),title:"",image:"",target:15}})}><Icon name="plus"/></button></header>
+        <section className="goal-section"><header className="section-title"><h2><Icon name="target"/> اهداف ماهانه</h2><span/><button className="icon-button" aria-label="افزودن هدف ماهانه" onClick={()=>edit({kind:"goal",existing:false,goal:newGoal(month)})}><Icon name="plus"/></button></header>
           {goals.map((goal,i)=>{
             const count=records.filter(r=>r.kind==="mark"&&r.key.startsWith("mark:"+goal.key+":")).length;
             return <button key={goal.key} className="goal-row" style={{"--tone":accents[i%3]} as React.CSSProperties} onClick={()=>edit({kind:"goal",goal,existing:true})}>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Dialog } from "./Dialog";
 import { goalPhoto, letters } from "./planner";
 import type { Goal, Slot, Entry } from "./planner";
@@ -35,7 +35,7 @@ export function SlotEditor({slot,index,future,save,close}: Common & {slot:Slot;i
   </Dialog>;
 }
 
-export function GoalEditor({goal,save,close,day,marked,canMark}:Common & {goal:Goal;day:string;marked:boolean;canMark:boolean}) {
+export function GoalEditor({goal,save,close,day,marked,canMark,children}:Common & {goal:Goal;day:string;marked:boolean;canMark:boolean;children?:ReactNode}) {
   const [title,setTitle]=useState(goal.title);
   const [target,setTarget]=useState(String(goal.target));
   const [image,setImage]=useState(goal.image);
@@ -57,6 +57,7 @@ export function GoalEditor({goal,save,close,day,marked,canMark}:Common & {goal:G
       {error&&<p role="alert">{error}</p>}
       <button className="planner-primary" disabled={busy||!title.trim()}>ذخیرهٔ هدف</button>
     </form>
+    {children}
     {canMark&&<button className="planner-done" disabled={busy} onClick={async()=>{
       setBusy(true);const key="mark:"+goal.key+":"+day;if(await save(marked?key:{kind:"mark",key}))close();else {setError("انجام هدف ثبت نشد. دوباره تلاش کنید.");setBusy(false)}
     }}>{marked?"لغو ثبت این روز":"ثبت انجام در این روز"}</button>}

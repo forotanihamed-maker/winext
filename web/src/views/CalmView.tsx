@@ -42,7 +42,7 @@ export function CalmView({ ctx, playing, onToggleSound }: CalmProps) {
           <div className="ring-image">
             <img src={mind ? mindOrb : meditation} alt="" width={560} height={560} fetchPriority="high" />
             <div className="ring-copy" aria-hidden="true">
-              <strong>{faNumber.format(stats.percent)}٪</strong>
+              <strong lang="en" dir="ltr">{stats.percent}%</strong>
             </div>
           </div>
         </div>

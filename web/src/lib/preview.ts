@@ -1,6 +1,7 @@
 export type View = "home" | "calm" | "mind" | "activities" | "personal" | "routines" | "run" | "run-week" | "yoyo";
 
 export type PreviewState = {
+  levelPercent: 50 | 13 | 1;
   favorite: boolean;
   notificationsRead: boolean;
   meditationMinutes: number;
@@ -26,6 +27,7 @@ export const VIEW_TITLES: Record<View, string> = {
 
 export const STORAGE_KEY = "winext-preview";
 const DEFAULTS: PreviewState = {
+  levelPercent: 50,
   favorite: false,
   notificationsRead: false,
   meditationMinutes: 0,
@@ -42,6 +44,7 @@ export function loadState(): PreviewState {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<PreviewState>;
     const entries = Object.entries(DEFAULTS).map(([key, fallback]) => {
       const value = saved[key as keyof PreviewState];
+      if (key === "levelPercent") return [key, value === 1 || value === 13 || value === 50 ? value : fallback];
       return [key, typeof value === typeof fallback ? value : fallback];
     });
     return Object.fromEntries(entries) as PreviewState;

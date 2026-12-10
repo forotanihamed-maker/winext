@@ -1,14 +1,14 @@
 /* Budget the visible height between the header, the content and the home dock. */
 @media (max-width: 600px) and (orientation: portrait),
        (max-width: 959px) and (max-height: 520px) and (orientation: landscape) {
-  body[data-view] .app-page {
+  body[data-view]:not([data-view="home"]) .app-page {
     --page-gap: clamp(4px, .95cqh, 9px);
     height: 100dvh;
     min-height: 0;
     padding: max(5px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right))
              max(5px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
   }
-  body[data-view] .app-page .device {
+  body[data-view]:not([data-view="home"]) .app-page .device {
     container: phone / size;
     width: 100%;
     height: 100%;
@@ -17,7 +17,7 @@
     box-shadow: none;
     overflow: visible;
   }
-  body[data-view] .device .frame {
+  body[data-view]:not([data-view="home"]) .device .frame {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     gap: var(--page-gap);
@@ -27,31 +27,13 @@
     padding: clamp(4px, .8cqh, 8px) clamp(5px, 1.7vw, 12px);
     overflow: visible;
   }
-  body[data-view="home"] .device .frame { grid-template-rows: auto minmax(0, 1fr) auto; }
-  body[data-view] .frame .app-header { min-height: 0; padding: 0 2px; }
-  .frame .app-header .icon-button {
+  body[data-view]:not([data-view="home"]) .frame .app-header { min-height: 0; padding: 0 2px; }
+  body:not([data-view="home"]) .frame .app-header .icon-button {
     width: clamp(34px, 5.6cqh, 46px);
     height: clamp(34px, 5.6cqh, 46px);
   }
   .frame #main { min-height: 0; min-width: 0; }
-  .home-view, .calm-view { height: 100%; gap: var(--page-gap); }
-  .home-view { grid-template-rows: minmax(min-content, .87fr) minmax(0, 1fr); }
-  .pathways { min-height: 0; padding: clamp(6px, 1.45cqh, 16px); }
-  .athlete { object-position: 74% center; }
-  .pathway-list { height: 100%; max-height: 23rem; grid-template-rows: repeat(5, 1fr); }
-  .pathway { min-height: 30px; }
-  .premium-card { aspect-ratio: auto; container-type: size; }
-  /* Scale the map and its labels as one image; keep the whole Iranian coast visible. */
-  .globe-field {
-    inset: 50% auto auto 50%;
-    transform: translate(-50%, -50%);
-    width: clamp(100cqw, 133.333cqh, 132cqw);
-    height: auto;
-    aspect-ratio: 4 / 3;
-  }
-  body[data-view="home"] .dock { margin: 0; min-height: 0; }
-  .dock-main { width: clamp(42px, 6.5cqh, 60px); height: clamp(42px, 6.5cqh, 60px); }
-
+  .calm-view { height: 100%; gap: var(--page-gap); }
   .calm-view { grid-template-rows: minmax(min-content, .9fr) auto auto auto auto minmax(min-content, 1fr); }
   .calm-hero { padding: 0; gap: clamp(8px, 3vw, 18px); }
   .course-ring { width: min(100%, 21cqh); }
@@ -77,13 +59,11 @@
   .focus-copy .tertiary-button { min-height: clamp(33px, 5.2cqh, 46px); margin: 0; padding-block: 2px; }
 }
 
-/* On a rotated phone, put the two illustrated cards side by side. */
+/* On a rotated phone, split the session and course into two columns. */
 @media (max-width: 959px) and (max-height: 520px) and (orientation: landscape) {
-  .home-view { grid-template: minmax(0, 1fr) / minmax(0, 1.12fr) minmax(0, 1fr); }
-  .pathways, .calm-hero, .metric-strip, .meditation-action, .sound-card, .focus-card, .attendance {
+  .calm-hero, .metric-strip, .meditation-action, .sound-card, .focus-card, .attendance {
     container-type: inline-size;
   }
-  .pathway-list { gap: 3px; }
   .calm-view {
     grid-template: "hero course" minmax(min-content, 1fr)
                    "stats week" auto
@@ -156,10 +136,6 @@
 }
 
 @container phone (orientation: landscape) and (max-height: 310px) {
-  .pathways { padding: 3px 5px; }
-  .pathway-list { gap: 2px; }
-  .pathway { min-height: 24px; padding-block: 0; }
-  .path-icon { width: 21px; }
   .calm-intro blockquote { min-height: 24px; margin-top: 5px; padding: 3px 6px; }
   .calm-hero { gap: 5px; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
   .metric strong { font-size: 18px; }

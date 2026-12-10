@@ -18,7 +18,7 @@ export function AppHeader({ ctx }: { ctx: Ctx }) {
         <>
           <div className="header-brand">
             <a className="wordmark" lang="en" {...link(href("home"))}>WIN<span>EXT</span><small>.app</small></a>
-            <button className="icon-button inbox-button" type="button" aria-label="صندوق پیام‌ها" aria-haspopup="dialog" onClick={() => openSheet("notifications")}>
+            <button className="icon-button inbox-button" type="button" aria-label="صندوق پیام‌ها" aria-haspopup="dialog" data-unread={!ctx.state.notificationsRead || undefined} onClick={() => openSheet("notifications")}>
               <Icon name="heart" />
             </button>
           </div>

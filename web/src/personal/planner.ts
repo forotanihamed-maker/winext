@@ -21,6 +21,9 @@ export function sleepMinutes(bed:string,wake:string) {
   const minutes=(s:string)=>Number(s.slice(0,2))*60+Number(s.slice(3));
   return (minutes(wake)-minutes(bed)+1440)%1440;
 }
+export function newGoal(month: string): Goal {
+  return { kind: "goal", key: "goal:" + month + ":" + crypto.randomUUID(), title: "", image: "", target: 15 };
+}
 export function goalsFor(records: Entry[], month:string):Goal[] {
   const prefix="goal:"+month+":";
   const goals=["ورزش روزانه","مطالعه","نوشیدن آب"].map((title,i):Goal=>({

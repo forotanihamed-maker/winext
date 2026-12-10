@@ -21,6 +21,8 @@ export function SheetContent({ name, ctx }: { name: SheetName; ctx: Ctx }) {
             </a>
           ))}
           <a className="sheet-row" {...ctx.link(activityUrl)}><Icon name="list" />نظم شخصی</a>
+          <a className="sheet-row" href="?view=duels"><Icon name="duel" />دوئل‌ها</a>
+          <a className="sheet-row" href="?view=sample"><Icon name="target" />مشاهدهٔ چالش نمونه</a>
           <button type="button" className="sheet-row" disabled><Icon name="target" />پیشرفت</button>
           <HelpLink section="tutorial" className="sheet-row"><Icon name="play" />آموزش برنامه</HelpLink>
           <HelpLink section="about" className="sheet-row"><Icon name="info" />درباره ما و قوانین</HelpLink>
