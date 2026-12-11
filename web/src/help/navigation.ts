@@ -27,8 +27,8 @@ export function pushHelp(url: URL) {
 }
 
 export function closeHelp(embedded: boolean) {
-  if (embedded) { location.assign("/"); return; }
   if (history.state?.winextHelp) { history.back(); return; }
+  if (embedded) { location.assign("/"); return; }
   history.replaceState(history.state, "", pageWithoutHelp());
   window.dispatchEvent(new Event(signal));
 }

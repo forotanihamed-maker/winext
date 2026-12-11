@@ -9,6 +9,16 @@ export function IconSymbols() {
 }
 
 export type IconName =
+  | "mail"
+  | "phone"
+  | "shield"
+  | "link"
+  | "copy"
+  | "qr"
+  | "download"
+  | "send"
+  | "chat"
+  | "share"
   | "info"
   | "menu"
   | "heart"
@@ -35,6 +45,7 @@ export type IconName =
   | "check"
   | "crown"
   | "close"
+  | "learn"
   | "people"
   | "search"
   | "bag"

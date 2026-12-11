@@ -88,13 +88,15 @@ try {
   assert.equal(await tab("نظم شخصی").getAttribute("aria-selected"), "true");
   for (const name of ["نظم شخصی","پیشرفت","اصلی"]) await playLesson(name);
   await page.getByText("مشاهدهٔ بیشتر",{exact:true}).click();
-  assert.equal(await page.locator(".help-lesson:not([hidden]) details ol li").count(),3);
+  const homeSteps = page.locator(".help-lesson:not([hidden]) details ol li");
+  assert.equal(await homeSteps.count(),5);
+  assert.match((await homeSteps.allTextContents()).join(" "), /پروفایل عمومی/);
   await capture("expanded");
   await button("بستن آموزش برنامه").click();
   await tutor.waitFor({state:"detached"});
   await menu.waitFor();
   await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "آموزش برنامه" && document.activeElement?.tagName === "A");
-  await link("درباره ما و قوانین").click();
+  await link("درباره ما").click();
   await about.waitFor();
   assert.equal(await about.locator(".help-about-card h2").count(),4);
   for (const [w,h] of [[1024,1536],[390,844],[320,568],[844,390],[1440,900]]) {

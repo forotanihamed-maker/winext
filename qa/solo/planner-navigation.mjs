@@ -57,7 +57,9 @@ async function checkGuestNavigation(width, height, touch) {
   const routineText = page.getByRole("textbox", { name: "روتین صبح", exact: true });
   assert.equal(await routineText.evaluate(el => el === document.activeElement), true);
   await button("منو").click();
-  await page.getByRole("dialog", { name: "منوی پروفایل" }).getByRole("link", { name: "نظم شخصی" }).click();
+  await page.getByRole("dialog", { name: "منوی پروفایل" }).getByRole("button", { name: "بستن" }).click();
+  await link("اهداف و کارها").click();
+  await link("بستن وینر و بازگشت به فعالیت‌ها").click();
   await page.getByRole("navigation", { name: "حوزه‌های فعالیت" }).waitFor();
   await assertIconsCentered(page);
   if (width === 683 && process.env.SCREENSHOT_DIR) {

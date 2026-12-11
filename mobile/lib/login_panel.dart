@@ -34,7 +34,7 @@ class LoginPanel extends StatefulWidget {
   final String photo, formattedPhone;
   final DateTime? resendAt;
   final bool busy;
-  final VoidCallback submit, resend, changePhone, pickPhoto, skip, openSport;
+  final VoidCallback submit, resend, changePhone, pickPhoto, skip, openSport, openSampleAccount;
   const LoginPanel({
     super.key,
     required this.step,
@@ -53,6 +53,7 @@ class LoginPanel extends StatefulWidget {
     required this.pickPhoto,
     required this.skip,
     required this.openSport,
+    required this.openSampleAccount,
     required this.openHelp,
   });
   @override
@@ -299,7 +300,19 @@ class _LoginPanelState extends State<LoginPanel> {
                   ),
                   child: Column(
                     children: [
-                      Semantics(label: 'WINEXT.app', child: art('brand', 47)),
+                      step == LoginStep.phone
+                          ? Tooltip(
+                              message: 'منوی پروفایل',
+                              child: Semantics(
+                                button: true, label: 'WINEXT.app',
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: widget.busy ? null : widget.openSampleAccount,
+                                  child: SizedBox(width: 168, height: 47, child: art('brand', 47)),
+                                ),
+                              ),
+                            )
+                          : Semantics(label: 'WINEXT.app', child: art('brand', 47)),
                       const SizedBox(height: 13),
                       Semantics(
                         label: 'مرحله ${step.index + 1} از ۳',

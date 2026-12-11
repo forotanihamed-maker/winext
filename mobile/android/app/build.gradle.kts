@@ -29,7 +29,7 @@ val buildPractice by tasks.registering(Exec::class) {
         "--outDir", practiceDist.get().asFile.absolutePath, "--emptyOutDir")
     inputs.dir(webRoot.resolve("web/src"))
     inputs.file(webRoot.resolve("web/public/assets/icons.svg"))
-    inputs.files(listOf("practice.html", "sports.html", "help.html", "vite.config.ts", "package.json", "package-lock.json").map { webRoot.resolve(it) })
+    inputs.files(listOf("practice.html", "sports.html", "help.html", "profile.html", "vite.config.ts", "package.json", "package-lock.json").map { webRoot.resolve(it) })
     outputs.dir(practiceDist)
 }
 val practiceAssets = layout.buildDirectory.dir("generated/practice-assets")

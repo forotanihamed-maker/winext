@@ -253,6 +253,7 @@ class _AccountHomeState extends State<AccountHome> {
               pickPhoto: () => run(choosePhoto),
               openSport: () => run(() => platform.invokeMethod<void>('openSport')),
               openHelp: openHelp,
+              openSampleAccount: () => run(() => platform.invokeMethod<void>('openSampleAccount')),
               skip: () => setState(() {
                 name.text = savedName;
                 error = null;
@@ -261,7 +262,13 @@ class _AccountHomeState extends State<AccountHome> {
               }),
             )
           : Scaffold(
-              appBar: AppBar(title: const Text('WINEXT')),
+              appBar: AppBar(
+                title: const Text('WINEXT'),
+                leading: screen == Screen.home ? IconButton(
+                  tooltip: 'منوی پروفایل', icon: const Icon(Icons.menu),
+                  onPressed: busy ? null : () => run(() => platform.invokeMethod<void>('openSampleAccount')),
+                ) : null,
+              ),
               body: SafeArea(
                 child: ListView(
                   padding: const EdgeInsets.all(24),

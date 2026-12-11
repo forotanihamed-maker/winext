@@ -38,12 +38,14 @@ void main() {
     String? token;
     var practiceOpened = false;
     var sportEntries = 0;
+    var sampleAccountEntries = 0;
     final helpSections = <String>[];
     const channel = MethodChannel('ir.winext/account');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           switch (call.method) {
             case 'openHelp': helpSections.add(call.arguments as String); return null;
+            case 'openSampleAccount': sampleAccountEntries++; return null;
             case 'openSport': sportEntries++; return null;
             case 'openPractice':
               practiceOpened = true;
@@ -69,6 +71,9 @@ void main() {
 
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('منوی پروفایل'));
+    await tester.pumpAndSettle();
+    expect(sampleAccountEntries, 1);
     await tap('ورزش بدون ورود');
     expect(sportEntries, 1);
     await tap('آموزش برنامه');

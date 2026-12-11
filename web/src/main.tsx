@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
+import { ProfileLayer } from "./profile/ProfileLayer";
 import { HelpLayer } from "./help/HelpLayer";
 import { IconSymbols } from "./components/Icon";
 import AccountEntry from "./account/AccountView";
@@ -13,5 +14,6 @@ createRoot(document.getElementById("root")!).render(
     <IconSymbols />
     {destination==="duels" ? <DuelView/> : ["account","profile","sample"].includes(destination) ? <AccountEntry destination={destination} /> : <App />}
     <HelpLayer />
+    <ProfileLayer />
   </StrictMode>,
 );

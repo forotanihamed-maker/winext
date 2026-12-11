@@ -20,6 +20,13 @@ import {
 import type { PreviewState, View } from "./lib/preview";
 import type { Ctx, SheetName } from "./types";
 
+function underlyingPage() {
+  const url = new URL(pageWithoutHelp());
+  url.searchParams.delete("person");
+  url.searchParams.delete("invitation");
+  return url.href;
+}
+
 function scrollToFocusCard() {
   if (location.hash !== "#focus-title") return;
   requestAnimationFrame(() => {
@@ -37,7 +44,7 @@ export default function App() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const winnerReturnUrl = useRef<string | null>(null);
-  const pageUrl = useRef(pageWithoutHelp());
+  const pageUrl = useRef(underlyingPage());
 
   const solo = useSolo(view === "calm" || view === "mind" ? view : null);
 
@@ -77,7 +84,7 @@ export default function App() {
         history.pushState(fromActivities ? { winnerParent: true } : null, "", next);
       }
     }
-    pageUrl.current = pageWithoutHelp();
+    pageUrl.current = underlyingPage();
     const target = readView();
     setView(target);
     setSheet(null);
@@ -110,14 +117,14 @@ export default function App() {
   useEffect(() => {
     const onPopState = () => {
       // Closing help returns focus to the existing menu and keeps the selected day.
-      if (pageWithoutHelp() === pageUrl.current && !winnerReturnUrl.current) return;
+      if (underlyingPage() === pageUrl.current && !winnerReturnUrl.current) return;
       const target = readView();
       if (target === "activities" && winnerReturnUrl.current) {
         // Carry the selected day onto the existing activities entry when closing the drawer.
         history.replaceState(history.state, "", winnerReturnUrl.current);
       }
       winnerReturnUrl.current = null;
-      pageUrl.current = pageWithoutHelp();
+      pageUrl.current = underlyingPage();
       setView(target);
       setSheet(null);
     };

@@ -26,6 +26,7 @@ public final class PracticeActivity extends Activity {
     private String locationOrigin;
     private boolean sport;
     private boolean help;
+    private ProfileActions profile;
     private WebView web;
     private PermissionRequest pending;
 
@@ -33,14 +34,19 @@ public final class PracticeActivity extends Activity {
         super.onCreate(state);
         String helpSection = getIntent().getStringExtra("help");
         help = "tutorial".equals(helpSection) || "about".equals(helpSection);
-        sport = !help && getIntent().getBooleanExtra("sport", false);
+        boolean sampleAccount = getIntent().getBooleanExtra("sampleAccount", false);
+        sport = !help && !sampleAccount && getIntent().getBooleanExtra("sport", false);
         web = new WebView(this);
         setContentView(web);
         web.getSettings().setJavaScriptEnabled(true);
-        web.getSettings().setDomStorageEnabled(sport);
+        web.getSettings().setDomStorageEnabled(sport || sampleAccount);
         web.getSettings().setGeolocationEnabled(sport);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
+        if (sampleAccount) {
+            profile = new ProfileActions(this);
+            web.addJavascriptInterface(profile, "WinextInvite");
+        }
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 Uri uri = req.getUrl();
@@ -64,6 +70,12 @@ public final class PracticeActivity extends Activity {
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> callback,
+                                                        FileChooserParams params) {
+                if (profile == null) return false;
+                profile.pickPhoto(callback);
+                return true;
+            }
             @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
                 if (!sport || !localOrigin(Uri.parse(origin)) || locationPrompt != null) {
                     callback.invoke(origin, false, false);
@@ -76,7 +88,7 @@ public final class PracticeActivity extends Activity {
                 }
             }
             @Override public void onPermissionRequest(PermissionRequest request) {
-                if (sport || help || !localOrigin(request.getOrigin()) || !Arrays.asList(request.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
+                if (sport || help || profile != null || !localOrigin(request.getOrigin()) || !Arrays.asList(request.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
                     request.deny();
                 } else if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
                     request.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
@@ -89,15 +101,19 @@ public final class PracticeActivity extends Activity {
                 if (request == pending) pending = null;
             }
         });
-        String page = help ? "/help.html?help=" + helpSection : sport ? "/sports.html" : "/practice.html";
+        String page = sampleAccount ? "/profile.html" : help ? "/help.html?help=" + helpSection : sport ? "/sports.html" : "/practice.html";
         web.loadUrl(ORIGIN + page);
+    }
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (profile != null) profile.onResult(requestCode, resultCode, data);
     }
     private boolean hasLocation() {
         return checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
             || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
     }
     @Override public void onBackPressed() {
-        if (sport && web.canGoBack()) web.goBack(); else super.onBackPressed();
+        if ((sport || profile != null) && web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
     private static boolean localOrigin(Uri uri) {
         return "https".equals(uri.getScheme()) && "appassets.androidplatform.net".equals(uri.getEncodedAuthority());
@@ -133,6 +149,7 @@ public final class PracticeActivity extends Activity {
     @Override protected void onDestroy() {
         if (pending != null) { pending.deny(); pending = null; }
         if (locationPrompt != null) { locationPrompt.invoke(locationOrigin, false, false); locationPrompt = null; }
+        if (profile != null) { profile.close(); web.removeJavascriptInterface("WinextInvite"); }
         web.destroy();
         super.onDestroy();
     }

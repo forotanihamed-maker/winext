@@ -77,6 +77,10 @@ public class MainActivity extends FlutterActivity {
                 SharedPreferences prefs = getSharedPreferences("account", MODE_PRIVATE);
                 try {
                     switch (call.method) {
+                        case "openSampleAccount":
+                            startActivity(new Intent(this, PracticeActivity.class).putExtra("sampleAccount", true));
+                            result.success(null);
+                            break;
                         case "openHelp":
                             if (!"tutorial".equals(call.arguments) && !"about".equals(call.arguments)) {
                                 result.error("unknown_section", "Unknown help section", null);

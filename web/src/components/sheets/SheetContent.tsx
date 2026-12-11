@@ -1,6 +1,5 @@
-import { Icon } from "../Icon";
-import { HelpLink } from "../../help/HelpLink";
-import { VIEW_TITLES, faNumber, href } from "../../lib/preview";
+import { ProfileMenu } from "../../profile/ProfileMenu";
+import { faNumber } from "../../lib/preview";
 import type { Ctx, SheetName } from "../../types";
 import { TimerSheet } from "./TimerSheet";
 
@@ -8,27 +7,8 @@ export function SheetContent({ name, ctx }: { name: SheetName; ctx: Ctx }) {
   const { state, solo, view, save, closeSheet, announce } = ctx;
 
   switch (name) {
-    case "menu": {
-      const day = view === "routines" || view === "activities" ? new URLSearchParams(location.search).get("day") : null;
-      const activityUrl = href("activities") + (day ? "&day=" + encodeURIComponent(day) : "");
-      return (
-        <nav aria-label="مسیرهای منو">
-          <a className="sheet-row" href="?view=profile"><Icon name="list" />ورود و پروفایل من</a>
-          {(["home", "calm", "mind"] as const).map((page) => (
-            <a className="sheet-row" key={page} aria-current={view === page ? "page" : undefined} {...ctx.link(href(page))}>
-              <Icon name={page === "home" ? "growth" : "lotus"} />
-              <span>{VIEW_TITLES[page]}</span>
-            </a>
-          ))}
-          <a className="sheet-row" {...ctx.link(activityUrl)}><Icon name="list" />نظم شخصی</a>
-          <a className="sheet-row" href="?view=duels"><Icon name="duel" />دوئل‌ها</a>
-          <a className="sheet-row" href="?view=sample"><Icon name="target" />مشاهدهٔ چالش نمونه</a>
-          <button type="button" className="sheet-row" disabled><Icon name="target" />پیشرفت</button>
-          <HelpLink section="tutorial" className="sheet-row"><Icon name="play" />آموزش برنامه</HelpLink>
-          <HelpLink section="about" className="sheet-row"><Icon name="info" />درباره ما و قوانین</HelpLink>
-        </nav>
-      );
-    }
+    case "menu":
+      return <ProfileMenu/>;
     case "notifications":
       return <p>هنوز پیامی برای نمایش وجود ندارد.</p>;
     case "focus":
