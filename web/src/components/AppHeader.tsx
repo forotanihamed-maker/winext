@@ -10,11 +10,11 @@ export function AppHeader({ ctx }: { ctx: Ctx }) {
       <button className="icon-button" type="button" aria-label="منو" aria-haspopup="dialog" onClick={() => openSheet("menu")}>
         <Icon name="menu" />
       </button>
-      {isCalm ? (
+      {isCalm ? (view === "mind" && (
         <button className="icon-button header-end bell-button" type="button" aria-label="اعلان‌ها" aria-haspopup="dialog" onClick={() => openSheet("notifications")}>
           <Icon name="bell" />
         </button>
-      ) : (
+      )) : (
         <>
           <div className="header-brand">
             <a className="wordmark" lang="en" {...link(href("home"))}>WIN<span>EXT</span><small>.app</small></a>

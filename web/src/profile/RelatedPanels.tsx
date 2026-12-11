@@ -8,12 +8,14 @@ export function SupportPreview({ en }: { en: boolean }) {
   return <div className="person-related">
     <div className="support-columns">
       <section className="person-panel"><h2><Icon name="info"/>{t("پیشنهادات","Suggestions")}</h2>
-        <label>{t("متن پیشنهاد", "Suggestion")}<textarea maxLength={500} value={suggestion} onChange={e => setSuggestion(e.target.value)}/></label>
+        <p className="support-hint">{t("نظر و ایده‌تان را با ما در میان بگذارید.", "Tell us what you think.")}</p>
+        <label className="support-message">{t("متن پیشنهاد", "Suggestion")}<textarea maxLength={500} value={suggestion} onChange={e => setSuggestion(e.target.value)}/></label>
         <small dir="ltr">{suggestion.length}/500</small><button type="button" className="person-action" disabled><Icon name="send"/>{t("ارسال پیشنهاد","Send suggestion")}</button>
       </section>
       <section className="person-panel"><h2><Icon name="headphones"/>{t("گزارش مشکل","Report an issue")}</h2>
+        <p className="support-hint">{t("برای پیگیری، موضوع و جزئیات را بنویسید.", "Choose a topic and describe the issue.")}</p>
         <label>{t("موضوع مشکل","Topic")}<select defaultValue=""><option value="">{t("انتخاب موضوع","Choose a topic")}</option><option>{t("حساب کاربری","Account")}</option><option>{t("مشکل فنی","Technical issue")}</option><option>{t("سایر","Other")}</option></select></label>
-        <label>{t("توضیحات مشکل","Details")}<textarea maxLength={500} value={issue} onChange={e => setIssue(e.target.value)}/></label>
+        <label className="support-message">{t("توضیحات مشکل","Details")}<textarea maxLength={500} value={issue} onChange={e => setIssue(e.target.value)}/></label>
         <small dir="ltr">{issue.length}/500</small><button type="button" className="person-action" disabled><Icon name="send"/>{t("ارسال گزارش","Send report")}</button>
       </section>
     </div>

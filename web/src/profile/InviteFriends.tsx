@@ -86,7 +86,7 @@ export function InviteFriends({ language, embedded }: { language: Language; embe
         }}><Icon name="download"/>{t("دانلود QR", "Download QR")}</a>
       </section>
     </div>
-    <section className="person-panel invite-share"><h2>{t("ارسال دعوت‌نامه", "Share invitation")}</h2>
+    <section className="person-panel invite-share" aria-label={t("ارسال دعوت‌نامه", "Share invitation")}><p>{t("همچنین می‌توانید از طریق شبکه‌های اجتماعی دعوت‌نامه را ارسال کنید.", "You can also share your invitation on social media.")}</p>
       <div>
         {!embedded && <>
           <a target="_blank" rel="noopener noreferrer" aria-label="Telegram" href={"https://t.me/share/url?url=" + encodeURIComponent(invitation.url)}><Icon name="send"/></a>
@@ -97,5 +97,6 @@ export function InviteFriends({ language, embedded }: { language: Language; embe
     </section>
     {notice && <p role="status" className="person-status">{notice}</p>}
     <p className="person-note">{t("این دعوت برای تست است. پذیرش و امتیاز با حساب آنلاین ثبت می‌شود.", "This is a test invitation. Acceptance and rewards require an online account.")}</p>
+    <footer className="invite-motto">{t("با هم قوی‌تر می‌شیم…", "We grow stronger together…")}</footer>
   </div>;
 }

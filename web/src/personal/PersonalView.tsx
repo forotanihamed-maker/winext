@@ -3,7 +3,7 @@ import { OrganizationView } from "../views/OrganizationView";
 import { Icon } from "../components/Icon";
 import { faNumber, href } from "../lib/preview";
 import type { ViewProps } from "../types";
-import { commit, dayKey, entries, goalsFor, letters, localDate, monthKey, newGoal, shiftDay } from "./planner";
+import { commit, dayKey, entries, goalsFor, letters, localDate, monthKey, shiftDay } from "./planner";
 import type { Entry, Goal, Reminder, Slot } from "./planner";
 import { GoalEditor, SlotEditor } from "./Editors";
 import { Reminders } from "./Reminders";
@@ -14,7 +14,7 @@ import bookIcon from "../assets/planner/book.webp";
 import waterIcon from "../assets/planner/water.webp";
 import "./planner.css";
 
-type Editor = {kind:"slot";index:number} | {kind:"goal";goal:Goal;existing:boolean};
+type Editor = {kind:"slot";index:number} | {kind:"goal";goal:Goal};
 const accents=["#bafa3f","#20d5ff","#eb69ff"];
 const icons=[exerciseIcon,bookIcon,waterIcon];
 
@@ -65,7 +65,6 @@ export function PersonalView({ctx}:ViewProps) {
     if (!picked) selectDay(day);
     setEditor(next);
   }
-  const route=href(routines?"personal":"routines")+(picked?"&day="+picked:"");
   const goals=goalsFor(records,month);
   function slotAt(index:number):Slot {
     const key="slot:"+day+":"+index;
@@ -83,19 +82,19 @@ export function PersonalView({ctx}:ViewProps) {
           <a className="icon-button square-button" aria-label="بستن وینر و بازگشت به فعالیت‌ها" {...ctx.link(href("activities")+(picked?"&day="+picked:""))}><Icon name="close"/></a>
         )}
         <div><h1>{routines?"نظم شخصی":"وینر"}</h1>{routines&&<p>ساختن نسخهٔ بهتر خودت</p>}</div>
-        <a className="planner-switch" {...ctx.link(route)}>{routines?"اهداف و کارها":"روتین و خواب"}</a>
+        {!routines && <a className="planner-switch" {...ctx.link(href("routines")+(picked?"&day="+picked:""))}>روتین و خواب</a>}
       </header>
       <div className="planner-date">
-        <Icon name="user"/><div><strong>{faNumber.format(Number(jalaliDate(new Date(day+"T12:00:00Z")).slice(-2)))}</strong><span>{dayName}<br/>{date.toLocaleDateString("fa-IR",{month:"long",year:"numeric"})}</span></div>
+        <Icon name="user"/><div><strong>{faNumber.format(Number(jalaliDate(new Date(day+"T12:00:00Z")).slice(-2)))}</strong><span className="planner-day-caption" dir="rtl"><span>{dayName}</span>{" "}<span>{date.toLocaleDateString("fa-IR",{month:"long",year:"numeric"})}</span></span></div>
         <nav aria-label="روز برنامه"><button className="icon-button" aria-label="روز قبل" onClick={()=>selectDay(shiftDay(day,-1))}><Icon name="left"/></button><button onClick={()=>selectDay(null)}>امروز</button><button className="icon-button" aria-label="روز بعد" onClick={()=>selectDay(shiftDay(day,1))}><Icon name="right"/></button></nav>
       </div>
       {error&&<p role="alert">{error} <button onClick={()=>void load()}>تلاش دوباره</button></p>}
       {!ready&&!error&&<p role="status">در حال خواندن برنامه…</p>}
       {ready && (routines?<Routines day={day} records={records} future={day>today} save={save}/>:<>
-        <section className="goal-section"><header className="section-title"><h2><Icon name="target"/> اهداف ماهانه</h2><span/><button className="icon-button" aria-label="افزودن هدف ماهانه" onClick={()=>edit({kind:"goal",existing:false,goal:newGoal(month)})}><Icon name="plus"/></button></header>
+        <section className="goal-section"><header className="section-title"><h2><Icon name="target"/> اهداف ماهانه</h2><span/></header>
           {goals.map((goal,i)=>{
             const count=records.filter(r=>r.kind==="mark"&&r.key.startsWith("mark:"+goal.key+":")).length;
-            return <button key={goal.key} className="goal-row" style={{"--tone":accents[i%3]} as React.CSSProperties} onClick={()=>edit({kind:"goal",goal,existing:true})}>
+            return <button key={goal.key} className="goal-row" style={{"--tone":accents[i%3]} as React.CSSProperties} onClick={()=>edit({kind:"goal",goal})}>
               <img src={goal.image||icons[i%3]} alt=""/><span dir="rtl"><b>{goal.title}</b><small>{faNumber.format(goal.target)} روز در ماه</small></span>
               <span className="goal-count"><b>{faNumber.format(count)}/{faNumber.format(goal.target)}</b><progress value={count} max={goal.target} aria-label={"پیشرفت "+goal.title}/></span>
             </button>;
@@ -113,6 +112,6 @@ export function PersonalView({ctx}:ViewProps) {
       </>)}
     </article>
     {editor?.kind==="slot"&&<SlotEditor key={day+editor.index} slot={slotAt(editor.index)} index={editor.index} future={day>today} save={save} close={()=>setEditor(null)}/>}
-    {editor?.kind==="goal"&&<GoalEditor key={editor.goal.key} goal={editor.goal} day={day} canMark={editor.existing&&day<=today} marked={records.some(r=>r.key==="mark:"+editor.goal.key+":"+day)} save={save} close={()=>setEditor(null)}/>}
+    {editor?.kind==="goal"&&<GoalEditor key={editor.goal.key} goal={editor.goal} day={day} canMark={day<=today} marked={records.some(r=>r.key==="mark:"+editor.goal.key+":"+day)} save={save} close={()=>setEditor(null)}/>}
   </main>;
 }

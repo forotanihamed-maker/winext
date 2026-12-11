@@ -1,29 +1,14 @@
 import assert from "node:assert/strict";
 import { verifyMobileProfile } from "./profile-mobile.mjs";
-import { createServer, get } from "node:http";
+import { offlineOrigin } from "../offline-origin.mjs";
 import { mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 
 const require = createRequire(import.meta.url);
 const { chromium, webkit, devices } = require(process.env.PLAYWRIGHT_MODULE ?? "playwright");
-const source = new URL(process.argv[2] ?? "http://127.0.0.1:4371/");
-if (source.protocol !== "http:" || !["localhost", "127.0.0.1"].includes(source.hostname)) throw Error("Use a local build.");
-// Disconnect only the test origin. This exercises a real network loss in both browser engines.
-let disconnected = false;
-const relay = createServer((req, res) => {
-  if (disconnected) { req.socket.destroy(); return; }
-  const url = new URL(req.url, source);
-  if (req.method !== "GET" || url.origin !== source.origin || url.pathname.startsWith("/api/")) { res.writeHead(404).end(); return; }
-  const upstream = get(url, { timeout: 15000 }, response => {
-    res.writeHead(response.statusCode, response.headers);
-    response.pipe(res);
-  });
-  upstream.on("timeout", () => upstream.destroy());
-  upstream.on("error", () => { if (!res.headersSent) res.writeHead(502); res.end(); });
-});
-await new Promise(resolve => relay.listen(0, "127.0.0.1", resolve));
-const base = new URL(source.pathname, "http://127.0.0.1:" + relay.address().port);
+const origin = await offlineOrigin(process.argv[2]);
+const base = origin.base;
 const browser = process.env.TEST_WEBKIT ? await webkit.launch() :
   await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
 const context = await browser.newContext({ viewport: { width: 640, height: 960 }, locale: "fa-IR", reducedMotion: "reduce" });
@@ -62,7 +47,7 @@ async function decode(dataUrl) {
 try {
   await verifyMobileProfile({
     browser, device: devices[process.env.TEST_WEBKIT ? "iPhone 13" : "Pixel 7"], base, capture,
-    setDisconnected(value) { disconnected = value; if (value) relay.closeAllConnections(); }
+    setDisconnected:origin.disconnect
   });
   await page.goto(base.href);
   await button(page, "منو").click();
@@ -71,8 +56,15 @@ try {
   const card = dialog("پروفایل عمومی");
   await menu.waitFor();
   assert.deepEqual(await menu.locator("nav .sheet-row").allTextContents(),
-    ["توسعه‌دهندگان","اطلاعات حساب","پشتیبانی","دعوت","آموزش برنامه","درباره ما"]);
+    ["مسیر رشد","توسعه‌دهندگان","اطلاعات حساب","پشتیبانی","دعوت","آموزش برنامه","درباره ما"]);
   await capture("drawer");
+  await link(menu, "مسیر رشد").click();
+  const growth = dialog("مسیر رشدم");
+  await growth.locator(".growth-days li").first().waitFor();
+  assert.equal(await growth.locator("time").count(), 7);
+  assert.equal(await growth.locator('[data-done="true"]').count(), 0);
+  await button(growth, "بستن").click(); await menu.waitFor();
+  assert.equal(await link(menu, "مسیر رشد").evaluate(a => document.activeElement === a), true);
   await link(menu, "توسعه‌دهندگان").click();
   await dialog("توسعه‌دهندگان").waitFor();
   assert.ok(await button(dialog("توسعه‌دهندگان"), "تغییر شماره شبا").isDisabled());
@@ -166,9 +158,10 @@ try {
   // The installed static shell must also serve bookmarked profile panels while offline.
   await page.waitForFunction(() => !!navigator.serviceWorker);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
-  disconnected = true;
-  relay.closeAllConnections();
+  origin.disconnect(true);
   if (!process.env.TEST_WEBKIT) await context.setOffline(true);
+  await page.goto(new URL("?person=growth", base).href);
+  await growth.locator(".growth-days").waitFor();
   await page.goto(new URL("?person=details", base).href);
   await owner.waitFor();
   assert.equal(await owner.getByLabel("ایمیل (اختیاری)").inputValue(), "private@example.invalid");
@@ -205,4 +198,4 @@ try {
   assert.deepEqual(privateRequests, []);
   assert.deepEqual(errors, []);
   console.log("Passed profile editing, privacy boundary, drawer/Back, persistent invitation, QR decode & download, recipient, locale, offline and responsive checks.");
-} finally { relay.close(); relay.closeAllConnections(); await browser.close(); }
+} finally { origin.close(); await browser.close(); }

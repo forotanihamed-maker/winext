@@ -426,13 +426,14 @@ body[data-view="home"] .dock-main.home-bubble {
     radial-gradient(ellipse 55% 40% at 100% 106%, #67dd763e, transparent),
     linear-gradient(155deg, #092238cd, #030c16c9 42%, #021015db 76%, #123a3870);
 }
-.dock-letter {
-  display: block;
-  line-height: 1;
-  transform: translateY(-.035em);
-}
-@supports (text-box: trim-both cap alphabetic) {
-  .dock-letter { text-box: trim-both cap alphabetic; transform: none; }
+.dock-main > .dock-letter {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.07em;
+  height: auto;
+  aspect-ratio: 136 / 89;
+  filter: drop-shadow(0 0 .07em #abff0138);
 }
 
 .home-view .planner-dialog {

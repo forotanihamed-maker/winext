@@ -1,6 +1,6 @@
 import { invitePattern } from "./sample";
 
-export type ProfileSection = "details" | "public" | "invite" | "developers" | "support";
+export type ProfileSection = "growth" | "details" | "public" | "invite" | "developers" | "support";
 export type ProfileScreen = ProfileSection | "received" | "invalid";
 const signal = "winext-profile-navigation";
 
@@ -9,7 +9,7 @@ export function readProfileScreen(): ProfileScreen | null {
   const incoming = query.get("invitation");
   if (incoming !== null) return invitePattern.test(incoming) ? "received" : "invalid";
   const section = query.get("person");
-  return section === "details" || section === "public" || section === "invite" || section === "support" || section === "developers" ? section : null;
+  return section === "growth" || section === "details" || section === "public" || section === "invite" || section === "support" || section === "developers" ? section : null;
 }
 export function subscribeProfile(update: () => void) {
   window.addEventListener("popstate", update);

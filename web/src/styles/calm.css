@@ -1,8 +1,8 @@
 body[data-view="calm"] {
   --accent: #e1c0ff;
   --glass-edge: #bddbd94a;
-  --calm-glass: var(--control-sheen), linear-gradient(145deg, #16373895, #03171fc9 55%, #15383a85);
-  --calm-rim: var(--control-edge), inset 0 1px 2px #ebfff52b, inset 0 -2px 12px #67bbb41c;
+  --calm-glass: radial-gradient(ellipse at 12% -50%, #75978c34, transparent 62%), linear-gradient(148deg, #10282bec, #07191ff5 55%, #10292bed);
+  --calm-rim: inset 0 1px 2px #cde1cf29, inset 0 -2px 8px #60958e18, 0 2px 5px #01070a6b;
   --calm-specks:
     radial-gradient(circle at 3px 8px, #fff3ca 0 .65px, transparent 1.2px) 0 0 / 13px 17px,
     radial-gradient(circle at 11px 2px, #dbffedbb 0 .45px, transparent .95px) 0 0 / 17px 11px,
@@ -360,9 +360,9 @@ body[data-view="calm"] .app-header .icon-button {
   border-radius: 100px;
   font-size: clamp(15px, 4.8cqi, 21px);
   color: #fafffb;
-  border: 1px solid #f4e7bb;
-  background: radial-gradient(ellipse at 90% 0%, #f0bbd698, transparent 45%), radial-gradient(ellipse at 2% 95%, #d8dd8780, transparent 44%), linear-gradient(105deg, #637b54, #164342 28%, #222f40 61%, #86657f);
-  box-shadow: inset 0 0 9px #fff4d0b0, 0 0 7px #eedfaf77, 0 0 19px #cfbadd4d;
+  border: 1px solid #b6b396;
+  background: radial-gradient(ellipse at 94% 4%, #d09ab75e, transparent 44%), radial-gradient(ellipse at 3% 92%, #96a56b43, transparent 45%), linear-gradient(105deg, #384b34, #123432 30%, #1b2933 62%, #594552);
+  box-shadow: inset 0 1px 5px #ebdfb85b, 0 0 6px #b1b78840;
 }
 .calm-start::before {
   content: "";
@@ -376,9 +376,10 @@ body[data-view="calm"] .app-header .icon-button {
     radial-gradient(circle at 89% 32%, #fff4ffad 0 .65px, transparent 1px 1.8px, #f4d1ed87 2.4px, transparent 3.1px),
     radial-gradient(circle at 96% 71%, transparent 1.1px, #ffe4eb85 1.8px, transparent 2.5px),
     var(--calm-specks);
+  opacity: .53;
   mask-image: linear-gradient(90deg, #000, #000d 15%, #0001 38% 63%, #000c 85%, #000);
 }
-.calm-start:hover { background: linear-gradient(105deg, #7b784f, #204147 30%, #384354 70%, #927d91); }
+@media (hover:hover) { .calm-start:hover { filter:brightness(1.09); } }
 .calm-start svg {
   width: clamp(33px, 9.5cqi, 49px);
   height: auto;
@@ -683,8 +684,8 @@ body[data-activity="mind"] .course-ring {
   .focus-card { min-height: 192px; }
 }
 body[data-activity="mind"] .calm-start {
-  background: var(--control-sheen), linear-gradient(105deg, #63752c, #173c32 30%, #233d35 72%, #a47830);
-  border-color: #e8cc81;
+  background: radial-gradient(ellipse at 12% -40%, #a0ad4a54, transparent 62%), linear-gradient(105deg, #384721, #112e25 32%, #1c302c 72%, #655022);
+  border-color: #afa05d;
 }
 
 body[data-activity="mind"] .calm-start { display: grid; grid-template-columns: auto 1fr auto; }

@@ -33,9 +33,9 @@ try {
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
       const header = rect(".app-header");
       const button = rect(".dock-main");
-      const letter = rect(".dock-letter");
+      const letter = rect(".dock-letter path");
       return {
-        centered: !CSS.supports("text-box", "trim-both cap alphabetic") ||
+        centered: letter.width > 0 && letter.height > 0 &&
           (Math.abs(letter.left + letter.width / 2 - button.left - button.width / 2) < 1 &&
            Math.abs(letter.top + letter.height / 2 - button.top - button.height / 2) < 1),
         gap: rect(".home-portrait").left - rect(".pathway-list").right,
@@ -68,7 +68,7 @@ try {
   await page.getByRole("button", { name: "منو", exact: true }).click();
   const menu = page.getByRole("dialog", { name: "منوی پروفایل" });
   assert.deepEqual(await menu.locator(".sheet-row").allTextContents(), [
-    "توسعه‌دهندگان", "اطلاعات حساب", "پشتیبانی", "دعوت", "آموزش برنامه", "درباره ما",
+    "مسیر رشد", "توسعه‌دهندگان", "اطلاعات حساب", "پشتیبانی", "دعوت", "آموزش برنامه", "درباره ما",
   ]);
   assert.equal(await menu.getByRole("link", { name: "مشاهدهٔ پروفایل عمومی" }).count(), 1);
   await page.keyboard.press("Escape");

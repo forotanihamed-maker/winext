@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { Icon } from "../components/Icon";
 import type { IconName } from "../components/Icon";
+import { GrowthPath } from "./GrowthPath";
 import { AccountDetails } from "./AccountDetails";
 import { InviteFriends } from "./InviteFriends";
 import { closeProfile, readProfileScreen, subscribeProfile } from "./navigation";
@@ -12,6 +13,7 @@ import { toPublicProfile } from "./sample";
 import "./profile.css";
 
 const titles: Record<ProfileScreen, [string, string, IconName]> = {
+  growth: ["مسیر رشدم", "My growth path", "growth"],
   developers: ["توسعه‌دهندگان", "Developers", "people"],
   support: ["پشتیبانی", "Support", "headphones"],
   details: ["اطلاعات حساب", "Account details", "lock"],
@@ -89,7 +91,8 @@ export function ProfileLayer({ embedded = false }: { embedded?: boolean }) {
         {screen === "invite" && <p>{en ? "Send your link or invite a friend to scan the code." : "لینک خود را بفرستید یا از دوستتان بخواهید کد را اسکن کند."}</p>}
         {screen === "public" && <p>{en ? "Preview of what others can see" : "پیش‌نمایش آنچه دیگران از شما می‌بینند"}</p>}
       </header>
-      {screen === "details" ? <AccountDetails account={account}/> :
+      {screen === "growth" ? <GrowthPath en={en}/> :
+        screen === "details" ? <AccountDetails account={account}/> :
         screen === "public" ? <PublicCard profile={toPublicProfile(account)} language={account.language}/> :
         screen === "support" ? <SupportPreview en={en}/> :
         screen === "developers" ? <DevelopersPreview en={en}/> :

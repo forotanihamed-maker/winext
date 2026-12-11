@@ -8,17 +8,18 @@ import type { LessonId } from "./lessons";
 const tabs: LessonId[] = ["progress", "home", "personal"];
 const symbols = { progress: "growth", home: "☆", personal: "user" } as const;
 
-function GuideVideo({ topic }: { topic: LessonId }) {
+function GuideVideo({ topic, embedded }: { topic: LessonId; embedded: boolean }) {
   const lesson = lessons[topic];
   const video = useRef<HTMLVideoElement>(null);
-  const [url, setUrl] = useState("");
+  const [packagedUrl, setPackagedUrl] = useState("");
+  const url = embedded ? packagedUrl : lesson.film;
   const [error, setError] = useState(false);
   const [started, setStarted] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     let localUrl = "";
-    // These short, packaged MP4s stay seekable on WebKit and Android even when the file is in the offline cache.
+    // The Android asset bridge serves bundled files as streams. Give its player a seekable blob.
     async function load() {
       try {
         const response = await fetch(lesson.film, { signal: controller.signal });
@@ -26,12 +27,12 @@ function GuideVideo({ topic }: { topic: LessonId }) {
         const blob = await response.blob();
         if (controller.signal.aborted) return;
         localUrl = URL.createObjectURL(blob);
-        setUrl(localUrl);
+        setPackagedUrl(localUrl);
       } catch {
         if (!controller.signal.aborted) setError(true);
       }
     }
-    void load();
+    if (embedded) void load();
     const pause = () => video.current?.pause();
     const visibility = () => { if (document.hidden) pause(); };
     window.addEventListener("pagehide", pause);
@@ -42,13 +43,13 @@ function GuideVideo({ topic }: { topic: LessonId }) {
       document.removeEventListener("visibilitychange", visibility);
       if (localUrl) URL.revokeObjectURL(localUrl);
     };
-  }, [lesson.film, attempt]);
+  }, [lesson.film, attempt, embedded]);
   async function play() {
     try { await video.current?.play(); }
     catch (e) { if ((e as DOMException).name !== "AbortError") setError(true); }
   }
   return <div className="help-video" data-started={started || undefined}>
-    <video ref={video} src={url || undefined} aria-label={`راهنمای ویدئویی ${lesson.label}`}
+    <video key={attempt} ref={video} src={url || undefined} aria-label={`راهنمای ویدئویی ${lesson.label}`}
       poster={poster} playsInline preload="metadata" controls onPlaying={() => setStarted(true)}
       onEnded={() => setStarted(false)} onError={() => { if (url) setError(true); }} />
     {!started && <div className="help-poster">
@@ -56,11 +57,11 @@ function GuideVideo({ topic }: { topic: LessonId }) {
       {!error && <button className="help-play" type="button" aria-label={`پخش راهنمای ${lesson.label}`} onClick={() => void play()} disabled={!url}><Icon name="play" /></button>}
     </div>}
     {error && <div role="status" className="help-media-error">پخش ویدئو ممکن نشد. متن راهنما در «مشاهدهٔ بیشتر» در دسترس است.
-      <button type="button" onClick={() => { setError(false); setStarted(false); setUrl(""); setAttempt(n => n + 1); }}>تلاش دوباره</button></div>}
+      <button type="button" onClick={() => { setError(false); setStarted(false); setPackagedUrl(""); setAttempt(n => n + 1); }}>تلاش دوباره</button></div>}
   </div>;
 }
 
-export function Tutorial({ close }: { close: () => void }) {
+export function Tutorial({ close, embedded }: { close: () => void; embedded: boolean }) {
   const [topic, setTopic] = useState<LessonId>("home");
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
   const lesson = lessons[topic];
@@ -78,7 +79,7 @@ export function Tutorial({ close }: { close: () => void }) {
       <h1 id="help-title" tabIndex={-1}>آموزش برنامه</h1>
       <button className="help-close" type="button" aria-label="بستن آموزش برنامه" onClick={close}><Icon name="close" /></button>
     </header>
-    <GuideVideo key={topic} topic={topic} />
+    <GuideVideo key={topic} topic={topic} embedded={embedded} />
     <div className="help-tabs" role="tablist" aria-label="بخش آموزش" dir="rtl">
       {tabs.map((key, index) => <button ref={el => { buttons.current[index] = el; }} type="button" key={key} id={"help-tab-" + key}
         role="tab" aria-selected={topic === key} aria-controls={"help-panel-" + key} tabIndex={topic === key ? 0 : -1}

@@ -53,13 +53,18 @@ async function checkGuestNavigation(width, height, touch) {
   await page.locator(".pathway-list").getByRole("link", { name: "نظم شخصی", exact: true }).click();
   await page.locator(".sleep-times").waitFor();
   await assertIconsCentered(page);
+  const dayControls = await page.locator(".routine-page .planner-date nav button").evaluateAll(items =>
+    items.map(el => [el.getBoundingClientRect().width, el.getBoundingClientRect().height]));
+  assert.equal(dayControls.length, 3);
+  assert.ok(dayControls.every(([w,h]) => w >= 44 && h >= 44));
   await button("ویرایش روتین صبح").click();
   const routineText = page.getByRole("textbox", { name: "روتین صبح", exact: true });
   assert.equal(await routineText.evaluate(el => el === document.activeElement), true);
   await button("منو").click();
   await page.getByRole("dialog", { name: "منوی پروفایل" }).getByRole("button", { name: "بستن" }).click();
-  await link("اهداف و کارها").click();
-  await link("بستن وینر و بازگشت به فعالیت‌ها").click();
+  assert.equal(await link("اهداف و کارها").count(), 0);
+  await page.goBack();
+  await page.locator(".dock").getByRole("link", { name:"نظم شخصی" }).click();
   await page.getByRole("navigation", { name: "حوزه‌های فعالیت" }).waitFor();
   await assertIconsCentered(page);
   if (width === 683 && process.env.SCREENSHOT_DIR) {
@@ -73,18 +78,20 @@ async function checkGuestNavigation(width, height, touch) {
   await button("روز قبل").click();
   const selectedDay = new URL(page.url()).searchParams.get("day");
   assert.ok(selectedDay);
-  await button("افزودن هدف ماهانه").click();
+  assert.equal(await button("افزودن هدف ماهانه").count(), 0);
+  await page.locator(".goal-row").first().click();
   await assertIconsCentered(page, "dialog .dialog-close");
   await button("بستن پنجره").click();
   await link("بستن وینر و بازگشت به فعالیت‌ها").click();
   await page.waitForURL(/view=activities/);
   assert.equal(new URL(page.url()).searchParams.get("day"), selectedDay);
   await page.goBack();
-  await page.waitForURL(/view=routines/);
+  await page.locator(".dock-main").waitFor();
 
   for (const view of ["calm", "mind"]) {
     await page.goto(new URL("?view=" + view, base).href);
     await page.locator(".sound-button").waitFor();
+    if (view === "calm") assert.equal(await button("اعلان‌ها").count(), 0);
     await assertIconsCentered(page);
   }
   await page.close();

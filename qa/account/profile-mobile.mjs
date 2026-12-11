@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-const rows = ["توسعه‌دهندگان", "اطلاعات حساب", "پشتیبانی", "دعوت", "آموزش برنامه", "درباره ما"];
+const rows = ["مسیر رشد", "توسعه‌دهندگان", "اطلاعات حساب", "پشتیبانی", "دعوت", "آموزش برنامه", "درباره ما"];
 
 export async function verifyMobileProfile({ browser, device, base, setDisconnected, capture }) {
   const context = await browser.newContext({ ...device, locale: "fa-IR", reducedMotion: "reduce" });
@@ -16,7 +16,7 @@ export async function verifyMobileProfile({ browser, device, base, setDisconnect
   try {
     const manifest = await (await context.request.get(new URL("app.webmanifest", base).href)).json();
     const launch = new URL(manifest.start_url, base);
-    await page.goto(launch.href);
+    await page.goto(launch.href, { waitUntil:"domcontentloaded" });
     const logo = page.getByRole("button", { name: "منوی پروفایل" });
     await logo.waitFor();
     assert.ok(await page.evaluate(() => matchMedia("(pointer:coarse)").matches));
@@ -24,6 +24,16 @@ export async function verifyMobileProfile({ browser, device, base, setDisconnect
     await menu.waitFor();
     assert.deepEqual(await menu.locator("nav .sheet-row").allTextContents(), rows);
     await capture("mobile-menu", page);
+    await menu.getByRole("link", { name:"درباره ما" }).tap();
+    const rules = page.getByRole("dialog", { name:"درباره ما و قوانین" });
+    await rules.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() => {
+      const d = document.querySelector(".help-about-dialog");
+      return d && d.scrollHeight <= d.clientHeight + 1;
+    });
+    await rules.getByRole("button", { name:"بازگشت" }).tap();
+    await menu.waitFor();
     await menu.getByRole("link", { name: "اطلاعات حساب" }).tap();
     await name.fill(displayName);
     assert.ok(await name.evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16));
@@ -56,6 +66,10 @@ export async function verifyMobileProfile({ browser, device, base, setDisconnect
       });
       visualViewport.dispatchEvent(new Event("resize"));
     });
+    await page.waitForFunction(() => {
+      const r = document.querySelector(".screen-details").getBoundingClientRect();
+      return r.top >= visualViewport.offsetTop && r.bottom <= visualViewport.offsetTop + visualViewport.height + 1;
+    });
     const bounds = await editor.boundingBox();
     assert.ok(bounds.y >= 24 && bounds.y + bounds.height <= 335, JSON.stringify(bounds));
     const email = editor.getByLabel("ایمیل (اختیاری)");
@@ -77,6 +91,7 @@ export async function verifyMobileProfile({ browser, device, base, setDisconnect
     await menu.getByRole("link", { name: "دعوت", exact: true }).tap();
     const invite = page.getByRole("dialog", { name: "دعوت از دوستان" });
     await invite.getByRole("img", { name: "کد QR همین لینک دعوت" }).waitFor();
+    await invite.getByText("با هم قوی‌تر می‌شیم…", { exact:true }).waitFor();
     await capture("mobile-invite", page);
     await page.goBack();
     await menu.waitFor();

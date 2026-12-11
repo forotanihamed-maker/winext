@@ -12,6 +12,7 @@ export function ProfileMenuHeader({ close }: { close: () => void }) {
 export function ProfileMenu() {
   return <nav aria-label="مسیرهای منو" className="profile-menu">
     <DrawerIdentity/>
+    <ProfileLink className="sheet-row" section="growth"><Icon name="growth"/>مسیر رشد</ProfileLink>
     <ProfileLink className="sheet-row" section="developers"><Icon name="people"/>توسعه‌دهندگان</ProfileLink>
     <ProfileLink className="sheet-row" section="details"><Icon name="document"/>اطلاعات حساب</ProfileLink>
     <ProfileLink className="sheet-row" section="support"><Icon name="headphones"/>پشتیبانی</ProfileLink>

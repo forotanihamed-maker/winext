@@ -36,6 +36,6 @@ export function HelpLayer({ embedded = false }: { embedded?: boolean }) {
       const rect = event.currentTarget.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close();
     }}>
-    {section === "about" ? <About close={close} /> : <Tutorial close={close} />}
+    {section === "about" ? <About close={close} /> : <Tutorial close={close} embedded={embedded} />}
   </dialog>;
 }
