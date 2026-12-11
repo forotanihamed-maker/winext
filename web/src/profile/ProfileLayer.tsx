@@ -37,6 +37,33 @@ export function ProfileLayer({ embedded = false }: { embedded?: boolean }) {
     element.querySelector<HTMLElement>("#person-title")?.focus({ preventScroll: true });
     return () => { if (element.open) element.close(); if (trigger?.isConnected && trigger !== document.body) trigger.focus({ preventScroll: true }); };
   }, [screen]);
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const element = dialog.current;
+    if (!element || !viewport || !window.matchMedia("(pointer: coarse)").matches) return;
+    // On a phone the keyboard can shrink and pan the visual viewport without resizing the page.
+    function fitVisibleArea() {
+      if (!element || !viewport) return;
+      const style = element.style;
+      if (Math.abs(viewport.scale - 1) > 0.02) {
+        for (const prop of ["--person-view-top", "--person-view-bottom", "--person-view-height"]) style.removeProperty(prop);
+        return;
+      }
+      const top = Math.max(0, viewport.offsetTop);
+      style.setProperty("--person-view-top", top + "px");
+      style.setProperty("--person-view-height", viewport.height + "px");
+      style.setProperty("--person-view-bottom", Math.max(0, document.documentElement.clientHeight - top - viewport.height) + "px");
+    }
+    fitVisibleArea();
+    window.addEventListener("resize", fitVisibleArea);
+    viewport.addEventListener("resize", fitVisibleArea);
+    viewport.addEventListener("scroll", fitVisibleArea);
+    return () => {
+      window.removeEventListener("resize", fitVisibleArea);
+      viewport.removeEventListener("resize", fitVisibleArea);
+      viewport.removeEventListener("scroll", fitVisibleArea);
+    };
+  }, [screen]);
   useEffect(() => {
     if (!screen) return;
     const previous = document.title;

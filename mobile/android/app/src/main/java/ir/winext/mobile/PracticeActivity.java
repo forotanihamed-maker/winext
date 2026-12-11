@@ -6,6 +6,11 @@ import android.content.Intent;
 import android.webkit.GeolocationPermissions;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.graphics.Insets;
+import android.os.Build;
+import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.os.Bundle;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
@@ -37,7 +42,11 @@ public final class PracticeActivity extends Activity {
         boolean sampleAccount = getIntent().getBooleanExtra("sampleAccount", false);
         sport = !help && !sampleAccount && getIntent().getBooleanExtra("sport", false);
         web = new WebView(this);
-        setContentView(web);
+        if (sampleAccount) {
+            showProfileContent();
+        } else {
+            setContentView(web);
+        }
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(sport || sampleAccount);
         web.getSettings().setGeolocationEnabled(sport);
@@ -104,6 +113,26 @@ public final class PracticeActivity extends Activity {
         String page = sampleAccount ? "/profile.html" : help ? "/help.html?help=" + helpSection : sport ? "/sports.html" : "/practice.html";
         web.loadUrl(ORIGIN + page);
     }
+    private void showProfileContent() {
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            // The decorated window already reserves the system bars on these releases.
+            setContentView(web);
+            return;
+        }
+        getWindow().setDecorFitsSystemWindows(false);
+        FrameLayout bounds = new FrameLayout(this);
+        bounds.setBackgroundColor(0xff020913);
+        bounds.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        bounds.setOnApplyWindowInsetsListener((view, insets) -> {
+            Insets safe = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+            view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            return WindowInsets.CONSUMED;
+        });
+        setContentView(bounds);
+        bounds.requestApplyInsets();
+    }
+
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (profile != null) profile.onResult(requestCode, resultCode, data);

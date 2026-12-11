@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { readProfileScreen, subscribeProfile } from "../profile/navigation";
+import { profileMenuIsOpen, readProfileScreen, subscribeProfile } from "../profile/navigation";
 import { HelpLink } from "../help/HelpLink";
 import { readHelp, subscribeHelp } from "../help/navigation";
 import type { FormEvent } from "react";
@@ -28,10 +28,14 @@ const invite = query.get("room") ?? "";
 const afterLogin = query.get("next") === "duels" ? "?view=duels"+(/^[a-f0-9-]{36}$/i.test(invite) ? "&room="+invite : "") : "./";
 // A bookmarked guide from sign-in opens offline without fetching a private profile.
 export default function AccountEntry({ destination }: { destination: string }) {
-  const [ready, setReady] = useState(() => !readHelp() && !readProfileScreen());
+  const [ready, setReady] = useState(() => !readHelp() && !profileMenuIsOpen() && !readProfileScreen());
+  useEffect(() => {
+    if (destination === "account" && import.meta.env.PROD && "serviceWorker" in navigator)
+      void navigator.serviceWorker.register("./planner-sw.js").catch(() => {});
+  }, [destination]);
   useEffect(() => {
     if (ready) return;
-    const reveal = () => { if (!readHelp() && !readProfileScreen()) setReady(true); };
+    const reveal = () => { if (!readHelp() && !profileMenuIsOpen() && !readProfileScreen()) setReady(true); };
     const unsubscribe = subscribeHelp(reveal);
     const unsubscribeProfile = subscribeProfile(reveal);
     reveal();
@@ -193,7 +197,7 @@ function AccountView({ destination }: { destination: string }) {
         className={"account-card stage-" + step}
         aria-labelledby="account-title"
       >
-        <OnboardingHeader stage={step} />
+        <OnboardingHeader stage={step} guestMenu={destination === "account" && step === "phone"} />
         <h1 id="account-title">{titles[step]}</h1>
         <p className="account-intro">
           {step === "phone"

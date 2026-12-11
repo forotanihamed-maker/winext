@@ -16,6 +16,29 @@ export function subscribeProfile(update: () => void) {
   window.addEventListener(signal, update);
   return () => { window.removeEventListener("popstate", update); window.removeEventListener(signal, update); };
 }
+export function profileMenuIsOpen() {
+  return new URLSearchParams(location.search).get("menu") === "profile";
+}
+
+export function openProfileMenu() {
+  if (profileMenuIsOpen()) return;
+  const url = new URL(location.href);
+  url.searchParams.set("menu", "profile");
+  history.pushState({ winextProfileMenu: true }, "", url);
+  window.dispatchEvent(new Event(signal));
+}
+
+export function closeProfileMenu() {
+  if (history.state?.winextProfileMenu) {
+    history.back();
+    return;
+  }
+  const url = new URL(location.href);
+  url.searchParams.delete("menu");
+  history.replaceState(history.state, "", url);
+  window.dispatchEvent(new Event(signal));
+}
+
 export function profileUrl(section: ProfileSection) {
   const url = new URL(location.href);
   url.searchParams.delete("invitation");

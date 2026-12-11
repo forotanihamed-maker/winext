@@ -4,15 +4,18 @@ import phone from "../../../mobile/assets/onboarding/phone.webp";
 import code from "../../../mobile/assets/onboarding/code.webp";
 import profile from "../../../mobile/assets/onboarding/profile.webp";
 import camera from "../../../mobile/assets/onboarding/camera.webp";
+import { openProfileMenu } from "../profile/navigation";
 import { digits } from "./calendar";
 
 export type Stage = "phone" | "code" | "profile";
 const art = { phone, code, profile };
-export function OnboardingHeader({ stage }: { stage: Stage }) {
+export function OnboardingHeader({ stage, guestMenu }: { stage: Stage; guestMenu: boolean }) {
   const active = { phone: 1, code: 2, profile: 3 }[stage];
+  const logo = <img className="onboard-brand" src={brand} alt="WINEXT.app" />;
   return (
     <header className="onboard-header">
-      <img className="onboard-brand" src={brand} alt="WINEXT.app" />
+      {guestMenu ? <button className="onboard-menu-trigger" type="button" aria-label="منوی پروفایل" title="منوی پروفایل" aria-haspopup="dialog"
+        onClick={event => { event.currentTarget.focus({ preventScroll: true }); openProfileMenu(); }}>{logo}</button> : logo}
       <ol className="onboard-steps" dir="ltr" aria-label="مراحل ورود">
         {["شماره موبایل", "تأیید شماره", "تکمیل پروفایل"].map(
           (label, index) => (

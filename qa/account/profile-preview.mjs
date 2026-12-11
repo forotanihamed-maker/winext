@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
+import { verifyMobileProfile } from "./profile-mobile.mjs";
 import { createServer, get } from "node:http";
 import { mkdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 
 const require = createRequire(import.meta.url);
-const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE ?? "playwright");
+const { chromium, webkit, devices } = require(process.env.PLAYWRIGHT_MODULE ?? "playwright");
 const source = new URL(process.argv[2] ?? "http://127.0.0.1:4371/");
 if (source.protocol !== "http:" || !["localhost", "127.0.0.1"].includes(source.hostname)) throw Error("Use a local build.");
 // Disconnect only the test origin. This exercises a real network loss in both browser engines.
@@ -37,11 +38,11 @@ page.on("pageerror", e => errors.push(e.message));
 const dialog = (name) => page.getByRole("dialog", { name, exact: true });
 const button = (parent, name) => parent.getByRole("button", { name, exact: true });
 const link = (parent, name) => parent.getByRole("link", { name, exact: true });
-async function capture(name) {
+async function capture(name, target = page) {
   if (!process.env.SCREENSHOT_DIR) return;
   await mkdir(process.env.SCREENSHOT_DIR, { recursive: true });
-  await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: join(process.env.SCREENSHOT_DIR, name + ".png"), scale: "css" });
+  await target.evaluate(() => document.fonts.ready);
+  await target.screenshot({ path: join(process.env.SCREENSHOT_DIR, name + ".png"), scale: "css" });
 }
 async function fits(el) {
   const dims = await el.evaluate(d => ({ width: d.clientWidth, content: d.scrollWidth, right: d.getBoundingClientRect().right, vw: innerWidth }));
@@ -59,6 +60,10 @@ async function decode(dataUrl) {
   }, dataUrl);
 }
 try {
+  await verifyMobileProfile({
+    browser, device: devices[process.env.TEST_WEBKIT ? "iPhone 13" : "Pixel 7"], base, capture,
+    setDisconnected(value) { disconnected = value; if (value) relay.closeAllConnections(); }
+  });
   await page.goto(base.href);
   await button(page, "منو").click();
   const menu = dialog("منوی پروفایل");
@@ -185,7 +190,7 @@ try {
   await page.goBack(); await english.waitFor();
   await english.getByLabel("Profile language").selectOption("fa"); await button(english, "ذخیره تغییرات").click();
   await owner.waitFor();
-  for (const [width,height] of [[320,568],[390,844],[844,390],[1920,1080]]) {
+  for (const [width,height] of [[320,568],[390,844],[768,1024],[1024,768],[844,390],[1920,1080]]) {
     await page.setViewportSize({width,height});
     await fits(owner);
     if (width === 390) await capture("phone");

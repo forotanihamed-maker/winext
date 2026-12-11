@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent } from "react";
+import { openProfileMenu } from "./profile/navigation";
 import { AppHeader } from "./components/AppHeader";
 import { useSolo } from "./lib/useSolo";
 import { Dock } from "./components/Dock";
@@ -22,6 +23,7 @@ import type { Ctx, SheetName } from "./types";
 
 function underlyingPage() {
   const url = new URL(pageWithoutHelp());
+  url.searchParams.delete("menu");
   url.searchParams.delete("person");
   url.searchParams.delete("invitation");
   return url.href;
@@ -37,7 +39,7 @@ function scrollToFocusCard() {
 export default function App() {
   const [view, setView] = useState<View>(readView);
   const [state, setState] = useState<PreviewState>(loadState);
-  const [sheet, setSheet] = useState<SheetName | null>(null);
+  const [sheet, setSheet] = useState<Exclude<SheetName, "menu"> | null>(null);
   const [toast, setToast] = useState("");
   const [playing, setPlaying] = useState(false);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -106,6 +108,7 @@ export default function App() {
 
   const openSheet = useCallback(
     (name: SheetName) => {
+      if (name === "menu") { openProfileMenu(); return; }
       setSheet(name);
       if (name === "notifications") save("notificationsRead", true);
     },

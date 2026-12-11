@@ -29,6 +29,18 @@
   height: auto;
   margin: 0 auto;
 }
+.onboard-menu-trigger {
+  display: grid;
+  place-items: center;
+  width: min(60%, 224px);
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.onboard-menu-trigger .onboard-brand { width: 100%; }
 .onboard-steps {
   display: flex;
   list-style: none;

@@ -1,14 +1,11 @@
-import { ProfileMenu } from "../../profile/ProfileMenu";
 import { faNumber } from "../../lib/preview";
 import type { Ctx, SheetName } from "../../types";
 import { TimerSheet } from "./TimerSheet";
 
-export function SheetContent({ name, ctx }: { name: SheetName; ctx: Ctx }) {
+export function SheetContent({ name, ctx }: { name: Exclude<SheetName, "menu">; ctx: Ctx }) {
   const { state, solo, view, save, closeSheet, announce } = ctx;
 
   switch (name) {
-    case "menu":
-      return <ProfileMenu/>;
     case "notifications":
       return <p>هنوز پیامی برای نمایش وجود ندارد.</p>;
     case "focus":

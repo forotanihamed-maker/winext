@@ -30,7 +30,7 @@ self.addEventListener("fetch", event => {
   const profilePanel = ["details","public","invite","developers","support"].includes(url.searchParams.get("person")) || url.searchParams.has("invitation");
   const appLaunch = url.pathname === scope.pathname && url.searchParams.get("view") === "account" && url.searchParams.get("launch") === "pwa";
   const shellNavigation = event.request.mode === "navigate" && (url.pathname === scope.pathname || url.href.split("?")[0] === shell);
-  if (shellNavigation && profilePanel) {
+  if (shellNavigation && (profilePanel || url.searchParams.get("menu") === "profile")) {
     // All profile panels render locally. Serve the HTML from the same build as the cached assets.
     event.respondWith((async () => (await (await caches.open(cacheName)).match(shell)) || fetch(event.request))());
   } else if (event.request.mode === "navigate" && appLaunch && !publicHelp) {
