@@ -68,11 +68,11 @@ export function AccountDetails({ account }: { account: SampleAccount }) {
     <section className="person-panel identity-fields">
       <h2><Icon name="user"/>{t("تصویر پروفایل و زبان", "Profile picture and language")}</h2>
       <div className="identity-grid">
-        <div className="person-photo-picker"><Avatar jpeg={draft.avatarJpeg} picker/>
+        <div className="person-photo-picker"><Avatar jpeg={draft.avatarJpeg} variant="picker"/>
           <input ref={fileInput} type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={event => {
             const file = event.target.files?.[0]; event.target.value = ""; void pick(file);
           }}/>
-          <button type="button" className="person-action" onClick={() => fileInput.current?.click()} disabled={working}><Icon name="pencil"/>{t("تغییر تصویر", "Change photo")}</button>
+          <button type="button" className="person-action" onClick={() => fileInput.current?.click()} disabled={working}><Icon name="picture"/>{t("تغییر تصویر", "Change photo")}</button>
         </div>
         <div className="name-locale">
           <label htmlFor="person-displayName">{t("نام کاربری", "Display name")}<input id="person-displayName" dir="auto" autoComplete="off" maxLength={80} required value={draft.displayName} onChange={e => change("displayName", e.target.value)}/></label>
@@ -94,7 +94,7 @@ export function AccountDetails({ account }: { account: SampleAccount }) {
         <button type="button" className="person-action" onClick={() => document.getElementById("person-email")?.focus()}>{draft.email ? t("ویرایش", "Edit") : t("افزودن", "Add")}</button>
       </div>
       <div className="person-contact-row">
-        <Icon name="shield"/>
+        <Icon name="lock"/>
         <div className="private-password"><span>{t("رمز اصلی", "Account password")}</span><div className="person-fieldline"><span>{t("ویژهٔ حساب متصل", "Online account only")}</span></div></div>
         <button type="button" className="person-action" aria-expanded={explain === "password"} onClick={() => setExplain(explain === "password" ? null : "password")}>{t("تنظیم رمز", "Set password")}</button>
       </div>
@@ -105,7 +105,7 @@ export function AccountDetails({ account }: { account: SampleAccount }) {
       </div>
     </section>
     <p className="person-note">{t("اطلاعات نمونه وارد کنید. ایمیل و تاریخ تولد فقط در این فرم دیده می‌شوند.", "Use sample details. Email and birth date appear only in this form.")}</p>
-    <button className="person-save" disabled={working} type="submit"><Icon name="check"/>{t("ذخیره تغییرات", "Save changes")}</button>
+    <button className="person-save" disabled={working} type="submit"><Icon name="camera"/>{t("ذخیره تغییرات", "Save changes")}</button>
     {notice && <p className="person-status" role={error ? "alert" : "status"}>{notice}</p>}
   </form>;
 }

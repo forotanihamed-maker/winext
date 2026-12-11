@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { Icon } from "../components/Icon";
 import { Dialog } from "./Dialog";
 import { goalPhoto, letters } from "./planner";
 import type { Goal, Slot, Entry } from "./planner";
@@ -23,9 +24,9 @@ export function SlotEditor({slot,index,future,save,close}: Common & {slot:Slot;i
       if(ok)close();else {setFailed(true);setBusy(false)}
     }}>
       <div className="editor-box">
-        <label>مدت زمان انجام کار (دقیقه)<input type="number" dir="ltr" min="1" max="1440" step="1" required value={minutes} onChange={e=>setMinutes(e.target.value)}/></label>
-        <label>کاری که انجام می‌دهم<input required maxLength={140} value={title} onChange={e=>setTitle(e.target.value)} placeholder="تمرین ورزشی صبحگاهی"/></label>
-        <label>زمان انجام (اختیاری)<input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label>
+        <label><span className="editor-label"><Icon name="clock"/>مدت زمان انجام کار (دقیقه)</span><input type="number" dir="ltr" min="1" max="1440" step="1" required value={minutes} onChange={e=>setMinutes(e.target.value)}/></label>
+        <label><span className="editor-label"><Icon name="pencil"/>کاری که انجام می‌دهم</span><input required maxLength={140} value={title} onChange={e=>setTitle(e.target.value)} placeholder="تمرین ورزشی صبحگاهی"/></label>
+        <label><span className="editor-label"><Icon name="clock"/>زمان انجام (اختیاری)</span><input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label>
         {failed&&<p role="alert">کار ذخیره نشد. فضای مرورگر را بررسی کنید و دوباره تلاش کنید.</p>}
         <button className="planner-primary" disabled={busy||!title.trim()} value="save">✓ ثبت</button>
       </div>

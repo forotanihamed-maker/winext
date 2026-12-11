@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'account_api.dart';
 import 'duels.dart';
 import 'login_panel.dart';
+import 'glass_controls.dart';
 
 void main() => runApp(const WinextApp());
 
@@ -22,6 +23,11 @@ class WinextApp extends StatelessWidget {
         brightness: Brightness.dark,
       ),
       useMaterial3: true,
+      filledButtonTheme: FilledButtonThemeData(style: winextGlassButton(primary: true)),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: winextGlassButton()),
+      iconButtonTheme: const IconButtonThemeData(
+        style: ButtonStyle(iconSize: WidgetStatePropertyAll(28)),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: const Color(0xff040817),
@@ -281,25 +287,29 @@ class _AccountHomeState extends State<AccountHome> {
                       Text(
                         name.text.isEmpty ? 'خوش آمدید' : 'سلام، ${name.text}',
                       ),
-                      FilledButton(
+                      FilledButton.icon(
                         onPressed: busy || token==null ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DuelLobby(api: api, token: token!))),
-                        child: const Text('دوئل‌ها'),
+                        icon: const Icon(Icons.sports_martial_arts),
+                        label: const Text('دوئل‌ها'),
                       ),
-                      FilledButton(
+                      FilledButton.icon(
                         onPressed: busy ? null : () => run(() => platform.invokeMethod<void>('openPractice')),
-                        child: const Text('تمرین با دوربین'),
+                        icon: const Icon(Icons.videocam_outlined),
+                        label: const Text('تمرین با دوربین'),
                       ),
-                      FilledButton(
+                      FilledButton.icon(
                         onPressed: busy ? null : () => run(() => platform.invokeMethod<void>('openSport')),
-                        child: const Text('دویدن و یویوتست'),
+                        icon: const Icon(Icons.directions_run),
+                        label: const Text('دویدن و یویوتست'),
                       ),
-                      FilledButton(
+                      FilledButton.icon(
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => const SampleChallenge(),
                           ),
                         ),
-                        child: const Text('مشاهدهٔ چالش نمونه'),
+                        icon: const Icon(Icons.calendar_today_outlined),
+                        label: const Text('مشاهدهٔ چالش نمونه'),
                       ),
                       TextButton(
                         onPressed: () => run(() async {
@@ -333,12 +343,18 @@ class SampleChallenge extends StatelessWidget {
     appBar: AppBar(title: const Text('باشگاه ۵ صبحی‌ها')),
     body: ListView(
       padding: const EdgeInsets.all(24),
-      children: const [
-        Text('چالش نمونه · ۵ روز'),
-        Text('هر صبح یک تمرین کوتاه برای شروع روز انجام دهید.'),
-        Divider(),
-        Text('روز اول'),
-        Text('پس از بیدارشدن، هدف امروزتان را یادداشت کنید.'),
+      children: [
+        Center(child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Image.asset('assets/challenge/morning-club.webp', width:124, height:124,
+              fit:BoxFit.contain, excludeFromSemantics:true),
+        )),
+        const SizedBox(height:16),
+        const Text('چالش نمونه · ۵ روز'),
+        const Text('هر صبح یک تمرین کوتاه برای شروع روز انجام دهید.'),
+        const Divider(),
+        const Row(children: [Icon(Icons.event_available, size:28), SizedBox(width:8), Text('روز اول')]),
+        const Text('پس از بیدارشدن، هدف امروزتان را یادداشت کنید.'),
       ],
     ),
   );

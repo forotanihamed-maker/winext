@@ -63,17 +63,18 @@
   padding: 0;
   border-radius: 15px;
   border: 1px solid var(--line);
-  background: #ffffff08;
+  background: var(--control-night);
+  box-shadow: var(--control-edge);
   color: var(--text);
   transition: background 0.18s ease, color 0.18s ease;
 }
 .icon-button svg {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 64%;
+  height: 64%;
 }
 .icon-button:hover {
-  background: #ffffff15;
+  filter: brightness(1.13);
 }
 .header-end {
   margin-left: auto;

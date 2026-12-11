@@ -1,0 +1,9 @@
+/* Shared lens highlights; each screen supplies its own surface colour. */
+:root {
+  --control-sheen: radial-gradient(ellipse at 32% -48%, #efffff73 0, #b9ecff21 42%, transparent 67%),
+    linear-gradient(180deg, #f3ffff1f, #a5e5ff04 36%, transparent 51%, #0000001a 72%, #b4eaff1f 100%);
+  --control-edge: inset 0 1px 1px #e6faff9c, inset 0 -2px 3px #98dcff38,
+    inset 2px 0 6px #60c6ff29, inset -2px 0 5px #a0f4be21, 0 2px 5px #0007;
+  --control-night: var(--control-sheen), linear-gradient(135deg,#102a41,#03101e 56%,#102830);
+  --control-blue: var(--control-sheen), linear-gradient(165deg,#1166ec,#0b37a1 48%,#071b5d 79%,#1274d2);
+}

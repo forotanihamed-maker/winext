@@ -1,10 +1,10 @@
 body[data-view="home"] {
   --lime: #c3ff30;
   --accent: var(--lime);
-  --glass: radial-gradient(ellipse at 18% 0, #9ad6ff1a, transparent 47%),
+  --glass: var(--control-sheen), radial-gradient(ellipse at 18% 0, #9ad6ff1a, transparent 47%),
     linear-gradient(153deg, #2278be26, transparent 34%),
     linear-gradient(180deg, #0d253c9c, #020b19a6 38%, #010917ab 73%, #0c2d4880);
-  --rim: inset 0 1px 2px #cae7ff80, inset 0 -1px 2px #388ddc80,
+  --rim: var(--control-edge), inset 0 1px 2px #cae7ff80, inset 0 -1px 2px #388ddc80,
     inset 0 0 .45em #2282d646, 0 .13em .4em #0009;
   background: radial-gradient(ellipse at 53% 109%, #071326, transparent 48%), #010309;
 }
@@ -74,7 +74,7 @@ body[data-view="home"] .app-header .icon-button {
   border-radius: 30% / 34%;
   font-size: 3.75cqi;
 }
-body[data-view="home"] .app-header .icon-button svg { width: 54%; height: 60%; }
+body[data-view="home"] .app-header .icon-button svg { width: 65%; height: 66%; }
 body[data-view="home"] .app-header .rank-button {
   background: linear-gradient(155deg, #05483c80, transparent 51%, #05683430), var(--glass);
   border-color: #69d3a25c;
@@ -178,9 +178,9 @@ body[data-view="home"] .inbox-button[data-unread]::after {
   padding: 0;
   color: #fafaff;
   border-color: #53729175;
-  background: linear-gradient(155deg, #3174a926, transparent 50%),
+  background: var(--control-sheen), linear-gradient(155deg, #3174a926, transparent 50%),
     linear-gradient(175deg, #16314a80, #06142273 43%, #0109159e 72%, #0b243c70);
-  box-shadow: inset 0 1px 1px #98bfe348, inset 0 -1px .4em #2685ae21,
+  box-shadow: var(--control-edge), inset 0 1px 1px #98bfe348, inset 0 -1px .4em #2685ae21,
     0 .12em .45em #0009;
   font-size: max(13px, min(3.43cqi, 6.1cqh));
   font-weight: 450;
@@ -201,12 +201,12 @@ body[data-view="home"] .inbox-button[data-unread]::after {
   border-color: #71bece94;
 }
 .path-icon svg {
-  width: 63%;
-  height: 63%;
+  width: 76%;
+  height: 76%;
   stroke-width: 1.55;
   filter: drop-shadow(0 0 .1em #9cf80052);
 }
-.path-icon .lotus-outline { width: 70%; height: 70%; stroke-width: 1.25; }
+.path-icon .lotus-outline { width: 79%; height: 79%; stroke-width: 1.25; }
 .path-icon .sprint { stroke-width: 2.5; }
 .pathway .path-arrow {
   width: 5.2cqi;

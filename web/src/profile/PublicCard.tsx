@@ -17,10 +17,10 @@ export function PublicCard({ profile, language }: { profile: PublicProfile; lang
   const en = language === "en";
   const { performance } = profile;
   const format = new Intl.NumberFormat(en ? "en" : "fa", { useGrouping: false });
-  const stats: [IconName, string, number][] = [["growth", en ? "Total points" : "کل امتیاز", performance.points], ["crown", en ? "Honors" : "افتخارات", performance.honors],
+  const stats: [IconName, string, number][] = [["star", en ? "Total points" : "کل امتیاز", performance.points], ["trophy", en ? "Honors" : "افتخارات", performance.honors],
     ["flame", en ? "Completed challenges" : "چالش‌های تکمیل‌شده", performance.challenges], ["duel", en ? "Duels won" : "دوئل‌های پیروز", performance.wins]];
   return <div className="person-public">
-    <div className="person-public-hero"><Avatar jpeg={profile.avatarJpeg}/><div>
+    <div className="person-public-hero"><Avatar jpeg={profile.avatarJpeg} variant="public"/><div>
       <h2 dir="auto">{profile.displayName}</h2><p><Icon name="pin"/><bdi>{profile.nationality}</bdi></p>
     </div></div>
     <ul className="person-stats">{stats.map(([icon, label, value]) => <li key={icon}><Icon name={icon}/><strong>{format.format(value)}</strong><span>{label}</span></li>)}</ul>

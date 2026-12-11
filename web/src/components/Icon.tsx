@@ -9,6 +9,17 @@ export function IconSymbols() {
 }
 
 export type IconName =
+  | "document"
+  | "user-plus"
+  | "cap"
+  | "lock"
+  | "camera"
+  | "picture"
+  | "sun"
+  | "moon"
+  | "star"
+  | "trophy"
+  | "bolt"
   | "mail"
   | "phone"
   | "shield"

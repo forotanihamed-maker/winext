@@ -67,9 +67,10 @@ try {
 
   await page.getByRole("button", { name: "منو", exact: true }).click();
   const menu = page.getByRole("dialog", { name: "منوی پروفایل" });
-  for (const view of ["duels", "sample"]) {
-    assert.equal(await menu.locator('a[href="?view=' + view + '"]').count(), 1);
-  }
+  assert.deepEqual(await menu.locator(".sheet-row").allTextContents(), [
+    "توسعه‌دهندگان", "اطلاعات حساب", "پشتیبانی", "دعوت", "آموزش برنامه", "درباره ما",
+  ]);
+  assert.equal(await menu.getByRole("link", { name: "مشاهدهٔ پروفایل عمومی" }).count(), 1);
   await page.keyboard.press("Escape");
 
   const flag = page.locator(".level-flag bdi");

@@ -191,18 +191,36 @@ class _DuelLobbyState extends State<DuelLobby> {
         : 'squat';
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        leading: Image.asset(
-          'assets/duels/$photo.webp',
-          width: 60,
-          fit: BoxFit.cover,
-        ),
-        title: Text(moves[key]!),
-        subtitle: Text(
-          "${r['hostName'] ?? 'ورزشکار وینکست'} · ${fa(r['roundCount'])} راند\n${timeLabel(context, r['scheduledAt'])}",
-        ),
-        trailing: const Icon(Icons.chevron_left),
+      color: const Color(0xff071928),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: Color(0xff3e849e))),
+      child: InkWell(
         onTap: () => navigate(id: r['id'] as String),
+        child: Stack(
+          children: [
+            Positioned.fill(child: Align(alignment: Alignment.centerRight,
+              child: FractionallySizedBox(widthFactor: .48, heightFactor: 1,
+                child: Image.asset('assets/duels/$photo.webp', fit: BoxFit.cover, excludeFromSemantics: true)))),
+            const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
+                colors: [Color(0xff071725),Color(0xff071725),Color(0xbc071725),Color(0x00071725)],
+                stops: [0,.45,.60,.84])))),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 128),
+              child: Align(alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(widthFactor: .60, child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(moves[key]!, style: Theme.of(context).textTheme.titleLarge),
+                    Text("${r['hostName'] ?? 'ورزشکار وینکست'} · ${fa(r['roundCount'])} راند"),
+                    Text(timeLabel(context, r['scheduledAt'])),
+                    const Icon(Icons.chevron_left, size: 27, color: Color(0xff91dcff)),
+                  ]),
+                )),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -270,7 +288,7 @@ class _DuelLobbyState extends State<DuelLobby> {
                 onPressed: busy ? null : () => setState(() => move = e.key),
                 child: Column(
                   children: [
-                    Image.asset('assets/duels/${e.key}.webp', height: 58),
+                    Image.asset('assets/duels/${e.key}.webp', height: (MediaQuery.sizeOf(context).width * .17).clamp(54, 82).toDouble(), fit: BoxFit.contain),
                     Text(e.value),
                   ],
                 ),
@@ -317,9 +335,10 @@ class _DuelLobbyState extends State<DuelLobby> {
       onChanged: busy ? null : (v) => setState(() => listed = v ?? true),
       title: const Text('نمایش در فهرست حریفان'),
     ),
-    FilledButton(
+    FilledButton.icon(
       onPressed: busy ? null : () => act(createRoom),
-      child: const Text('ثبت دوئل'),
+      icon: const Icon(Icons.bolt),
+      label: const Text('ثبت دوئل'),
     ),
   ];
   List<Widget> roomView() {

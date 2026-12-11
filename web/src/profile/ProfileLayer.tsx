@@ -14,7 +14,7 @@ import "./profile.css";
 const titles: Record<ProfileScreen, [string, string, IconName]> = {
   developers: ["توسعه‌دهندگان", "Developers", "people"],
   support: ["پشتیبانی", "Support", "headphones"],
-  details: ["اطلاعات حساب", "Account details", "shield"],
+  details: ["اطلاعات حساب", "Account details", "lock"],
   invite: ["دعوت از دوستان", "Invite friends", "people"],
   public: ["پروفایل عمومی", "Public profile", "user"],
   received: ["دعوت آزمایشی وینکست", "WINEXT test invitation", "people"],

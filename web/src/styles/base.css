@@ -1,3 +1,5 @@
+@import "./glass.css";
+
 @font-face {
   font-family: Vazirmatn;
   src: url("../assets/fonts/vazirmatn-arabic.woff2") format("woff2");

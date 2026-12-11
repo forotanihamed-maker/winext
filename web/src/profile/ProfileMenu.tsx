@@ -13,10 +13,10 @@ export function ProfileMenu() {
   return <nav aria-label="مسیرهای منو" className="profile-menu">
     <DrawerIdentity/>
     <ProfileLink className="sheet-row" section="developers"><Icon name="people"/>توسعه‌دهندگان</ProfileLink>
-    <ProfileLink className="sheet-row" section="details"><Icon name="list"/>اطلاعات حساب</ProfileLink>
+    <ProfileLink className="sheet-row" section="details"><Icon name="document"/>اطلاعات حساب</ProfileLink>
     <ProfileLink className="sheet-row" section="support"><Icon name="headphones"/>پشتیبانی</ProfileLink>
-    <ProfileLink className="sheet-row" section="invite"><Icon name="people"/>دعوت</ProfileLink>
-    <HelpLink section="tutorial" className="sheet-row"><Icon name="learn"/>آموزش برنامه</HelpLink>
+    <ProfileLink className="sheet-row" section="invite"><Icon name="user-plus"/>دعوت</ProfileLink>
+    <HelpLink section="tutorial" className="sheet-row"><Icon name="cap"/>آموزش برنامه</HelpLink>
     <HelpLink section="about" className="sheet-row"><Icon name="info"/>درباره ما</HelpLink>
   </nav>;
 }

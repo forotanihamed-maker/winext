@@ -18,3 +18,4 @@ flutter:
   assets:
     - assets/onboarding/
     - assets/duels/
+    - assets/challenge/

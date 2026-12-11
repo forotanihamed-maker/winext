@@ -1,5 +1,6 @@
 import type { AnchorHTMLAttributes } from "react";
 import samplePortrait from "../assets/profile/sample-portrait.webp";
+import publicPortrait from "../assets/profile/public-portrait.webp";
 import avatarPlaceholder from "../assets/profile/avatar-placeholder.webp";
 import { openProfile, profileUrl } from "./navigation";
 import type { ProfileSection } from "./navigation";
@@ -14,8 +15,9 @@ export function ProfileLink({ section, children, ...props }: AnchorHTMLAttribute
   }}>{children}</a>;
 }
 
-export function Avatar({ jpeg, picker = false }: { jpeg: string; picker?: boolean }) {
-  const src = jpeg ? "data:image/jpeg;base64," + jpeg : picker ? avatarPlaceholder : samplePortrait;
+export function Avatar({ jpeg, variant = "menu" }: { jpeg: string; variant?: "menu" | "picker" | "public" }) {
+  const portraits = { menu: samplePortrait, picker: avatarPlaceholder, public: publicPortrait };
+  const src = jpeg ? "data:image/jpeg;base64," + jpeg : portraits[variant];
   return <span className={"person-avatar" + (!jpeg ? " default-avatar" : "")}><img src={src} alt=""/></span>;
 }
 export function DrawerIdentity() {

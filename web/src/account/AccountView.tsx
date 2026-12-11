@@ -10,6 +10,8 @@ import { BirthField } from "./BirthField";
 import { OnboardingHeader, OtpField, PhotoField } from "./Onboarding";
 import { thumbnail } from "./thumbnail";
 import type { Stage } from "./Onboarding";
+import { Icon } from "../components/Icon";
+import morningClub from "../../../mobile/assets/challenge/morning-club.webp";
 import "./account.css";
 
 type Step = "loading" | Stage | "challenge";
@@ -161,14 +163,15 @@ function AccountView({ destination }: { destination: string }) {
   }
   if (step === "loading" || step === "challenge")
     return (
-      <main className="account-page" dir="rtl">
+      <main className={step === "challenge" ? "account-page sample-page" : "account-page"} dir="rtl">
         <section className="account-card account-status">
+          {step === "challenge" && <img className="sample-emblem" src={morningClub} alt=""/>}
           <h1>{step === "challenge" ? "باشگاه ۵ صبحی‌ها" : "حساب کاربری"}</h1>
           {step === "challenge" ? (
             <>
               <p>چالش نمونه · ۵ روز</p>
               <p>هر صبح یک تمرین کوتاه برای شروع روز انجام دهید.</p>
-              <h2>روز اول</h2>
+              <h2><Icon name="calendar-check"/>روز اول</h2>
               <p>پس از بیدارشدن، هدف امروزتان را یادداشت کنید.</p>
               <a href="./">بازگشت به خانه</a>
             </>

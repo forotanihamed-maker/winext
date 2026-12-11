@@ -54,10 +54,10 @@ body:has(.help-dialog[open]) { overflow: hidden; }
 .help-dialog h1:focus { outline: none; }
 .help-guide-title h1 { font-size: clamp(18px,4.2cqw,27px); font-weight: 750; line-height: 1.4; }
 .help-movie-icon { color: #d3eb48; display: grid; place-items: center; border: 2px solid; border-radius: 28%; width: 1.65em; height: 1.25em; font-size: clamp(16px,4cqw,25px); }
-.help-movie-icon svg { width:.7em; height:.7em; }
+.help-movie-icon svg { width:.9em; height:.9em; }
 .help-close, .help-back { display: grid; place-items: center; background: transparent; border: 0; min-width: 44px; min-height: 44px; padding: 0; }
 .help-close { margin-left: auto; }
-.help-close svg { height: clamp(17px, 4.8cqw, 31px); width: clamp(17px,4.8cqw,31px); }
+.help-close svg { height: clamp(23px, 5.4cqw, 35px); width: clamp(23px,5.4cqw,35px); }
 .help-video { aspect-ratio: 1.86; overflow: hidden; background: #031016; border-radius: 3%; }
 .help-video::before { z-index: 3; }
 .help-video video, .help-poster { display: block; position: absolute; inset: 2%; width: 96%; height: 96%; }
@@ -71,7 +71,7 @@ body:has(.help-dialog[open]) { overflow: hidden; }
 .help-poster-title small { width: fit-content; margin: .4em auto 0; padding: .08em .7em; border: 1px solid #c5e74b; border-radius: 1em; background: #274019; color: #e6f793; font-size: clamp(10px,2.25cqw,16px); }
 .help-play { display:grid;place-items:center; position:absolute; left:50%; top:53%; transform:translate(-50%,-50%); pointer-events:auto;
   width:max(44px,13%); aspect-ratio:1; padding:0; border-radius:50%; border:2px solid #b6e986; box-shadow:0 0 8px #2ca8b8; background:#051016c9; }
-.help-play svg { width:45%;height:45%; fill:currentColor; }
+.help-play svg { width:56%;height:56%; fill:currentColor; }
 .help-play:disabled { opacity:.65; }
 .help-media-error { position:absolute; inset:auto 4% 4%; z-index:4; background:#071220ee; border-radius:.5em; padding:.4em; text-align:center; font-size:14px; }
 .help-media-error button { background:transparent; color:#d5ee74; border:0; text-decoration:underline; }
@@ -79,9 +79,9 @@ body:has(.help-dialog[open]) { overflow: hidden; }
 .help-tabs button { display:grid; place-content:center; justify-items:center; gap: .1em; border:0;
   min-height: max(55px,15cqw); background:linear-gradient(150deg,#071d2c,#010b15 64%,#092535); border-radius:9%;
   font-size:clamp(14px,3.2cqw,21px);line-height:1.5; }
-.help-tabs button svg,.help-star { width:1.55em;height:1.55em;color:#a6d9fc; }
+.help-tabs button svg,.help-star { width:1.85em;height:1.85em;color:#a6d9fc; }
 .help-star { font-size:1.55em;line-height:1.1;height:1em; }
-.help-tabs [aria-selected="true"] { color:#f2fa9e; background:linear-gradient(145deg,#19301c,#061313 70%,#1d3815); }
+.help-tabs [aria-selected="true"] { color:#f2fa9e; background:var(--control-sheen),linear-gradient(145deg,#19301c,#061313 70%,#1d3815); }
 .help-tabs [aria-selected="true"]::before { filter:sepia(1) saturate(5) hue-rotate(27deg) brightness(1.6) drop-shadow(0 0 2px #affa49); }
 .help-tabs button::before, .help-about-card::before, .help-about-head h1::before, .help-about-footer::before, .help-video::before {
   filter:brightness(1.45) saturate(1.3) drop-shadow(0 0 2px #28bcdb9c);

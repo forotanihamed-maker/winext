@@ -135,7 +135,7 @@ class _LoginPanelState extends State<LoginPanel> {
                 child: DropdownButton<String>(
                   value: '+98',
                   isDense: true,
-                  icon: const Icon(Icons.expand_more, size: 17, color: _lime),
+                  icon: const Icon(Icons.expand_more, size: 22, color: _lime),
                   items: const [
                     DropdownMenuItem(value: '+98', child: Text('+98')),
                   ],
@@ -225,7 +225,7 @@ class _LoginPanelState extends State<LoginPanel> {
               children: [
                 const SizedBox(height: 6),
                 if (widget.photo.isEmpty)
-                  art('camera', 38)
+                  art('camera', 49)
                 else
                   Image.memory(
                     base64Decode(widget.photo),
@@ -399,19 +399,23 @@ class _LoginPanelState extends State<LoginPanel> {
                       DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(15),
+                          border: Border.all(color: code ? const Color(0xff76daff) : const Color(0xffdaf794)),
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
+                            stops: const [0, .25, .79, 1],
                             colors: code
                                 ? const [
                                     Color(0xff1ab7f5),
                                     Color(0xff07378a),
                                     Color(0xff071848),
+                                    Color(0xff155c97),
                                   ]
                                 : const [
                                     Color(0xfff0fc03),
                                     Color(0xffb8db04),
                                     Color(0xff93bd04),
+                                    Color(0xffb7e941),
                                   ],
                           ),
                           boxShadow: [
@@ -442,7 +446,7 @@ class _LoginPanelState extends State<LoginPanel> {
                                 Align(
                                   alignment: Alignment.centerRight,
                                   child: Icon(
-                                    Icons.arrow_forward,
+                                    Icons.arrow_forward, size: 31,
                                     textDirection: TextDirection.ltr,
                                     color: code ? Colors.white : Colors.black,
                                   ),

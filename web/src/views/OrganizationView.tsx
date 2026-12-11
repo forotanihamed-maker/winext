@@ -5,10 +5,10 @@ import { href } from "../lib/preview";
 import type { ViewProps } from "../types";
 
 const activities = {
-  D: { label: "نظم شخصی", view: "routines", icon: "list" },
-  I: { label: "دویدن", view: "run", icon: "run" },
-  S: { label: "آرامش درونی", view: "calm", icon: "lotus" },
-  C: { label: "رشد ذهنی", view: "mind", icon: "growth" },
+  D: { label: "نظم شخصی", view: "routines" },
+  I: { label: "دویدن", view: "run" },
+  S: { label: "آرامش درونی", view: "calm" },
+  C: { label: "رشد ذهنی", view: "mind" },
 } as const;
 type Shortcut = keyof typeof activities;
 const tileOrder: Shortcut[] = ["D", "S", "I", "C"];
@@ -33,9 +33,9 @@ export function OrganizationView({ ctx }: ViewProps) {
       <h1 className="sr-only">فعالیت‌های نظم شخصی</h1>
       <nav className="activity-grid" aria-label="حوزه‌های فعالیت" dir="ltr">
         {tileOrder.map(key => {
-          const { label, icon, view } = activities[key];
+          const { label, view } = activities[key];
           const tile = { className: "activity-tile activity-" + key, "data-lit": lit === key || undefined };
-          const content = <><Icon name={icon} /><span dir="rtl">{label}</span><Icon name="right" /></>;
+          const content = <><span className="activity-art" aria-hidden="true"/><span dir="rtl">{label}</span><Icon name="right" /></>;
           const to = href(view) + (view === "routines" ? suffix : "");
           return <a key={key} {...tile} {...ctx.link(to)}>{content}</a>;
         })}
@@ -53,7 +53,7 @@ export function OrganizationView({ ctx }: ViewProps) {
         ))}
       </div>
       <div className="activity-tools" dir="ltr">
-        <button className="icon-button" type="button" disabled aria-label="همنورد من"><Icon name="people" /></button>
+        <button className="icon-button" type="button" disabled aria-label="همنورد من"><span className="activity-partners" aria-hidden="true"/></button>
         <button className="icon-button" type="button" disabled aria-label="رکوردها">R</button>
       </div>
       <div className="activity-current" aria-current="page"><Icon name="user" />نظم شخصی<Icon name="right" /></div>

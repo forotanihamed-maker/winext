@@ -1,8 +1,8 @@
 body[data-view="calm"] {
   --accent: #e1c0ff;
   --glass-edge: #bddbd94a;
-  --calm-glass: linear-gradient(145deg, #16373895, #03171fc9 55%, #15383a85);
-  --calm-rim: inset 0 1px 2px #ebfff52b, inset 0 -2px 12px #67bbb41c;
+  --calm-glass: var(--control-sheen), linear-gradient(145deg, #16373895, #03171fc9 55%, #15383a85);
+  --calm-rim: var(--control-edge), inset 0 1px 2px #ebfff52b, inset 0 -2px 12px #67bbb41c;
   --calm-specks:
     radial-gradient(circle at 3px 8px, #fff3ca 0 .65px, transparent 1.2px) 0 0 / 13px 17px,
     radial-gradient(circle at 11px 2px, #dbffedbb 0 .45px, transparent .95px) 0 0 / 17px 11px,
@@ -51,8 +51,8 @@ body[data-view="calm"] .app-header .icon-button {
 }
 .calm-intro h1 svg {
   color: #dfb8eb;
-  width: .76em;
-  height: .76em;
+  width: .96em;
+  height: .96em;
 }
 .calm-intro h1 {
   display: flex;
@@ -244,8 +244,8 @@ body[data-view="calm"] .app-header .icon-button {
   color: var(--tone);
 }
 .metric-icon svg {
-  width: 82%;
-  height: 82%;
+  width: 90%;
+  height: 90%;
   filter: drop-shadow(0 0 3px color-mix(in srgb, var(--tone) 56%, transparent));
 }
 .goal-metric {
@@ -380,7 +380,7 @@ body[data-view="calm"] .app-header .icon-button {
 }
 .calm-start:hover { background: linear-gradient(105deg, #7b784f, #204147 30%, #384354 70%, #927d91); }
 .calm-start svg {
-  width: clamp(30px, 8.6cqi, 46px);
+  width: clamp(33px, 9.5cqi, 49px);
   height: auto;
   aspect-ratio: 32 / 26;
   filter: drop-shadow(0 0 5px #e8c7e17a);
@@ -683,7 +683,7 @@ body[data-activity="mind"] .course-ring {
   .focus-card { min-height: 192px; }
 }
 body[data-activity="mind"] .calm-start {
-  background: linear-gradient(105deg, #63752c, #173c32 30%, #233d35 72%, #a47830);
+  background: var(--control-sheen), linear-gradient(105deg, #63752c, #173c32 30%, #233d35 72%, #a47830);
   border-color: #e8cc81;
 }
 

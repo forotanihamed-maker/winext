@@ -182,7 +182,7 @@
   border: 1px solid #c9fc6b;
   border-radius: 17px;
   color: #101800;
-  background: linear-gradient(174deg, #fff800, #b6e900 52%, #82ab00);
+  background: var(--control-sheen), linear-gradient(174deg, #fff800, #b6e900 52%, #82ab00);
   box-shadow:
     inset 0 1px 5px #fff9,
     0 0 6px #b1f940aa,
@@ -198,10 +198,10 @@
   right: 6%;
   top: 50%;
   transform: translateY(-50%);
-  font: 30px/1 Arial;
+  font: 700 33px/1 Arial;
 }
 .stage-code .account-action {
-  background: linear-gradient(170deg, #13cafe, #0753a8 40%, #031758 90%);
+  background: var(--control-sheen), linear-gradient(170deg, #13cafe, #0753a8 40%, #031758 90%);
   border-color: #339ff9;
   color: #fff;
   box-shadow:
@@ -319,8 +319,8 @@
   cursor: pointer;
 }
 .photo-picker img {
-  width: 48px;
-  height: 40px;
+  width: 56px;
+  height: 49px;
   object-fit: contain;
 }
 .photo-picker .portrait {
@@ -345,9 +345,9 @@
 .name-field label span {
   position: absolute;
   left: 12px;
-  top: 12px;
-  width: 14px;
-  height: 15px;
+  top: 10px;
+  width: 19px;
+  height: 21px;
   background:
     radial-gradient(circle at 50% 24%, #92a2c2 27%, transparent 30%),
     radial-gradient(ellipse at 50% 100%, #92a2c2 48%, transparent 51%);
@@ -383,6 +383,18 @@
 .account-status {
   padding: 36px 22px;
 }
+.sample-page {
+  background: linear-gradient(#082a284d,#051b25bb),url("../assets/running/alpine-lake.webp") center / cover;
+}
+.sample-page .account-card {
+  background: linear-gradient(150deg,#102c39ec,#051620f2);
+  border-color:#70a7ac; box-shadow:var(--control-edge); padding:clamp(20px,5vw,36px);
+}
+.sample-emblem { width:clamp(85px,28vw,135px); height:auto; border-radius:17%; margin:0 auto 12px; }
+.sample-page h2 { display:flex; align-items:center; justify-content:center; gap:8px; margin:1em 0 .3em; color:#d5f588; }
+.sample-page h2 svg { width:1.55em; height:1.55em; }
+.sample-page .account-status a { display:inline-flex; align-items:center; min-height:44px; margin-top:1em;
+  padding:.25em 1.2em; border:1px solid #6ea6ae; border-radius:14px; background:var(--control-night); box-shadow:var(--control-edge); }
 .account-card [role="alert"] {
   color: #ffb5af;
   font-size: 14px;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { accountApi, RequestError } from "../account/api";
+import { Icon } from "../components/Icon";
 import "./duels.css";
 import { RoundClock } from "./RoundClock";
 
@@ -80,13 +81,13 @@ export default function DuelView() {
     <nav><a href={roomId||creating?lobbyUrl:"./"}>بازگشت</a><b lang="en" dir="ltr">WIN<span>EXT</span>.app</b></nav>
     {error && <div role="alert">{error} {needsLogin?<a href={"?view=account&next=duels"+(roomId && uuid.test(roomId)?"&room="+roomId:"")}>ورود به حساب</a>:<button onClick={()=>setRefresh(v=>v+1)}>تلاش دوباره</button>}</div>}
     {creating ? <form className="duel-form" onSubmit={e=>{e.preventDefault();void act(create);}}>
-      <h1>⚔ دوئل</h1><p>با دوستت رقابت کن!</p><img className="duel-hero" src={image("arena")} alt=""/>
+      <h1><Icon name="duel"/> دوئل</h1><p>با دوستت رقابت کن!</p><img className="duel-hero" src={image("arena")} alt=""/>
       <fieldset><legend>حرکت مورد نظر را انتخاب کن</legend><div className="duel-options">{keys.map(k=><button type="button" key={k} aria-pressed={move===k} onClick={()=>setMove(k)}><img src={image(k)} alt=""/>{moves[k]}</button>)}</div></fieldset>
       <fieldset><legend>تعداد راندها</legend><div className="duel-options">{[1,2,3].map(n=><button type="button" key={n} aria-pressed={rounds===n} onClick={()=>setRounds(n)}>{fa(n)}</button>)}</div></fieldset>
       <label>زمان برگزاری دوئل<input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label>
       <small>{time?"نزدیک‌ترین نوبت این ساعت به وقت دستگاه":"بدون ساعت مشخص · شروع پس از پیوستن حریف"} · هر راند ۶۰ ثانیه</small>
       <label className="duel-check"><input type="checkbox" checked={listed} onChange={e=>setListed(e.target.checked)}/> نمایش در فهرست حریفان</label>
-      <button className="duel-primary" disabled={busy||needsLogin}>ثبت دوئل</button>
+      <button className="duel-primary" disabled={busy||needsLogin}><Icon name="bolt"/> ثبت دوئل</button>
     </form> : roomId ? <section className="duel-form"><h1>{room?.seat?"اتاق انتظار دوئل":"دعوت به دوئل"}</h1>
       {room ? <><img className="duel-hero" src={image("arena")} alt=""/><h2>{moves[room.exercise]}</h2>
       <p>{fa(room.roundCount)} راند · هر راند {fa(room.roundSeconds)} ثانیه</p><p>{startTime(room)}</p><p role="status">{statuses[room.status]}</p>
@@ -96,8 +97,8 @@ export default function DuelView() {
       <button disabled={busy} onClick={()=>void act(async()=>{await accountApi("/duels/"+room.id+"/cancel","POST");location.replace(lobbyUrl);})}>لغو دوئل</button></>}
       </> : !error && <p role="status">در حال دریافت دعوت…</p>}</section>
       : <><h1>دوئل‌ها</h1><form className="duel-search" onSubmit={e=>{e.preventDefault();const id=invite.trim();if(uuid.test(id)) location.assign(roomUrl(id));else setError("کد دعوت معتبر نیست.");}}>
-      <input aria-label="کد دعوت" placeholder="جست‌وجو با کد دعوت" value={invite} onChange={e=>setInvite(e.target.value)}/><button>جست‌وجو</button></form>
-      <div className="duel-bar"><a className="duel-primary" href={lobbyUrl+"&new=1"}>＋ ایجاد دوئل</a><select aria-label="فیلتر حرکت" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">همهٔ حرکت‌ها</option>{keys.map(k=><option key={k} value={k}>{moves[k]}</option>)}</select></div>
+      <input aria-label="کد دعوت" placeholder="جست‌وجو با کد دعوت" value={invite} onChange={e=>setInvite(e.target.value)}/><button><Icon name="search"/> جست‌وجو</button></form>
+      <div className="duel-bar"><a className="duel-primary" href={lobbyUrl+"&new=1"}><Icon name="plus"/> ایجاد دوئل</a><select aria-label="فیلتر حرکت" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">همهٔ حرکت‌ها</option>{keys.map(k=><option key={k} value={k}>{moves[k]}</option>)}</select></div>
       {(rooms?.mine.length??0)>0 && <section><h2>اتاق‌های من</h2>{rooms?.mine.map(card)}</section>}
       <section><h2>در انتظار حریف</h2>{rooms ? rooms.open.length?rooms.open.map(card):<p>دوئل بازی برای این انتخاب وجود ندارد.</p>:!error&&<p>در حال دریافت دوئل‌ها…</p>}</section></>}
     </div></main>;

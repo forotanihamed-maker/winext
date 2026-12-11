@@ -10,7 +10,7 @@ function RoutineCard({morning,value,future,save}:{morning:boolean;value:Routine;
   const input=useRef<HTMLTextAreaElement>(null);
   const title=morning?"روتین صبح":"روتین شب";
   return <section className={"routine-card "+(morning?"morning":"night")}>
-    <h2><span aria-hidden="true">{morning?"☼":"☾"}</span>{title}<button type="button" className="icon-button edit-routine" aria-label={"ویرایش "+title} onClick={()=>input.current?.focus()}><Icon name="pencil"/></button></h2>
+    <h2><Icon name={morning ? "sun" : "moon"} className="routine-symbol"/>{title}<button type="button" className="icon-button edit-routine" aria-label={"ویرایش "+title} onClick={()=>input.current?.focus()}><Icon name="pencil"/></button></h2>
     <p>{morning?"انرژی، تمرکز، شروع عالی":"آرامش، بازگشت، فردا بهتر"}</p>
     <textarea ref={input} aria-label={title} value={text} onChange={e=>setText(e.target.value)} maxLength={1500} placeholder={title+" خود را اینجا بنویسید…"}/>
     <div className="routine-actions">
@@ -34,14 +34,14 @@ export function Routines({records,day,future,save}:{records:Entry[];day:string;f
       return <RoutineCard key={key+value.text} morning={morning} value={value} future={future} save={save}/>;
     })}</div>
     <section className="sleep-box">
-      <header><span aria-hidden="true">☾</span><div><h2>تنظیم خواب</h2><p>زمان خواب و بیداری خود را تنظیم کنید</p></div></header>
+      <header><span aria-hidden="true"><Icon name="moon"/></span><div><h2>تنظیم خواب</h2><p>زمان خواب و بیداری خود را تنظیم کنید</p></div></header>
       <div className="sleep-times">
-        <label>☼<span>زمان بیداری</span><input aria-label="زمان بیداری" type="time" value={wake.time} onChange={e=>{if(e.target.value)void save({...wake,time:e.target.value})}}/></label>
+        <label><Icon name="sun"/><span>زمان بیداری</span><input aria-label="زمان بیداری" type="time" value={wake.time} onChange={e=>{if(e.target.value)void save({...wake,time:e.target.value})}}/></label>
         <div className="sleep-summary"><div className="moon-dial"/><small>مدت خواب شما</small><strong>{faNumber.format(Math.floor(minutes/60))} ساعت و {faNumber.format(minutes%60)} دقیقه</strong></div>
-        <label>☾<span>زمان خواب</span><input aria-label="زمان خواب" type="time" value={bed.time} onChange={e=>{if(e.target.value)void save({...bed,time:e.target.value})}}/></label>
+        <label><Icon name="moon"/><span>زمان خواب</span><input aria-label="زمان خواب" type="time" value={bed.time} onChange={e=>{if(e.target.value)void save({...bed,time:e.target.value})}}/></label>
       </div>
       <div className="sleep-spectrum" aria-hidden="true"></div>
-      <div className="sleep-notes"><span>محدودهٔ پیشنهادی<br/>۷ تا ۸ ساعت</span><span>کیفیت خواب<br/>بهتر شدن تمرکز</span><span>زمان بیداری<br/>ذهن شاداب‌تر</span></div>
+      <div className="sleep-notes"><span><Icon name="clock"/>محدودهٔ پیشنهادی<br/>۷ تا ۸ ساعت</span><span><Icon name="lotus"/>کیفیت خواب<br/>بهتر شدن تمرکز</span><span><Icon name="growth"/>زمان بیداری<br/>ذهن شاداب‌تر</span></div>
     </section>
     <p className="routine-footer">هر قدم کوچک، یک پیشرفت بزرگ است</p>
   </>;
