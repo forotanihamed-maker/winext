@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE ?? "playwright");
+const base = new URL(process.argv[2] ?? "http://127.0.0.1:4371/");
+if (!["localhost", "127.0.0.1"].includes(base.hostname)) throw Error("Use a local build.");
+const browser = await chromium.launch(process.env.CHROME_PATH
+  ? { executablePath: process.env.CHROME_PATH }
+  : { channel: "chrome" });
+
+try {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  const paths = page.getByRole("navigation", { name: "مسیرها و اهداف" });
+  const goals = paths.getByRole("button", { name: "اهداف", exact: true });
+  await page.goto(base.href);
+  await goals.waitFor();
+  assert.deepEqual(await paths.locator(":scope > *").allInnerTexts(),
+    ["رشد ذهنی", "نظم شخصی", "آرامش درونی", "ورزش", "اهداف"]);
+  for (const [name, view] of [["رشد ذهنی", "mind"], ["آرامش درونی", "calm"], ["ورزش", "run"], ["نظم شخصی", "routines"]]) {
+    assert.equal(await paths.getByRole("link", { name, exact: true }).getAttribute("href"), "?view=" + view);
+  }
+  assert.equal(await page.locator(".dock-link[href]").getAttribute("href"), "?view=activities");
+
+  for (const [width, height] of [[1148, 1920], [1900, 1080], [844, 390], [568, 320], [320, 568], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    const check = await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const rect = selector => document.querySelector(selector).getBoundingClientRect();
+      const header = rect(".app-header");
+      const button = rect(".dock-main");
+      const letter = rect(".dock-letter");
+      return {
+        centered: !CSS.supports("text-box", "trim-both cap alphabetic") ||
+          (Math.abs(letter.left + letter.width / 2 - button.left - button.width / 2) < 1 &&
+           Math.abs(letter.top + letter.height / 2 - button.top - button.height / 2) < 1),
+        gap: rect(".home-portrait").left - rect(".pathway-list").right,
+        headerFits: [...document.querySelectorAll(".app-header .icon-button")].every(button => {
+          const box = button.getBoundingClientRect();
+          return box.top >= header.top && box.bottom <= header.bottom;
+        }),
+        inBounds: document.documentElement.scrollWidth <= innerWidth &&
+          rect(".dock").bottom <= innerHeight + 1 && rect(".sea-labels").bottom < rect(".premium-card").bottom,
+      };
+    });
+    assert.ok(check.centered && check.gap > 0 && check.headerFits && check.inBounds, JSON.stringify({ width, height, check }));
+  }
+  assert.equal(await page.locator(".home-bubble").count(), 4);
+  assert.equal(await goals.evaluate(el => el.classList.contains("home-bubble")), true);
+  assert.equal(await page.locator(".dock .home-bubble").count(), 3);
+  const globe = page.getByRole("button", { name: "نمایش نام دریاها و تنگهٔ هرمز" });
+  assert.equal(await page.locator(".sea-labels text").count(), 4);
+  await globe.click();
+  assert.equal(await globe.getAttribute("aria-pressed"), "false");
+  assert.equal(await page.locator(".sea-labels").count(), 0);
+  await globe.click();
+  assert.equal(await page.locator(".sea-labels text").count(), 4);
+  const effects = () => globe.evaluate(button => button.getAnimations({ subtree: true }).map(a => a.animationName));
+  const active = await effects();
+  assert.ok(active.includes("globe-horizon") && active.filter(name => name === "globe-spark").length > 1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.deepEqual(await effects(), []);
+
+  await page.getByRole("button", { name: "منو", exact: true }).click();
+  const menu = page.getByRole("dialog", { name: "منوی پروفایل" });
+  for (const view of ["duels", "sample"]) {
+    assert.equal(await menu.locator('a[href="?view=' + view + '"]').count(), 1);
+  }
+  await page.keyboard.press("Escape");
+
+  const flag = page.locator(".level-flag bdi");
+  assert.equal(await flag.innerText(), "50%");
+  for (const [level, text] of [[13, "13%"], [1, "1%"], [999, "50%"]]) {
+    await page.evaluate(value => localStorage.setItem("winext-preview", JSON.stringify({ levelPercent: value })), level);
+    await page.reload();
+    assert.equal(await flag.innerText(), text);
+  }
+
+  await goals.click();
+  const dialog = page.getByRole("dialog", { name: "هدف ماهانه" });
+  const save = dialog.getByRole("button", { name: "ذخیرهٔ هدف" });
+  assert.equal(await save.isDisabled(), true);
+  await dialog.getByLabel("عنوان هدف").fill("هدف آزمایشی خانه");
+  await dialog.getByLabel("عکس هدف").setInputFiles(fileURLToPath(new URL("../../web/src/assets/planner/book.webp", import.meta.url)));
+  await dialog.getByRole("img", { name: "عکس هدف" }).waitFor();
+  await save.click();
+  await dialog.waitFor({ state: "hidden" });
+  await page.reload();
+  await goals.click();
+  await dialog.getByRole("link", { name: "مشاهدهٔ اهداف ماهانه در وینر" }).click();
+  const saved = page.locator(".goal-row").filter({ hasText: "هدف آزمایشی خانه" });
+  await saved.waitFor();
+  assert.equal(await saved.count(), 1);
+  assert.match(await saved.locator("img").getAttribute("src"), /^data:image\/jpeg/);
+  await page.goBack();
+  await goals.waitFor();
+  assert.deepEqual(errors, []);
+  console.log("Passed home navigation, photo clearance, level flags, map controls, reduced motion and goal persistence.");
+} finally {
+  await browser.close();
+}

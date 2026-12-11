@@ -7,9 +7,9 @@ import type { ViewProps } from "../types";
 import athlete from "../assets/training-hero.webp";
 import earth from "../assets/iran-night.webp";
 
-const paths: { label: string; icon: IconName; to: View | "goals" }[] = [
+const paths: { label: string; icon: IconName; to: View }[] = [
   { label: "رشد ذهنی", icon: "growth", to: "mind" },
-  { label: "اهداف", icon: "calendar-check", to: "goals" },
+  { label: "نظم شخصی", icon: "calendar-check", to: "routines" },
   { label: "آرامش درونی", icon: "lotus-outline", to: "calm" },
   { label: "ورزش", icon: "sprint", to: "run" },
 ];
@@ -76,19 +76,16 @@ export function HomeView({ ctx }: ViewProps) {
           <img className="athlete athlete-banner" src={athlete} alt="" fetchPriority="high" />
         </div>
         <nav className="pathway-list" dir="ltr" aria-label="مسیرها و اهداف">
-          {paths.map(({ label, icon, to }) => {
-            const content = <>
+          {paths.map(({ label, icon, to }) => (
+            <a key={to} className="pathway" {...ctx.link(href(to))}>
               <span className="path-icon"><Icon name={icon} className={icon} /></span>
               <span dir="rtl">{label}</span>
               <Icon name="right" className="path-arrow" />
-            </>;
-            return to === "goals"
-              ? <button type="button" key={to} className="pathway" aria-haspopup="dialog" onClick={openGoals}>{content}</button>
-              : <a key={to} className="pathway" {...ctx.link(href(to))}>{content}</a>;
-          })}
-          <a className="pathway pathway-cta" {...ctx.link(href("routines"))}>
-            <span dir="rtl">نظم شخصی</span><Icon name="double-right" />
-          </a>
+            </a>
+          ))}
+          <button type="button" className="pathway pathway-cta home-bubble" aria-haspopup="dialog" onClick={openGoals}>
+            <span dir="rtl">اهداف</span><Icon name="double-right" />
+          </button>
         </nav>
       </section>
 
