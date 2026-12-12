@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Icon } from "../components/Icon";
+import { captureProfile } from "./captureProfile";
 import { thumbnail } from "../account/thumbnail";
 import { Avatar } from "./ProfileLink";
 import { samplePhone, saveSample, validateSample } from "./sample";
@@ -13,6 +14,7 @@ export function AccountDetails({ account }: { account: SampleAccount }) {
   const [working, setWorking] = useState(false);
   const [explain, setExplain] = useState<"phone" | "password" | null>(null);
   const [error, setError] = useState(false);
+  const capturing = useRef(false);
   const changeId = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);
   const en = draft.language === "en";
@@ -104,8 +106,17 @@ export function AccountDetails({ account }: { account: SampleAccount }) {
         <label htmlFor="person-birthDate">{t("تاریخ تولد شمسی", "Birth date (Persian)")}<input id="person-birthDate" dir="ltr" maxLength={10} placeholder="۱۳۸۰/۰۱/۰۱" value={draft.birthDate} onChange={e => change("birthDate", e.target.value)}/></label>
       </div>
     </section>
-    <p className="person-note">{t("اطلاعات نمونه وارد کنید. ایمیل و تاریخ تولد فقط در این فرم دیده می‌شوند.", "Use sample details. Email and birth date appear only in this form.")}</p>
-    <button className="person-save" disabled={working} type="submit"><Icon name="camera"/>{t("ذخیره تغییرات", "Save changes")}</button>
+    <div className="person-save-bar">
+      <button className="person-save" disabled={working} type="submit">{t("ذخیره تغییرات", "Save changes")}</button>
+      <button className="person-capture" type="button" aria-label={t("گرفتن تصویر صفحه", "Capture this page")} onClick={async e=>{
+        const frame=e.currentTarget.closest<HTMLElement>(".person-frame");
+        if(!frame || capturing.current)return;
+        capturing.current=true;
+        try {await captureProfile(frame);}
+        catch {setError(true);setNotice(t("ذخیرهٔ تصویر انجام نشد. دوباره تلاش کنید.", "Could not save the image. Please try again."));}
+        finally {capturing.current=false;}
+      }}><Icon name="camera"/></button>
+    </div>
     {notice && <p className="person-status" role={error ? "alert" : "status"}>{notice}</p>}
   </form>;
 }

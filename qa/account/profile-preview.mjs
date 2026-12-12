@@ -64,6 +64,11 @@ try {
   assert.equal(await growth.locator("time").count(), 7);
   assert.equal(await growth.locator('[data-done="true"]').count(), 0);
   const firstDay = growth.locator("details").first();
+  await firstDay.locator("summary").click({delay:620});
+  const enlarged=page.locator(".growth-preview[open]");
+  await enlarged.waitFor();
+  await button(enlarged, "بستن تصویر").click();
+  assert.equal(await growth.locator(".art-menu").count(),0);
   await firstDay.locator("summary").click();
   assert.equal(await firstDay.locator("p").innerText(), "انجام کاری ثبت نشده");
   await button(growth, "رفتن به روز اول این مسیر").click();
@@ -99,6 +104,11 @@ try {
   await button(owner, "افزودن").click();
   assert.equal(await owner.getByLabel("ایمیل (اختیاری)").evaluate(el => el === document.activeElement), true);
   await owner.getByLabel("نام کاربری").fill("کاربر آزمون");
+  const previousAccount=await page.evaluate(()=>localStorage.getItem("winext:sample-account:v1"));
+  const file=page.waitForEvent("download");
+  await button(owner,"گرفتن تصویر صفحه").click();
+  assert.match((await file).suggestedFilename(),/^WINEXT-profile\.(png|svg)$/);
+  assert.equal(await page.evaluate(()=>localStorage.getItem("winext:sample-account:v1")),previousAccount);
   await owner.getByLabel("ملیت", { exact: true }).fill("ایران");
   await owner.getByLabel("ایمیل (اختیاری)").fill("private@example.invalid");
   await owner.getByLabel("تاریخ تولد شمسی").fill("۱۵۰۰/۰۱/۰۱");
@@ -173,7 +183,8 @@ try {
   if (!process.env.TEST_WEBKIT) await context.setOffline(true);
   await page.goto(new URL("?person=growth", base).href);
   await growth.locator(".growth-days").waitFor();
-  await button(growth, "منوی پروفایل").click();
+  await button(growth, "بستن").click();
+  await button(page,"منو").click();
   await menu.waitFor();
   await page.goto(new URL("?person=details", base).href);
   await owner.waitFor();

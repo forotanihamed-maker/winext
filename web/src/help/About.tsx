@@ -21,5 +21,6 @@ export function About({ close }: { close: () => void }) {
       {paragraphs.map(p => <p key={p}>{p}</p>)}
     </section>)}
     <footer className="help-about-footer"><span aria-hidden="true">ⓘ</span><p>🚀 <bdi>WINEXT</bdi><i aria-hidden="true"> | </i><strong>با هم برای نسخه بهتر</strong></p></footer>
+    <small className="help-version">نسخه <bdi dir="ltr">۱.۱.۱</bdi></small>
   </article>;
 }

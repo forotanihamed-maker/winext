@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Icon, type IconName } from "../components/Icon";
 import { href, type View } from "../lib/preview";
-import { GoalEditor } from "../personal/Editors";
-import { commit, dayKey, monthKey, newGoal, type Goal } from "../personal/planner";
+import { ProfileLink } from "../profile/ProfileLink";
 import type { ViewProps } from "../types";
 import athlete from "../assets/training-hero.webp";
 import earth from "../assets/iran-night.webp";
@@ -62,19 +61,14 @@ function HomeGlobe() {
 }
 
 export function HomeView({ ctx }: ViewProps) {
-  const [draft, setDraft] = useState<{ day: string; goal: Goal } | null>(null);
-  function openGoals() {
-    const day = dayKey(new Date());
-    setDraft({ day, goal: newGoal(monthKey(day)) });
-  }
 
   return (
     <div className="home-view">
       <h1 className="sr-only">خانهٔ وینکست</h1>
       <section className="pathways" aria-label="مسیرهای وینکست">
-        <div className="home-portrait">
+        <ProfileLink section="public" className="home-portrait" aria-label="مشاهدهٔ پروفایل عمومی">
           <img className="athlete athlete-banner" src={athlete} alt="" fetchPriority="high" />
-        </div>
+        </ProfileLink>
         <nav className="pathway-list" dir="ltr" aria-label="مسیرها و اهداف">
           {paths.map(({ label, icon, to }) => (
             <a key={to} className="pathway" {...ctx.link(href(to))}>
@@ -83,9 +77,9 @@ export function HomeView({ ctx }: ViewProps) {
               <Icon name="right" className="path-arrow" />
             </a>
           ))}
-          <button type="button" className="pathway pathway-cta home-bubble" aria-haspopup="dialog" onClick={openGoals}>
+          <a className="pathway pathway-cta home-bubble" {...ctx.link(href("goals"))}>
             <span dir="rtl">اهداف</span><Icon name="double-right" />
-          </button>
+          </a>
         </nav>
       </section>
 
@@ -103,14 +97,6 @@ export function HomeView({ ctx }: ViewProps) {
         </span>
       </section>
 
-      {draft && <GoalEditor goal={draft.goal} day={draft.day} canMark={false} marked={false}
-        close={() => setDraft(null)} save={async goal => {
-          try { await commit(goal); } catch { return false; }
-          ctx.announce("هدف در وینر ذخیره شد.");
-          return true;
-        }}>
-        <a className="home-goals-link" {...ctx.link(href("personal") + "&day=" + draft.day)}>مشاهدهٔ اهداف ماهانه در وینر</a>
-      </GoalEditor>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { AlarmTime } from "./AlarmTime";
 import { Icon } from "../components/Icon";
 import { useRef, useState } from "react";
 import { faNumber } from "../lib/preview";
@@ -36,9 +37,9 @@ export function Routines({records,day,future,save}:{records:Entry[];day:string;f
     <section className="sleep-box">
       <header><span aria-hidden="true"><Icon name="moon"/></span><div><h2>تنظیم خواب</h2><p>زمان خواب و بیداری خود را تنظیم کنید</p></div></header>
       <div className="sleep-times">
-        <label><Icon name="sun"/><span>زمان بیداری</span><input aria-label="زمان بیداری" type="time" value={wake.time} onChange={e=>{if(e.target.value)void save({...wake,time:e.target.value})}}/></label>
+        <label><Icon name="sun"/><span>زمان بیداری</span><AlarmTime label="زمان بیداری" value={wake.time} change={time=>void save({...wake,time})}/></label>
         <div className="sleep-summary"><div className="moon-dial"/><small>مدت خواب شما</small><strong>{faNumber.format(Math.floor(minutes/60))} ساعت و {faNumber.format(minutes%60)} دقیقه</strong></div>
-        <label><Icon name="moon"/><span>زمان خواب</span><input aria-label="زمان خواب" type="time" value={bed.time} onChange={e=>{if(e.target.value)void save({...bed,time:e.target.value})}}/></label>
+        <label><Icon name="moon"/><span>زمان خواب</span><AlarmTime label="زمان خواب" value={bed.time} change={time=>void save({...bed,time})}/></label>
       </div>
       <div className="sleep-spectrum" aria-hidden="true"></div>
       <div className="sleep-notes"><span><Icon name="clock"/>محدودهٔ پیشنهادی<br/>۷ تا ۸ ساعت</span><span><Icon name="lotus"/>کیفیت خواب<br/>بهتر شدن تمرکز</span><span><Icon name="growth"/>زمان بیداری<br/>ذهن شاداب‌تر</span></div>

@@ -4,7 +4,7 @@ import type { IconName } from "../components/Icon";
 import { GrowthPath } from "./GrowthPath";
 import { AccountDetails } from "./AccountDetails";
 import { InviteFriends } from "./InviteFriends";
-import { closeProfile, readProfileScreen, returnToProfileMenu, subscribeProfile } from "./navigation";
+import { closeProfile, readProfileScreen, subscribeProfile } from "./navigation";
 import type { ProfileScreen } from "./navigation";
 import { DevelopersPreview, SupportPreview } from "./RelatedPanels";
 import { useSample } from "./useSample";
@@ -90,14 +90,12 @@ export function ProfileLayer({ embedded = false }: { embedded?: boolean }) {
           <Icon name={titles[screen][2]}/>
           <span>{screen === "growth" && !en ? <><em>مسیر</em> رشدم</> : title}</span>
         </h1>
-        {screen === "growth" && <button type="button" className="art-menu" aria-label={en ? "Profile menu" : "منوی پروفایل"}
-          onClick={() => returnToProfileMenu(embedded)}><Icon name="menu"/></button>}
       </header> : <header className="person-head">
         <button type="button" className="person-close" aria-label={en ? "Close" : "بستن"} onClick={close}><Icon name="close"/></button>
         <span className="person-emblem"><Icon name={titles[screen][2]}/></span>
         <h1 id="person-title" tabIndex={-1}>{title}</h1>
-        {screen === "details" && <p>{en ? "Test account · saved on this device" : "مدیریت حساب آزمایشی روی این دستگاه"}</p>}
-        {screen === "invite" && <p>{en ? "Send your link or invite a friend to scan the code." : "لینک خود را بفرستید یا از دوستتان بخواهید کد را اسکن کند."}</p>}
+        {screen === "details" && <p>{en ? "Manage your account information" : "مدیریت اطلاعات حساب کاربری خود"}</p>}
+        {screen === "invite" && <p>{en ? "Invite a friend so you can both enjoy special features and more points." : "با دعوت از دوستان خود، هر دو نفر از امکانات ویژه و امتیازهای بیشتر بهره‌مند می‌شوید."}</p>}
         {screen === "public" && <p>{en ? "Preview of what others can see" : "پیش‌نمایش آنچه دیگران از شما می‌بینند"}</p>}
       </header>}
       {screen === "growth" ? <GrowthPath en={en}/> :

@@ -1,0 +1,38 @@
+body[data-view="goals"] {background:#020610;}
+.my-goals { container-type:inline-size; max-width:min(100%,72dvh,970px); margin:auto; padding-inline:clamp(7px,2vw,19px); min-height:100dvh;
+  color:#f3f5ff; background:radial-gradient(ellipse at 75% 4%,#0a285599,transparent 30%),url("../assets/help/night-sky.webp") center / cover,#030810; }
+@media (prefers-reduced-motion:no-preference) { .my-goals { animation: goals-open .25s ease-out; } @keyframes goals-open { from { transform:translateY(12vh); opacity:.5; } } }
+.my-goals .app-header,.ph-wrap[data-screen="levels"] .app-header { direction:ltr; height:13cqi; min-height:47px; margin:0 0 1.6cqi; }
+.my-goals .app-header {height:11.5cqi;min-height:42px;margin-bottom:.75cqi;}
+.goals-hero { position:relative; aspect-ratio:938/190; display:flex; flex-direction:column; justify-content:center; text-align:left; padding:2% 2% 0 20.5%; direction:ltr;
+  background:url("../assets/goals/summit.webp") center / 100% 100% no-repeat; }
+.goals-hero h1,.goals-hero p { width:max-content; max-width:57%; margin:0; direction:rtl; }
+.goals-hero h1 { font-size:clamp(21px,5.5cqi,55px); line-height:1.55; }
+.goals-hero p,.horizon-heading p { font-size:clamp(10px,2.1cqi,20px); color:#c0d0e7; }
+.horizon-panel { margin-top:2cqi; padding:1.2cqi 2.4cqi; border:1px solid #389cd7; border-radius:4cqi;
+  background:linear-gradient(125deg,#06244a92,transparent 12% 88%,#173b2585),linear-gradient(160deg,#030c1dd9,#030a15ee);
+  box-shadow:inset 1px 2px 3px #8cd8ffad,inset -2px 1px 6px #8aea4b62,inset 2px -2px 6px #087adc9e,0 0 8px #2466ab82; }
+.horizon-heading { direction:ltr; display:grid; grid-template-columns:10% minmax(0,1fr) auto; align-items:start; gap:2%; margin-bottom:.8cqi; }
+.horizon-heading>svg { width:8cqi; height:8cqi; color:#12c0ff; align-self:center; filter:drop-shadow(0 0 5px #1e6ddd); }
+.horizon-heading h2,.horizon-heading b {display:inline-block;margin:0;direction:rtl;}
+.horizon-heading h2 {font-size:clamp(14px,3.35cqi,33px);}
+.horizon-heading b {margin-left:1.5cqi;color:#1c3800;background:linear-gradient(#ddff49,#97c60b);padding:.12em .65em;border-radius:20px;font-size:clamp(9px,1.9cqi,17px);}
+.horizon-heading p {direction:rtl;text-align:left;margin:1.2% 0 0;line-height:1.55;}
+.horizon-heading button {display:flex;align-items:center;position:relative;gap:1.5cqi;color:#f5f7fb;min-height:min(44px,9cqi);background:transparent;font-size:clamp(11px,2.35cqi,23px);font-weight:750;}
+.horizon-heading button::after {content:"";position:absolute;inset:-5px 0;}
+.horizon-heading i {font-style:normal;color:#cdeb23;border:2px solid currentColor;border-radius:50%;width:5.8cqi;height:5.8cqi;display:grid;place-content:center;font:700 4.7cqi/1 Arial;}
+.horizon-heading button svg {width:2.2cqi;height:4cqi;color:#b8e22c;}
+.annual-options {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.3cqi 1.7cqi;direction:ltr;}
+.annual-options button {position:relative;isolation:isolate;border-radius:2.3cqi;overflow:hidden;padding:0;background:#051020;color:white;aspect-ratio:208/193;}
+.annual-options img {width:100%;height:100%;display:block;}
+.annual-options i {position:absolute;top:6%;right:4%;display:grid;place-content:center;width:17%;aspect-ratio:1;border:1px solid #7097ca;border-radius:100%;background:#021020ba;font:700 clamp(12px,2.8cqi,25px)/1 Arial;}
+.annual-options [aria-pressed="true"] i {background:#bbec28;color:#071100;border-color:#b3ea1e;box-shadow:0 0 6px #a4ff3180;}
+.annual-options span {position:absolute;bottom:5.8%;inset-inline:1%;font-size:clamp(9px,2.05cqi,20px);font-weight:740;}
+.goal-writing,.goal-item {display:grid;width:100%;grid-template-columns:auto 1fr;gap:1cqi 3cqi;align-items:center;direction:ltr;text-align:right;background:#031324c9;border:1px solid #2376a4;color:#99aac5;box-shadow:inset 0 1px 4px #0e448d72;border-radius:2.2cqi;padding:1.5cqi 3cqi;font-size:clamp(11px,2.35cqi,22px);}
+.goal-writing>svg,.goal-item>svg {grid-row:span 2;width:4.7cqi;height:5.5cqi;}
+.goal-writing span,.goal-item span {direction:rtl;}
+.goal-writing small {direction:ltr;justify-self:end;}
+.goal-item {color:#ebf4ff;margin:.7cqi 0;text-align:right;overflow-wrap:anywhere;}
+.goal-item img {width:9cqi;aspect-ratio:1;object-fit:cover;border-radius:.5em;}
+@media (orientation:landscape) { .my-goals {max-width:min(95vw,56rem);} }
+@media (max-width:350px) { .horizon-heading {grid-template-columns:8% minmax(0,1fr) auto;} .horizon-heading button {gap:3px;} }

@@ -1014,55 +1014,7 @@ body:has(.ph-root) {
 .ph-member {
   padding: 12px;
 }
-.ph-levels article {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px 26%;
-  margin: 12px 0;
-  padding: 4% 3%;
-  min-height: clamp(140px, 33cqw, 240px);
-  align-items: center;
-  background: radial-gradient(ellipse at center, #07304b, #030b1a 56%);
-  border: 1px solid #248ed8;
-  border-radius: 16px;
-  box-shadow: inset 0 0 15px #1e73be70;
-}
-.ph-levels article > div {
-  display: flex;
-  align-items: center;
-  gap: 0.55em;
-  font-size: clamp(11px, 2.7cqw, 20px);
-}
-.ph-levels small {
-  display: block;
-}
-.ph-levels svg,
-.ph-levels strong {
-  color: var(--ph-lime);
-}
-.ph-levels header {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 26%;
-  text-align: center;
-}
-.ph-levels strong {
-  display: block;
-  padding: 18% 0;
-  clip-path: polygon(50% 0, 95% 22%, 95% 78%, 50% 100%, 5% 78%, 5% 22%);
-  background: linear-gradient(150deg, #085f78, #04121e 50%, #14466c);
-  font: 800 clamp(26px, 8.6cqw, 66px) / 1 Arial;
-}
-.ph-levels header span {
-  font-size: clamp(9px, 2.1cqw, 16px);
-}
-.ph-levels header small {
-  font-size: 0.66em;
-  color: #90b3d1;
-}
+
 .ph-performance .growth-week {
   color: #d6f1ff;
 }
@@ -1306,32 +1258,7 @@ body:has(.ph-root) {
 .ph-day-promo p {
   font-size: 0.74em;
 }
-.ph-levels article {
-  min-height: clamp(145px, 44cqw, 400px);
-  background: radial-gradient(ellipse at center, #0a3147, #020c1b 66%);
-  box-shadow: inset 0 0 18px #3e8ad388, 0 0 12px #03347d;
-}
-.ph-levels article > div {
-  padding-block: 0.85em;
-  border-bottom: 1px solid #28485d;
-}
-.ph-levels article > div:nth-child(n + 3) {
-  border: 0;
-}
-.ph-levels article > div:nth-child(even) {
-  flex-direction: row-reverse;
-}
-.ph-levels article > div svg {
-  width: 2.4em;
-  height: 2.4em;
-  padding: 0.3em;
-  border: 1px solid #346178;
-  border-radius: 24%;
-}
-.ph-levels header > small {
-  font-size: clamp(10px, 2cqw, 18px);
-  color: #abceee;
-}
+
 .ph-medals {
   direction: ltr;
 }
@@ -1358,9 +1285,7 @@ body:has(.ph-root) {
   .ph-duel-card > div {
     width: 64%;
   }
-  .ph-levels svg {
-    width: 1.25em;
-  }
+
   .ph-search {
     gap: 6px;
   }
@@ -1385,3 +1310,24 @@ body:has(.ph-root) {
     margin-top: 30px;
   }
 }
+
+.ph-wrap[data-screen="levels"] {
+  width: min(100%, 73dvh); max-width:1024px; min-height:100dvh;
+  padding:0 2% 5cqi; background:radial-gradient(ellipse at 60% 90%,#071b3a5e,transparent 55%),url("../assets/progress/level-stars.webp") center top / min(100%,65rem) auto repeat,#020711;
+}
+.level-board { display:grid; gap:3.1cqi; }
+.level-card { position:relative; aspect-ratio:984/409; direction:ltr; isolation:isolate; color:#f2f6fd;
+  background:url("../assets/progress/level-frame.webp") center / 100% 100% no-repeat; }
+.level-domain { position:absolute; width:24%; text-align:center; display:grid; gap:.3cqi; justify-items:center; }
+.level-domain b { direction:rtl; font-size:clamp(11px,3cqi,29px); }
+.level-domain span { font:600 clamp(10px,2.4cqi,23px)/1.4 Arial,sans-serif; }
+.level-domain em { color:#d5ec5e; font-style:normal; }
+.level-domain small { direction:rtl; color:#c8d3e2; font-size:clamp(8px,1.76cqi,17px); }
+.level-domain.area-0,.level-domain.area-2 {left:13%;} .level-domain.area-1,.level-domain.area-3 {right:12.5%;}
+.level-domain.area-0,.level-domain.area-1 {top:9%;} .level-domain.area-2,.level-domain.area-3 {top:58%;}
+.level-percent { position:absolute; top:47%; left:50%; transform:translate(-50%,-50%) scale(.94,1.16); margin:0;
+  color:#c6fa37; font:800 12.6cqi/.95 Arial,sans-serif; letter-spacing:-.08em; filter:drop-shadow(0 0 .11em #abff0054); }
+.level-percent small { font-size:.58em; letter-spacing:-.09em; }
+.level-caption { position:absolute; bottom:3.3%; left:36%; width:28%; text-align:center; display:grid; color:#74b8f2; line-height:1.13;}
+.level-caption b { direction:rtl;font-size:2.5cqi; } .level-caption span {font:700 1.77cqi/1.3 Arial,sans-serif;letter-spacing:.1em;}
+@media (orientation:landscape) { .ph-wrap[data-screen="levels"] {width:min(97vw, max(75dvh,26rem));padding-inline:10px;} }

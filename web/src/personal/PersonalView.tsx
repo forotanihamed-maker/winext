@@ -4,20 +4,17 @@ import { PersonalChallenges } from "../progress/PersonalChallenges";
 import { Icon } from "../components/Icon";
 import { faNumber, href } from "../lib/preview";
 import type { ViewProps } from "../types";
-import { commit, dayKey, entries, goalsFor, letters, localDate, monthKey, shiftDay } from "./planner";
+import { commit, dayKey, entries, letters, localDate, shiftDay } from "./planner";
 import type { Entry, Goal, Reminder, Slot } from "./planner";
 import { GoalEditor, SlotEditor } from "./Editors";
 import { Reminders } from "./Reminders";
 import { Routines } from "./Routines";
 import { jalaliDate } from "../account/calendar";
-import exerciseIcon from "../assets/planner/exercise.webp";
-import bookIcon from "../assets/planner/book.webp";
-import waterIcon from "../assets/planner/water.webp";
+import { MonthlyGoals } from "./MonthlyGoals";
+import { WinnerAge } from "./WinnerAge";
 import "./planner.css";
 
 type Editor = {kind:"slot";index:number} | {kind:"goal";goal:Goal};
-const accents=["#bafa3f","#20d5ff","#eb69ff"];
-const icons=[exerciseIcon,bookIcon,waterIcon];
 
 function requestedDay(){
   const raw=new URLSearchParams(location.search).get("day");
@@ -28,7 +25,7 @@ export function PersonalView({ctx}:ViewProps) {
   const routines=ctx.view==="routines";
   const [picked,setPicked]=useState(requestedDay);
   const [now,setNow]=useState(()=>new Date());
-  const today=dayKey(now), day=picked??today, month=monthKey(day);
+  const today=dayKey(now), day=picked??today;
   const [records,setRecords]=useState<Entry[]>([]);
   const [ready,setReady]=useState(false);
   const [error,setError]=useState("");
@@ -66,7 +63,6 @@ export function PersonalView({ctx}:ViewProps) {
     if (!picked) selectDay(day);
     setEditor(next);
   }
-  const goals=goalsFor(records,month);
   function slotAt(index:number):Slot {
     const key="slot:"+day+":"+index;
     return records.find((r):r is Slot=>r.kind==="slot"&&r.key===key)??{kind:"slot",key,title:"",minutes:15,time:"",done:false};
@@ -82,25 +78,16 @@ export function PersonalView({ctx}:ViewProps) {
         ) : (
           <a className="icon-button square-button" aria-label="بستن وینر و بازگشت به فعالیت‌ها" {...ctx.link(href("activities")+(picked?"&day="+picked:""))}><Icon name="close"/></a>
         )}
-        <div><h1>{routines?"نظم شخصی":"وینر"}</h1>{routines&&<p>ساختن نسخهٔ بهتر خودت</p>}</div>
-        {!routines && <a className="planner-switch" {...ctx.link(href("routines")+(picked?"&day="+picked:""))}>روتین و خواب</a>}
+        <div><h1>{routines?"نظم شخصی":"Winext"}</h1>{routines&&<p>ساختن نسخهٔ بهتر خودت</p>}</div>
       </header>
-      <div className="planner-date">
+      {routines ? <div className="planner-date">
         <Icon name="user"/><div><strong>{faNumber.format(Number(jalaliDate(new Date(day+"T12:00:00Z")).slice(-2)))}</strong><span className="planner-day-caption" dir="rtl"><span>{dayName}</span>{" "}<span>{date.toLocaleDateString("fa-IR",{month:"long",year:"numeric"})}</span></span></div>
         <nav aria-label="روز برنامه"><button className="icon-button" aria-label="روز قبل" onClick={()=>selectDay(shiftDay(day,-1))}><Icon name="left"/></button><button onClick={()=>selectDay(null)}>امروز</button><button className="icon-button" aria-label="روز بعد" onClick={()=>selectDay(shiftDay(day,1))}><Icon name="right"/></button></nav>
-      </div>
+      </div> : <WinnerAge today={today}/>}
       {error&&<p role="alert">{error} <button onClick={()=>void load()}>تلاش دوباره</button></p>}
       {!ready&&!error&&<p role="status">در حال خواندن برنامه…</p>}
       {ready && (routines?<Routines day={day} records={records} future={day>today} save={save}/>:<>
-        <section className="goal-section"><header className="section-title"><h2><Icon name="target"/> اهداف ماهانه</h2><span/></header>
-          {goals.map((goal,i)=>{
-            const count=records.filter(r=>r.kind==="mark"&&r.key.startsWith("mark:"+goal.key+":")).length;
-            return <button key={goal.key} className="goal-row" style={{"--tone":accents[i%3]} as React.CSSProperties} onClick={()=>edit({kind:"goal",goal})}>
-              <img src={goal.image||icons[i%3]} alt=""/><span dir="rtl"><b>{goal.title}</b><small>{faNumber.format(goal.target)} روز در ماه</small></span>
-              <span className="goal-count"><b>{faNumber.format(count)}/{faNumber.format(goal.target)}</b><progress value={count} max={goal.target} aria-label={"پیشرفت "+goal.title}/></span>
-            </button>;
-          })}
-        </section>
+        <MonthlyGoals records={records} day={day} edit={goal=>edit({kind:"goal",goal})}/>
         <section className="winner-section" aria-label="کارهای WINNER"><div className="winner-letters" dir="ltr">{letters.map((letter,i)=>{
           const task=slotAt(i);
           return <button key={i} className="letter-tile" style={{backgroundPositionX:i*20+"%"}} aria-label={"کار "+letter+"، خانهٔ "+faNumber.format(i+1)+(task.title?"، "+task.title:"")} onClick={()=>edit({kind:"slot",index:i})}>{task.title&&<small>{task.done?"✓":"•"}</small>}</button>;
@@ -113,7 +100,7 @@ export function PersonalView({ctx}:ViewProps) {
         <Reminders key={day} day={day} now={now} items={records.filter((r):r is Reminder=>r.kind==="reminder")} save={save}/>
       </>)}
     </article>
-    {editor?.kind==="slot"&&<SlotEditor key={day+editor.index} slot={slotAt(editor.index)} index={editor.index} future={day>today} save={save} close={()=>setEditor(null)}/>}
+    {editor?.kind==="slot"&&<SlotEditor key={day+editor.index} slot={slotAt(editor.index)} day={day} index={editor.index} future={day>today} save={save} close={()=>setEditor(null)}/>}
     {editor?.kind==="goal"&&<GoalEditor key={editor.goal.key} goal={editor.goal} day={day} canMark={day<=today} marked={records.some(r=>r.key==="mark:"+editor.goal.key+":"+day)} save={save} close={()=>setEditor(null)}/>}
   </main>;
 }

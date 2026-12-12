@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import { AlarmTime } from "./AlarmTime";
 import { Icon } from "../components/Icon";
 import { Dialog } from "./Dialog";
 import { goalPhoto, letters } from "./planner";
@@ -8,7 +9,7 @@ import { faNumber } from "../lib/preview";
 export type Save=(entry:Entry|string)=>Promise<boolean>;
 type Common={save:Save;close:()=>void};
 
-export function SlotEditor({slot,index,future,save,close}: Common & {slot:Slot;index:number;future:boolean}) {
+export function SlotEditor({slot,index,future,day,save,close}: Common & {slot:Slot;index:number;future:boolean;day:string}) {
   const [title,setTitle]=useState(slot.title);
   const [minutes,setMinutes]=useState(String(slot.minutes));
   const [time,setTime]=useState(slot.time);
@@ -26,7 +27,7 @@ export function SlotEditor({slot,index,future,save,close}: Common & {slot:Slot;i
       <div className="editor-box">
         <label><span className="editor-label"><Icon name="clock"/>مدت زمان انجام کار (دقیقه)</span><input type="number" dir="ltr" min="1" max="1440" step="1" required value={minutes} onChange={e=>setMinutes(e.target.value)}/></label>
         <label><span className="editor-label"><Icon name="pencil"/>کاری که انجام می‌دهم</span><input required maxLength={140} value={title} onChange={e=>setTitle(e.target.value)} placeholder="تمرین ورزشی صبحگاهی"/></label>
-        <label><span className="editor-label"><Icon name="clock"/>زمان انجام (اختیاری)</span><input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label>
+        <label><span className="editor-label"><Icon name="clock"/>زمان انجام (اختیاری)</span><AlarmTime label="زمان انجام کار" value={time} change={setTime} date={day} optional/></label>
         {failed&&<p role="alert">کار ذخیره نشد. فضای مرورگر را بررسی کنید و دوباره تلاش کنید.</p>}
         <button className="planner-primary" disabled={busy||!title.trim()} value="save">✓ ثبت</button>
       </div>
@@ -36,7 +37,7 @@ export function SlotEditor({slot,index,future,save,close}: Common & {slot:Slot;i
   </Dialog>;
 }
 
-export function GoalEditor({goal,save,close,day,marked,canMark,children}:Common & {goal:Goal;day:string;marked:boolean;canMark:boolean;children?:ReactNode}) {
+export function GoalEditor({goal,save,close,day,marked,canMark}:Common & {goal:Goal;day:string;marked:boolean;canMark:boolean}) {
   const [title,setTitle]=useState(goal.title);
   const [target,setTarget]=useState(String(goal.target));
   const [image,setImage]=useState(goal.image);
@@ -58,7 +59,6 @@ export function GoalEditor({goal,save,close,day,marked,canMark,children}:Common 
       {error&&<p role="alert">{error}</p>}
       <button className="planner-primary" disabled={busy||!title.trim()}>ذخیرهٔ هدف</button>
     </form>
-    {children}
     {canMark&&<button className="planner-done" disabled={busy} onClick={async()=>{
       setBusy(true);const key="mark:"+goal.key+":"+day;if(await save(marked?key:{kind:"mark",key}))close();else {setError("انجام هدف ثبت نشد. دوباره تلاش کنید.");setBusy(false)}
     }}>{marked?"لغو ثبت این روز":"ثبت انجام در این روز"}</button>}

@@ -13,6 +13,13 @@ try {
   const page=await ctx.newPage();
   page.on("pageerror",e=>errors.push(e.message));
   const btn=(name)=>page.getByRole("button",{name,exact:true});
+  async function setTime(tab,label,value) {
+    await tab.getByRole("button",{name:label,exact:true}).click();
+    const modal=tab.getByRole("dialog",{name:"ویرایش هشدار"});
+    await modal.getByRole("button",{name:"تنظیمات بیشتر"}).click();
+    await modal.getByLabel("زمان دقیق").fill(value);
+    await modal.getByRole("button",{name:"انجام شد"}).click();
+  }
   async function shot(n){if(process.env.SCREENSHOT_DIR){await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:join(process.env.SCREENSHOT_DIR,"planner-"+n+".png")})}}
   await page.goto(base.href);
   await page.locator(".dock").getByRole("link",{name:"نظم شخصی",exact:true}).click();
@@ -23,28 +30,30 @@ try {
   const w = ()=>page.getByRole("button",{name:/^کار W، خانهٔ/});
   await w().click();
   await page.getByLabel("کاری که انجام می‌دهم").fill("تمرین ورزشی صبحگاهی");
-  await page.getByLabel("زمان انجام (اختیاری)").fill("07:15");
+  await setTime(page,"زمان انجام کار","07:15");
   await shot("17");
   await btn("✓ ثبت").click();
   await page.getByRole("dialog").waitFor({state:"hidden"});
   await w().click();await btn("✓ انجام شد").click();
   await page.getByRole("dialog").waitFor({state:"hidden"});
-  await btn("روز بعد").click();await w().click();
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+  const day=tomorrow.toLocaleDateString("en-CA",{timeZone:"Asia/Tehran"});
+  await page.goto(new URL("?view=personal&day="+day,base).href);await w().click();
   await page.getByLabel("کاری که انجام می‌دهم").fill("کار فردا");
   assert.equal(await btn("✓ انجام شد").isDisabled(),true);
   await btn("✓ ثبت").click();await page.getByRole("dialog").waitFor({state:"hidden"});
   await page.reload();await w().waitFor();
   assert.match(await w().getAttribute("aria-label"),/کار فردا/);
-  await btn("امروز").click();await w().click();await btn("لغو علامت انجام").waitFor();await btn("بستن پنجره").click();
+  await page.goto(new URL("?view=personal",base).href);await w().click();await btn("لغو علامت انجام").waitFor();await btn("بستن پنجره").click();
   await page.goto(base.href);
-  await btn("اهداف").click();
+  await page.getByRole("link",{name:"اهداف",exact:true}).click();
+  await btn("افزودن هدف به اهداف ۱ ماهه").click();
   await page.getByLabel("عنوان هدف").fill("هدف آزمایشی");
-  await page.getByLabel("تعداد روز در ماه").fill("8");
   await page.locator('input[type=file]').setInputFiles({name:"goal.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==","base64")});
   await page.getByAltText("عکس هدف").waitFor();
   await btn("ذخیرهٔ هدف").click();
-  await btn("اهداف").click();
-  await page.getByRole("link",{name:"مشاهدهٔ اهداف ماهانه در وینر"}).click();
+  await page.locator(".primary-dock").getByRole("link",{name:"نظم شخصی"}).click();
+  await page.getByRole("link",{name:"باز کردن وینر"}).click();
   const goal=()=>page.locator(".goal-row").filter({hasText:"هدف آزمایشی"});
   await goal().click();await btn("ثبت انجام در این روز").click();await page.getByRole("dialog").waitFor({state:"hidden"});
   assert.equal(await goal().locator("progress").getAttribute("value"),"1");
@@ -52,32 +61,33 @@ try {
   await growth.goto(new URL("?person=growth", base).href);
   const completed = growth.locator('.growth-days li[data-done="true"]').first();
   await completed.getByRole("time").waitFor();
+  await completed.locator("summary").click();
   assert.match(await completed.innerText(), /هدف آزمایشی/);
   assert.match(await completed.innerText(), /تمرین ورزشی صبحگاهی/);
   assert.equal(await completed.locator("img").count(), 1);
   await growth.close();
   await page.getByLabel("نام مناسبت").fill("تمرین عصر");
   await page.getByLabel("تاریخ شمسی").fill("۱۴۰۲/۱۲/۳۱");
-  await page.getByLabel("ساعت مناسبت").fill("16:00");
+  await setTime(page,"ساعت مناسبت","16:00");
   await btn("＋ افزودن یادآوری").click();await page.getByText("تاریخ شمسی معتبر وارد کنید.").waitFor();
   await page.getByLabel("تاریخ شمسی").fill("۱۴۰۲/۱۲/۲۹");await btn("＋ افزودن یادآوری").click();
   await page.getByText("موعد رسیده",{exact:true}).waitFor();await btn("دیده شد").click();
-  await page.getByRole("link",{name:"روتین و خواب"}).click();
+  await page.goto(new URL("?view=routines",base).href);
   await page.setViewportSize({width:719,height:960});await shot("18");
   await page.getByLabel("روتین صبح",{exact:true}).fill("ده دقیقه مطالعه");await btn("ذخیرهٔ روتین").click();
   await btn("انجام دادم").click();
   await page.getByLabel("روتین شب",{exact:true}).fill("یادداشت شبانه");await btn("ذخیرهٔ روتین").click();
-  await page.getByLabel("زمان خواب",{exact:true}).fill("23:45");await page.getByLabel("زمان بیداری",{exact:true}).fill("06:15");
+  await setTime(page,"زمان خواب","23:45");await setTime(page,"زمان بیداری","06:15");
   await page.getByText("۶ ساعت و ۳۰ دقیقه",{exact:true}).waitFor();
   const other=await ctx.newPage();
   await other.goto(page.url());
   await other.getByLabel("زمان خواب",{exact:true}).waitFor();
   await Promise.all([
-    other.getByLabel("زمان خواب",{exact:true}).fill("22:45"),
-    page.getByLabel("زمان بیداری",{exact:true}).fill("05:15"),
+    setTime(other,"زمان خواب","22:45"),
+    setTime(page,"زمان بیداری","05:15"),
   ]);
-  await page.waitForFunction(()=>document.querySelector('[aria-label="زمان خواب"]').value==="22:45");
-  await other.waitForFunction(()=>document.querySelector('[aria-label="زمان بیداری"]').value==="05:15");
+  await page.waitForFunction(()=>document.querySelector('[aria-label="زمان خواب"]')?.textContent==="۲۲:۴۵");
+  await other.waitForFunction(()=>document.querySelector('[aria-label="زمان بیداری"]')?.textContent==="۰۵:۱۵");
   await other.close();
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await ctx.setOffline(true);
@@ -93,9 +103,9 @@ try {
   for(const [width,height] of [[320,568],[844,390],[1900,960]]){
     await page.setViewportSize({width,height});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Planner overflow");
-    await page.getByRole("link",{name:"روتین و خواب"}).click();
+    await page.goto(new URL("?view=routines",base).href);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"Routine overflow");
-    await page.goBack(); await w().waitFor();
+    await page.goto(new URL("?view=personal",base).href); await w().waitFor();
   }
   await page.goto(new URL("?view=account&launch=pwa",base).href);
   await page.getByRole("link",{name:"باز کردن وینر"}).click();

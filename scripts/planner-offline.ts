@@ -22,7 +22,7 @@ export function plannerOffline():Plugin {
       for(const match of String(html.source).matchAll(/(?:src|href)="\.\/(assets\/[^"]+\.(?:js|css))"/g)) include(match[1]);
       for(const asset of Object.values(bundle)){
         if(asset.type==="chunk" && asset.facadeModuleId?.replaceAll("\\","/").endsWith("/views/ProgressView.tsx")) include(asset.fileName);
-        if(asset.type==="asset" && asset.originalFileNames.some(p=>/(?:^|\/)assets\/(?:(?:planner|fonts|running|help|profile|progress|duels|challenge)\/|onboarding\/(?:brand|phone)\.webp$|(?:training-hero|iran-night)\.webp$)/.test(p.replaceAll("\\","/")))) include(asset.fileName);
+        if(asset.type==="asset" && asset.originalFileNames.some(p=>/(?:^|\/)assets\/(?:(?:planner|goals|fonts|running|help|profile|progress|duels|challenge)\/|onboarding\/(?:brand|phone)\.webp$|(?:training-hero|iran-night)\.webp$)/.test(p.replaceAll("\\","/")))) include(asset.fileName);
       }
       const manifest=JSON.stringify([...files].sort());
       const version=createHash("sha256").update(manifest).digest("hex").slice(0,16);

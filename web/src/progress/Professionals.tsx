@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Icon, type IconName } from "../components/Icon";
+import { hasAccountSession } from "../account/api";
 import { GrowthPath } from "../profile/GrowthPath";
 import { ProfileLink } from "../profile/ProfileLink";
 import { PublicCard } from "../profile/PublicCard";
@@ -174,43 +175,24 @@ export function Honors() {
     </div>
   );
 }
-const domains: [string, IconName][] = [
-  ["آرامش درونی", "lotus"],
-  ["نظم شخصی", "target"],
-  ["ورزش", "weights"],
-  ["رشد ذهنی", "growth"],
-];
+const levelDomains = ["نظم شخصی", "آرامش درونی", "رشد ذهنی", "ورزش"];
 export function Levels() {
-  return (
-    <section aria-label="سطح‌ها" className="ph-levels">
-      {[
-        [1, "لجند", "LEGENDS ONLY"],
-        [13, "حرفه‌ای", "PROFESSIONAL"],
-        [50, "پیشرفته", "ADVANCED"],
-      ].map(([n, name, en]) => (
-        <article key={n}>
-          {domains.map(([d, icon]) => (
-            <div key={d}>
-              <Icon name={icon} />
-              <span>
-                <b>{d}</b>
-                <small>امتیاز حساب · —</small>
-              </span>
-            </div>
-          ))}
-          <header>
-            <strong dir="ltr">{n}%</strong>
-            <span>
-              سطح {name}
-              <small lang="en">{en}</small>
-            </span>
-            <small>{fa(n === 1 ? 9000 : n === 13 ? 4500 : 1500)} امتیاز</small>
-          </header>
-        </article>
-      ))}
-      <p className="ph-note">امتیاز هر حوزه از فعالیت‌های تأییدشدهٔ حساب خوانده می‌شود.</p>
-    </section>
-  );
+  // Domain balances are not yet exposed by the scoring service. Only a guest starts at zero.
+  const balance = hasAccountSession() ? "—" : "0";
+  const levels = [
+    { percent: 1, name: "لجند", english: "LEGENDS ONLY", target: 250 },
+    { percent: 13, name: "حرفه‌ای", english: "PROFESSIONAL", target: 750 },
+    { percent: 50, name: "پیشرفته", english: "ADVANCED", target: 1500 },
+  ];
+  return <section className="level-board" aria-label="سطح‌ها">
+    {levels.map(({percent, name, english, target}) => <article className="level-card" key={percent}>
+      {levelDomains.map((domain, i) => <div key={domain} className={"level-domain area-" + i}>
+        <b>{domain}</b><span dir="ltr"><em>{balance}</em> / {target}</span><small>برای رسیدن به سطح بعدی</small>
+      </div>)}
+      <h2 className="level-percent" dir="ltr">{percent}<small>%</small></h2>
+      <div className="level-caption"><b>سطح {name}</b><span lang="en">{english}</span></div>
+    </article>)}
+  </section>;
 }
 export function Membership() {
   const { route } = useHub();

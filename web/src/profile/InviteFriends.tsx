@@ -6,7 +6,7 @@ import type { Language } from "./sample";
 
 declare global {
   interface Window {
-    WinextInvite?: { share: (url: string) => void; saveQr: (png: string) => void };
+    WinextInvite?: { captureProfile?: () => void; share: (url: string) => void; saveQr: (png: string) => void };
   }
 }
 
@@ -96,7 +96,6 @@ export function InviteFriends({ language, embedded }: { language: Language; embe
       </div>
     </section>
     {notice && <p role="status" className="person-status">{notice}</p>}
-    <p className="person-note">{t("این دعوت برای تست است. پذیرش و امتیاز با حساب آنلاین ثبت می‌شود.", "This is a test invitation. Acceptance and rewards require an online account.")}</p>
     <footer className="invite-motto">{t("با هم قوی‌تر می‌شیم…", "We grow stronger together…")}</footer>
   </div>;
 }

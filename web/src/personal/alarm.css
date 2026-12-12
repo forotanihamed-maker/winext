@@ -1,0 +1,23 @@
+.alarm-field {width:100%; min-height:40px; padding:.35em .6em; border:1px solid #32658a; border-radius:9px; color:inherit; background:#051224; font:inherit; font-variant-numeric:tabular-nums;}
+.alarm-picker {--row:clamp(35px,min(11.25vw,6.2dvh),67px);position:fixed;inset:auto 0 max(2.4dvh,env(safe-area-inset-bottom)) 0;
+  box-sizing:border-box;width:min(92vw,32rem);max-width:96vw;max-height:92dvh;overflow:auto;margin:0 auto;padding:clamp(15px,3.8vw,30px) 6% clamp(18px,4vw,36px);
+  border:none;border-radius:clamp(24px,6.1vw,39px);background:#242424;color:#f5f5f5;text-align:center;font-family:Vazirmatn,Tahoma,sans-serif;box-shadow:0 12px 50px #0006;color-scheme:dark;
+}
+.alarm-picker::backdrop {background:#000b;}
+.alarm-picker h2 {margin:0;font-size:clamp(19px,4.7vw,29px);font-weight:550;}
+.alarm-picker>p {font-size:clamp(13px,3.1vw,17px);margin:.35em 0 1.65em;color:#bbb;}
+.alarm-wheels,.alarm-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4%;}
+.alarm-column>span {font-size:clamp(13px,3vw,17px);}
+.alarm-wheel {height:calc(5 * var(--row));padding-block:calc(2 * var(--row));box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;touch-action:pan-y;
+  mask-image:linear-gradient(transparent,#0006 13%,#000b 33%,#000 45% 55%,#000b 67%,#0006 87%,transparent);}
+.alarm-wheel::-webkit-scrollbar {display:none;}
+.alarm-wheel>div {height:var(--row);scroll-snap-align:center;text-align:center;font-size:calc(var(--row) * .68);line-height:var(--row);color:#909090;cursor:pointer;user-select:none;}
+.alarm-wheel>div[data-selected] {color:white;}
+.alarm-actions {margin-top:clamp(12px,4dvh,36px);}
+.alarm-actions button,.alarm-precise button {background:#454545;border:0;border-radius:16px;min-height:44px;font:inherit;color:#fff;padding:.55em;}
+.alarm-actions button:first-child {background:#2879f6;box-shadow:inset 0 0 4px #72adff;}
+.alarm-precise {min-height:calc(5 * var(--row));display:grid;align-content:center;justify-items:center;gap:12px;}
+.alarm-precise label {display:grid;gap:8px;}
+.alarm-precise input {background:#333;border:1px solid #888;border-radius:10px;padding:8px 14px;color:#fff;font:inherit;}
+@media (min-width:560px) {.alarm-picker {padding-inline:32px;}}
+@media (orientation:landscape) and (max-height:540px) {.alarm-picker {--row:clamp(23px,6.8dvh,34px);padding-block:10px;}.alarm-picker>p {margin:.2em 0 .45em;}.alarm-actions {margin-top:6px;}}

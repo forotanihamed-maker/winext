@@ -4,11 +4,11 @@ import { IconSymbols } from "../components/Icon";
 import { HelpLayer } from "../help/HelpLayer";
 import { ProfileLayer } from "../profile/ProfileLayer";
 import { ProfileDrawer } from "../profile/ProfileDrawer";
-import { ProgressView } from "../views/ProgressView";
+import App from "../App";
 createRoot(document.getElementById("root")!).render(
   <>
     <IconSymbols />
-    <ProgressView />
+    <App />
     <ProfileDrawer />
     <ProfileLayer embedded />
     <HelpLayer embedded />

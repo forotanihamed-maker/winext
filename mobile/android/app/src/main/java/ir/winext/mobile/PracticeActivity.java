@@ -57,7 +57,7 @@ public final class PracticeActivity extends Activity {
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         if (sampleAccount || progress) {
-            profile = new ProfileActions(this);
+            profile = new ProfileActions(this, web);
             web.addJavascriptInterface(profile, "WinextInvite");
         }
         web.setWebViewClient(new WebViewClient() {
@@ -67,6 +67,10 @@ public final class PracticeActivity extends Activity {
                 if ("/".equals(uri.getPath())) finish();
                 if (progress && "GET".equals(req.getMethod())) {
                     if ("/progress.html".equals(uri.getPath())) return false;
+                    if ("/sports.html".equals(uri.getPath())) {
+                        startActivity(new Intent(PracticeActivity.this, PracticeActivity.class).putExtra("sport", true));
+                        return true;
+                    }
                     if ("/save-medal".equals(uri.getPath())) {
                         String file = uri.getQueryParameter("asset");
                         if (file != null && file.matches("/assets/medal-1-[A-Za-z0-9_-]+[.]webp") && medalAsset == null) {

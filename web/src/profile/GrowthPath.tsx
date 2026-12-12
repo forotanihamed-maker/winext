@@ -1,13 +1,38 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "../components/Icon";
 import { dayKey, entries, goalsFor, localDate, monthKey, shiftDay } from "../personal/planner";
 import type { Entry } from "../personal/planner";
 import cup from "../assets/profile/growth-cup.webp";
 
+type DayImage = { dayLabel: string; dateLabel: string; photo?: string; stage: number };
+
+function DayPreview({ image, close, en }: {image: DayImage; close:()=>void; en:boolean}) {
+  const box=useRef<HTMLDialogElement>(null);
+  useLayoutEffect(()=>{const el=box.current!;el.showModal();return ()=>el.close();},[]);
+  return <dialog ref={box} className="growth-preview" aria-label={image.dayLabel}
+    onCancel={e=>{e.preventDefault();close();}} onPointerDown={e=>{
+      if(e.target!==e.currentTarget)return;
+      const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();
+    }}>
+    <header><span>{image.dayLabel} · <bdi>{image.dateLabel}</bdi></span>
+      <button type="button" aria-label={en?"Close image":"بستن تصویر"} onClick={close}><Icon name="close"/></button></header>
+    {image.photo ? <img alt={image.dayLabel} src={image.photo}/> : <span className="growth-stage-art" data-stage={image.stage} role="img" aria-label={image.dayLabel}/>}
+  </dialog>;
+}
+
 export function GrowthPath({ en }: { en: boolean }) {
   const [records, setRecords] = useState<Entry[] | null>(null);
   const [today, setToday] = useState(() => dayKey(new Date()));
   const [failed, setFailed] = useState(false);
+  const [preview,setPreview]=useState<DayImage|null>(null);
+  const hold=useRef<{id:number; x:number; y:number; timer:number}|null>(null);
+  const openedByHold=useRef(false);
+  function cancelHold() { if (hold.current) clearTimeout(hold.current.timer); hold.current=null; }
+  useEffect(()=>{
+    window.addEventListener("pointerup",cancelHold); window.addEventListener("pointercancel",cancelHold);
+    window.addEventListener("scroll",cancelHold,true);
+    return ()=>{cancelHold();window.removeEventListener("pointerup",cancelHold);window.removeEventListener("pointercancel",cancelHold);window.removeEventListener("scroll",cancelHold,true);};
+  },[]);
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -71,9 +96,18 @@ export function GrowthPath({ en }: { en: boolean }) {
         const done = titles.length > 0;
         const dayLabel = (en ? "Day " : "روز ") + (7 - index).toLocaleString(locale);
         const dateLabel = dateFormat.format(localDate(day));
+        const image={dayLabel,dateLabel,photo,stage:done?6:index%6};
         return <li key={day} data-done={done}>
           <details className="growth-entry" data-award={done && !photo || undefined}>
-            <summary aria-label={[dayLabel, dateLabel, done ? (en ? "Completed" : "انجام شده") : (en ? "No activity recorded" : "انجام کاری ثبت نشده")].join("، ")}>
+            <summary onPointerDown={e=>{
+              if (!e.isPrimary || e.button!==0) return;
+              cancelHold(); openedByHold.current=false;
+              hold.current={id:e.pointerId,x:e.clientX,y:e.clientY,timer:window.setTimeout(()=>{
+                openedByHold.current=true;setPreview(image);cancelHold();
+              },500)};
+            }} onPointerMove={e=>{const p=hold.current;if(p&&p.id===e.pointerId&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>9)cancelHold();}}
+            onPointerLeave={cancelHold} onClick={e=>{if(openedByHold.current){openedByHold.current=false;e.preventDefault();}}}
+            onContextMenu={e=>e.preventDefault()} aria-label={[dayLabel, dateLabel, done ? (en ? "Completed" : "انجام شده") : (en ? "No activity recorded" : "انجام کاری ثبت نشده")].join("، ")}>
               <span className="growth-marker">
                 {photo ? <img src={photo} alt={en ? "Your activity photo" : "عکس فعالیت شما"}/> :
                   <span className="growth-stage-art" data-stage={done ? 6 : index % 6} aria-hidden="true"/>}
@@ -85,11 +119,13 @@ export function GrowthPath({ en }: { en: boolean }) {
               </span>
             </summary>
             <p dir="auto">{done ? titles.join(en ? ", " : "، ") : (en ? "No completion recorded" : "انجام کاری ثبت نشده")}</p>
+            <button type="button" className="day-photo-link" onClick={()=>setPreview(image)}>{en?"View day image":"مشاهدهٔ تصویر روز"}</button>
           </details>
         </li>;
       })}
     </ol>
     <div className="growth-end"><button type="button" aria-label={en ? "Go to the first day of this week" : "رفتن به روز اول این مسیر"}
       onClick={() => focusDay(false)}/></div>
+    {preview && <DayPreview image={preview} en={en} close={()=>setPreview(null)}/>}
   </section>;
 }

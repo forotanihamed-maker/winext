@@ -9,6 +9,9 @@ class AccountError implements Exception {
   const AccountError(this.code);
   @override
   String toString() => switch (code) {
+    'duel_creation_not_allowed' => 'ساخت دوئل در دورهٔ آزمایشی یا با اشتراک ویژه در دسترس است.',
+    'duel_quota_reached' => 'سهمیهٔ دوئل امروز شما تمام شده است.',
+    'opponent_duel_quota_reached' => 'سهمیهٔ دوئل امروز حریف تمام شده است.',
     'duel_full' => 'جایگاه حریف پر شده است.',
     'duel_not_found' || 'room_closed' => 'این دعوت در دسترس نیست.',
     'time_passed' => 'ساعت انتخابی گذشته است.',

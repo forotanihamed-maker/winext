@@ -19,7 +19,6 @@ export function SupportPreview({ en }: { en: boolean }) {
         <small dir="ltr">{issue.length}/500</small><button type="button" className="person-action" disabled><Icon name="send"/>{t("ارسال گزارش","Send report")}</button>
       </section>
     </div>
-    <p className="person-note">{t("در پیش‌نمایش، متن فقط تا بستن پنجره می‌ماند. ارسال به اتصال پشتیبانی نیاز دارد.","Preview text is kept until this panel closes. Sending requires the support service.")}</p>
   </div>;
 }
 export function DevelopersPreview({ en }: { en: boolean }) {

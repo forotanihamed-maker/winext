@@ -48,3 +48,16 @@ export function isoBirthDate(input: string, today = new Date()) {
   const iso = isoCalendarDate(input);
   return iso && new Date(iso) <= today ? iso : null;
 }
+
+// Both arguments are civil ISO dates. Compare Persian birthdays, independently of time zones or DST.
+export function ageOnDay(birth: string, today: string) {
+  if (birth > today) return null;
+  const born = jalaliDate(new Date(birth + "T12:00:00Z"));
+  const [birthYear, month, day] = born.split("/").map(Number);
+  let year = Number(jalaliDate(new Date(today + "T12:00:00Z")).slice(0, 4));
+  const anniversary = (y: number) => isoCalendarDate([y, month, day].join("/"))
+    ?? (month === 12 && day === 30 ? isoCalendarDate(y + "/12/29") : null);
+  let last = anniversary(year);
+  if (last && last > today) last = anniversary(--year);
+  return last ? { years: year - birthYear, days: (Date.parse(today) - Date.parse(last)) / 86400000 } : null;
+}

@@ -2,7 +2,7 @@ import { Icon } from "./Icon";
 import { href } from "../lib/preview";
 import type { Ctx } from "../types";
 
-export function AppHeader({ ctx }: { ctx: Ctx }) {
+export function AppHeader({ ctx, onBack }: { ctx: Ctx; onBack?: () => void }) {
   const { view, openSheet, link } = ctx;
   const isCalm = view === "calm" || view === "mind";
   return (
@@ -22,9 +22,9 @@ export function AppHeader({ ctx }: { ctx: Ctx }) {
               <Icon name="heart" />
             </button>
           </div>
-          <a className="icon-button header-end rank-button" {...link("?view=progress&screen=levels&section="+view)} aria-label="سطح‌ها">
+          {onBack ? <button className="icon-button header-end rank-button" type="button" aria-label="بازگشت" onClick={onBack}><Icon name="rank"/></button> : <a className="icon-button header-end rank-button" {...link("?view=progress&screen=levels&section="+view)} aria-label="سطح‌ها">
             <Icon name="rank" />
-          </a>
+          </a>}
         </>
       )}
     </header>

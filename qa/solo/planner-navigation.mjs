@@ -72,16 +72,17 @@ async function checkGuestNavigation(width, height, touch) {
     await page.screenshot({ path: join(process.env.SCREENSHOT_DIR, "activity-hub.png") });
   }
   await link("باز کردن وینر").click();
-  await page.getByRole("heading", { name: "وینر", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Winext", exact: true }).waitFor();
   await assertIconsCentered(page);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Drawer overflows");
-  await button("روز قبل").click();
-  const selectedDay = new URL(page.url()).searchParams.get("day");
-  assert.ok(selectedDay);
+  assert.equal(await button("روز قبل").count(),0);
+  assert.equal(await link("روتین و خواب").count(),0);
+  await page.locator(".winner-age").waitFor();
   assert.equal(await button("افزودن هدف ماهانه").count(), 0);
   await page.locator(".goal-row").first().click();
   await assertIconsCentered(page, "dialog .dialog-close");
   await button("بستن پنجره").click();
+  const selectedDay = new URL(page.url()).searchParams.get("day");
   await link("بستن وینر و بازگشت به فعالیت‌ها").click();
   await page.waitForURL(/view=activities/);
   assert.equal(new URL(page.url()).searchParams.get("day"), selectedDay);

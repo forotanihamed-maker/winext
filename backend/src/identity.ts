@@ -2,11 +2,9 @@ import { createHash, createHmac, randomBytes, randomInt, randomUUID, scrypt, tim
 import type { Pool, PoolClient } from "pg";
 import { transaction } from "./transaction.ts";
 import type { SendCode } from "./sms.ts";
-
-export class AuthError extends Error {
-  status: number;
-  constructor(status: number, code: string) { super(code); this.status = status; }
-}
+import { AuthError } from "./auth-error.ts";
+import { acceptInvitation, invitationCode } from "./challenge-membership.ts";
+export { AuthError } from "./auth-error.ts";
 export type AuthOptions = { otpSecret?: string; sendCode?: SendCode; profileTestPassword?: string };
 export const sha256 = (value: string) => createHash("sha256").update(value).digest();
 
@@ -81,6 +79,9 @@ export async function verifyCode(pool: Pool, secret: string | undefined, id: str
     const user = await db.query(`INSERT INTO winext.users(phone,birth_date,signup_invite_code)
       VALUES ($1,$2,$3) ON CONFLICT (phone) DO UPDATE SET phone=excluded.phone RETURNING id`,
       [challenge.phone,birthDate,inviteCode]);
+    if (inviteCode && invitationCode.test(inviteCode)) {
+      await acceptInvitation(db, user.rows[0].id, inviteCode);
+    }
     return issueSession(db,user.rows[0].id,true);
   });
   if (!session) throw new AuthError(401,"invalid_code");

@@ -1,5 +1,8 @@
 export type Profile = { displayName: string | null; birthDate: string | null; avatarJpeg?: string | null };
 const messages: Record<string, string> = {
+  duel_creation_not_allowed: "ساخت دوئل در دورهٔ آزمایشی یا با اشتراک ویژه در دسترس است.",
+  duel_quota_reached: "سهمیهٔ دوئل امروز شما تمام شده است.",
+  opponent_duel_quota_reached: "سهمیهٔ دوئل امروز حریف تمام شده است.",
   duel_full: "این دوئل قبلاً پذیرفته شده است.", room_closed:"مهلت پذیرش تمام شده یا میزبان دوئل را لغو کرده است.",
   duel_not_found:"این دعوت در دسترس نیست.", self_accept:"سازنده نمی‌تواند حریف خودش باشد.",
   time_passed:"ساعت انتخابی گذشته است؛ ساعت جدیدی انتخاب کنید.", invalid_rules:"تنظیمات دوئل معتبر نیست.",
@@ -21,6 +24,15 @@ export class RequestError extends Error {
     this.status = status;
   }
 }
+// This hint contains no credentials or account data; the server still checks the session on /me.
+const accountHint = "winext:known-session";
+export function hasAccountSession() {
+  try { return localStorage.getItem(accountHint) === "1"; } catch { return false; }
+}
+function rememberSession(active: boolean) {
+  try { if (active) localStorage.setItem(accountHint, "1"); else localStorage.removeItem(accountHint); } catch { /* Storage is optional. */ }
+}
+
 export async function accountApi<T>(
   path: string,
   method = "GET",
@@ -40,8 +52,11 @@ export async function accountApi<T>(
       signal: controller.signal,
       body: data ? JSON.stringify(data) : undefined,
     });
+    if (response.status === 401) rememberSession(false);
     const value = await response.json();
     if (!response.ok) throw new RequestError(response.status, value.error);
+    if (path === "/me" || path === "/auth/otp/verify") rememberSession(true);
+    if (path === "/auth/logout") rememberSession(false);
     return value;
   } catch (error) {
     if (error instanceof RequestError) throw error;

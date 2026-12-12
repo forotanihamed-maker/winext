@@ -1,3 +1,4 @@
+import { AlarmTime } from "./AlarmTime";
 import { Icon } from "../components/Icon";
 import { useState } from "react";
 import type { Save } from "./Editors";
@@ -15,13 +16,14 @@ export function Reminders({items,day,now,save}:{items:Reminder[];day:string;now:
     <form onSubmit={async e=>{
       e.preventDefault();const valid=isoCalendarDate(date);
       if(!valid){setError("تاریخ شمسی معتبر وارد کنید.");return}
+      if(!time){setError("ساعت مناسبت را انتخاب کنید.");return}
       if(!title.trim()||busy)return;
       setBusy(true);setError("");const ok=await save({kind:"reminder",key:"reminder:"+crypto.randomUUID(),title:title.trim(),due:valid+"T"+time,done:false});
       if(ok){setTitle("");setTime("")}setBusy(false);
     }}>
       <input aria-label="نام مناسبت" placeholder="نام مناسبت را وارد کنید" maxLength={140} required value={title} onChange={e=>setTitle(e.target.value)}/>
       <div className="reminder-fields"><label>تاریخ شمسی<input aria-label="تاریخ شمسی" dir="ltr" required value={date} onChange={e=>setDate(e.target.value)}/></label>
-        <label>ساعت<input type="time" aria-label="ساعت مناسبت" required value={time} onChange={e=>setTime(e.target.value)}/></label></div>
+        <label>ساعت<AlarmTime label="ساعت مناسبت" value={time} change={setTime} date={isoCalendarDate(date) ?? undefined}/></label></div>
       {error&&<p role="alert">{error}</p>}
       <button className="planner-primary" disabled={busy}>＋ افزودن یادآوری</button>
     </form>

@@ -157,7 +157,7 @@
   background: #e8ff98;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .dock-main[aria-current="page"], .activity-current[aria-current="page"] {
+  .dock-main[aria-current="page"] {
     animation: current-page-glow 5s ease-out infinite;
   }
   @keyframes current-page-glow {

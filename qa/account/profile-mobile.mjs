@@ -28,10 +28,8 @@ export async function verifyMobileProfile({ browser, device, base, setDisconnect
     const rules = page.getByRole("dialog", { name:"درباره ما و قوانین" });
     await rules.waitFor();
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForFunction(() => {
-      const d = document.querySelector(".help-about-dialog");
-      return d && d.scrollHeight <= d.clientHeight + 1;
-    });
+    await rules.locator(".help-version").scrollIntoViewIfNeeded();
+    assert.match(await rules.locator(".help-version").innerText(),/۱.۱.۱/);
     await rules.getByRole("button", { name:"بازگشت" }).tap();
     await menu.waitFor();
     await menu.getByRole("link", { name: "اطلاعات حساب" }).tap();

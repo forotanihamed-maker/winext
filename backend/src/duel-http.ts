@@ -31,7 +31,13 @@ const statuses: Record<string, number> = {
   round_not_open: 409, invalid_round: 400, round_out_of_order: 409, room_closed: 409, time_passed: 400, invalid_rules: 400, invalid_id: 400, unauthenticated: 401, unknown_actor: 401,
   duel_not_found: 404, duel_id_conflict: 409, self_accept: 409, duel_full: 409,
   body_too_large: 413, json_required: 415,
+  duel_creation_not_allowed: 403, duel_quota_reached: 409, opponent_duel_quota_reached: 409,
 };
+
+const databaseErrors = new Map([
+  ["WX181", "duel_creation_not_allowed"], ["WX182", "duel_quota_reached"],
+  ["WX183", "opponent_duel_quota_reached"], ["WX184", "room_closed"],
+]);
 
 export async function handleDuel(req: IncomingMessage, res: ServerResponse, pool: Pool, authenticate: Authenticate,
     onChange: (state: Awaited<ReturnType<typeof roundClock>>["state"]) => void) {
@@ -85,7 +91,8 @@ export async function handleDuel(req: IncomingMessage, res: ServerResponse, pool
     if (!rows[0]) throw new DuelError("duel_not_found");
     res.writeHead(200).end(JSON.stringify(rows[0]));
   } catch (error) {
-    const code = error instanceof DuelError ? error.code : "internal_error";
+    const dbCode = error instanceof Error && "code" in error && typeof error.code === "string" ? error.code : "";
+    const code = error instanceof DuelError ? error.code : databaseErrors.get(dbCode) ?? "internal_error";
     if (code === "internal_error") console.error("Duel request failed", { method: req.method, duelId: id });
     res.writeHead(statuses[code] ?? 500).end(JSON.stringify({ error: code }));
   }

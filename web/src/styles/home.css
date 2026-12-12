@@ -1,4 +1,4 @@
-body[data-view="home"] {
+:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) {
   --lime: #c3ff30;
   --accent: var(--lime);
   --glass: var(--control-sheen), radial-gradient(ellipse at 18% 0, #9ad6ff1a, transparent 47%),
@@ -36,30 +36,30 @@ body[data-view="home"] .device .frame {
   overflow: visible;
 }
 body[data-view="home"] #main { min-height: 0; min-width: 0; }
-body[data-view="home"] .app-header {
+:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .app-header {
   min-height: 0;
   gap: 2.8cqi;
   margin-inline: -.9cqi;
   padding: 0;
 }
-body[data-view="home"] .header-brand {
+:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .header-brand {
   flex: 1;
   height: 100%;
   justify-content: space-between;
   margin-left: 2.2cqi;
 }
-body[data-view="home"] .wordmark {
-  font-size: 6.85cqi;
+:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .wordmark {
+  font-size: 7.35cqi;
   font-weight: 900;
   letter-spacing: -.025em;
   text-shadow: 0 0 .22em #a0dcff22;
 }
-body[data-view="home"] .wordmark small {
+:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .wordmark small {
   color: var(--lime);
   font-size: .56em;
   letter-spacing: -.04em;
 }
-body[data-view="home"] :is(.app-header .icon-button, .dock-link, .dock-main),
+:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) :is(.app-header .icon-button, .dock-link, .dock-main),
 .pathway, .path-icon, .premium-link {
   border: 1px solid #5491bd85;
   background: var(--glass);
@@ -67,22 +67,22 @@ body[data-view="home"] :is(.app-header .icon-button, .dock-link, .dock-main),
   -webkit-backdrop-filter: blur(9px);
   backdrop-filter: blur(9px);
 }
-body[data-view="home"] .app-header .icon-button {
+:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .app-header .icon-button {
   height: min(76%, 11cqi);
   min-height: min(38px, 84%);
   width: 12.35cqi;
   border-radius: 30% / 34%;
   font-size: 3.75cqi;
 }
-body[data-view="home"] .app-header .icon-button svg { width: 65%; height: 66%; }
-body[data-view="home"] .app-header .rank-button {
+:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .app-header .icon-button svg { width: 65%; height: 66%; }
+:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .app-header .rank-button {
   background: linear-gradient(155deg, #05483c80, transparent 51%, #05683430), var(--glass);
   border-color: #69d3a25c;
   box-shadow: var(--rim), inset 0 -.03em .22em #65ff7690;
 }
-body[data-view="home"] .app-header .rank-button svg { width: 63%; height: 76%; }
-body[data-view="home"] .app-header .inbox-button { width: 11.6cqi; }
-body[data-view="home"] .inbox-button[data-unread]::after {
+:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .app-header .rank-button svg { width: 63%; height: 76%; }
+:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .app-header .inbox-button { width: 11.6cqi; }
+:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .inbox-button[data-unread]::after {
   content: "";
   position: absolute;
   top: 8%;
@@ -223,7 +223,7 @@ body[data-view="home"] .inbox-button[data-unread]::after {
   margin: 1.1cqh 0 0;
   padding: 0;
   border-radius: 3.5cqi;
-  font-size: max(14px, min(3.72cqi, 6.7cqh));
+  font-size: max(14px, min(4.35cqi, 7.3cqh));
 }
 .pathway-cta > span[dir] { margin: 0; }
 .pathway-cta svg {
@@ -405,7 +405,7 @@ body[data-view="home"] .dock-link svg {
     100% { background-position: 240% center; }
   }
 }
-body[data-view="home"] .home-bubble {
+:is(body[data-view="home"], .primary-bar) .home-bubble {
   --edge-glow: #4398ee;
   position: relative;
   isolation: isolate;
@@ -434,7 +434,7 @@ body[data-view="home"] .home-bubble {
   mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
 }
-body[data-view="home"] .dock-main.home-bubble {
+:is(body[data-view="home"], .primary-bar) .dock-main.home-bubble {
   --edge-glow: #75cba9;
   background:
     radial-gradient(ellipse 82% 55% at 20% -18%, #91d6ff64, transparent),
@@ -451,30 +451,6 @@ body[data-view="home"] .dock-main.home-bubble {
   filter: drop-shadow(0 0 .07em #abff0138);
 }
 
-.home-view .planner-dialog {
-  margin: auto auto max(10px, env(safe-area-inset-bottom));
-  padding: clamp(16px, 4vw, 26px);
-  border: 1px solid #5997c9;
-  box-shadow: var(--rim);
-  background: #05111f;
-}
-.home-view .planner-dialog h2 {
-  margin: -38px 48px 14px;
-  min-height: 38px;
-  text-align: center;
-}
-.home-view .planner-dialog .editor-box { grid-template-columns: minmax(0, 1fr); }
-.home-view .planner-dialog .editor-box label { min-width: 0; grid-template-columns: minmax(0, 1fr); }
-.home-goals-link {
-  display: block;
-  padding-top: 14px;
-  text-align: center;
-  color: var(--lime);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .home-view .planner-dialog[open] { animation: home-goals-in .25s ease-out; }
-  @keyframes home-goals-in { from { transform: translateY(100%); } }
-}
 @media (any-hover: hover) {
   body[data-view="home"] :is(.app-header .icon-button, .dock-link, .dock-main, .pathway):enabled:hover,
   body[data-view="home"] a:is(.dock-link, .dock-main, .pathway):hover {
@@ -504,7 +480,7 @@ body[data-view="home"] .dock-main.home-bubble {
     gap: 2cqi;
   }
   body[data-view="home"] .header-brand { margin: 0; }
-  body[data-view="home"] .wordmark { font-size: min(4.05cqi, 7.85cqh); }
+  body[data-view="home"] .wordmark { font-size: min(4.4cqi, 8.3cqh); }
   body[data-view="home"] .app-header .icon-button {
     width: min(6.6cqi, 13cqh);
     height: min(5.8cqi, 11.6cqh);
@@ -539,6 +515,6 @@ body[data-view="home"] .dock-main.home-bubble {
 
 @media (max-width: 355px) and (orientation: portrait), (max-width: 685px) and (orientation: landscape) {
   .pathway { font-size: max(11px, 3.9cqi); }
-  .pathway-cta { font-size: max(11.5px, 4.15cqi); }
+  .pathway-cta { font-size: max(11.5px, 4.55cqi); }
   .premium-link { font-size: max(10px, 3.5cqi); width: 30%; }
 }

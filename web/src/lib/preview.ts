@@ -1,4 +1,4 @@
-export type View = "home" | "calm" | "mind" | "activities" | "personal" | "routines" | "run" | "run-week" | "yoyo" | "progress";
+export type View = "home" | "goals" | "calm" | "mind" | "activities" | "personal" | "routines" | "run" | "run-week" | "yoyo" | "progress";
 
 export type PreviewState = {
   levelPercent: 50 | 13 | 1;
@@ -15,6 +15,7 @@ export type PreviewState = {
 
 export const VIEW_TITLES: Record<View, string> = {
   home: "خانه",
+  goals: "اهداف من",
   progress: "پیشرفت",
   activities: "نظم شخصی",
   personal: "وینر",
@@ -68,11 +69,11 @@ export const faTime = new Intl.NumberFormat("fa-IR", { minimumIntegerDigits: 2, 
 
 export function readView(): View {
   const requested = new URLSearchParams(location.search).get("view");
-  return requested && Object.hasOwn(VIEW_TITLES, requested) ? requested as View : "home";
+  return requested && Object.hasOwn(VIEW_TITLES, requested) ? requested as View : location.pathname.endsWith("/progress.html") ? "progress" : "home";
 }
 
 export function href(view: View) {
-  return view === "home" ? "./" : `?view=${view}`;
+  return view === "home" && !location.pathname.endsWith("/progress.html") ? "./" : `?view=${view}`;
 }
 
 export const WEEK_DAYS = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];

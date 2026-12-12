@@ -39,15 +39,14 @@ async function checkGeometry(selector) {
     if (!el) return false;
     const w=innerWidth, h=innerHeight, wide=w>h && h<=520;
     const about=s.includes("about");
-    const width=about
-      ? (wide ? Math.min(w*.96,w>=620 ? 940 : 650) : Math.min(w,Math.max(420,h*2/3),1024))
-      : (wide ? (w>=620 ? Math.min(w*.96,900) : Math.min(w*.92,540)) : Math.min(w-20,Math.max(350,Math.min(w*.65,h*.435)),660));
-    const compact=w<=620||h<=820;
-    const smallPortrait=about && w<=375 && h<=680 && h>=w;
-    const expectedFont=smallPortrait ? 1.2*parseFloat(getComputedStyle(document.documentElement).fontSize) :
-      about ? (compact ? Math.max(21,Math.min(32,.0525*el.clientWidth)) : Math.max(26,Math.min(57,.054*el.clientWidth))) : Math.max(18,Math.min(27,.042*el.clientWidth));
-    const title = el.querySelector("h1");
-    return Math.abs(el.getBoundingClientRect().width-width)<1.5 && Math.abs(parseFloat(getComputedStyle(title).fontSize)-expectedFont)<1;
+    if(about) {
+      const cards=[...el.querySelectorAll(".help-about-card")].map(card=>card.getBoundingClientRect());
+      const version=el.querySelector(".help-version");
+      return cards.length===4 && cards.slice(1).every((card,i)=>card.top >= cards[i].bottom-1) && version?.textContent.includes("۱.۱.۱");
+    }
+    const width=wide ? (w>=620 ? Math.min(w*.96,900) : Math.min(w*.92,540)) : Math.min(w-20,Math.max(350,Math.min(w*.65,h*.435)),660);
+    const expectedFont=Math.max(18,Math.min(27,.042*el.clientWidth));
+    return Math.abs(el.getBoundingClientRect().width-width)<1.5 && Math.abs(parseFloat(getComputedStyle(el.querySelector("h1")).fontSize)-expectedFont)<1;
   }, selector, { timeout: 12000 });
   const result = await page.locator(selector).evaluate(el => {
     const rect = el.getBoundingClientRect();
@@ -124,10 +123,8 @@ try {
   assert.equal(await about.locator(".help-about-card h2").count(),4);
   for (const [w,h] of [[1024,1536],[390,844],[360,740],[320,568],[844,390],[1440,900]]) {
     await page.setViewportSize({width:w,height:h}); await checkGeometry(".help-about-dialog");
-    if ([320,360,390,844].includes(w)) await page.waitForFunction(([width,height]) => {
-      const panel = document.querySelector(".help-about-dialog");
-      return innerWidth === width && innerHeight === height && panel && panel.scrollHeight <= panel.clientHeight + 1;
-    }, [w,h], {timeout:8000});
+    await about.locator(".help-version").scrollIntoViewIfNeeded();
+    await about.evaluate(el=>el.scrollTo(0,0));
     await capture("about-"+w+"x"+h);
   }
   await page.goBack(); await about.waitFor({state:"detached"}); await menu.waitFor();

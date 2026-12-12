@@ -5,11 +5,12 @@
 body[data-view="activities"] { background: #02060e; }
 .activity-page {
   display: grid;
-  grid-template-rows: auto auto minmax(100px, 1fr) auto auto minmax(74px, 1fr);
+  grid-template-rows: auto auto minmax(4rem, 1fr) minmax(46px,.7fr) auto auto;
   width: 100%;
-  min-height: min(100svh, 64rem);
+  min-height: 100svh;
   gap: clamp(8px, 1.8vw, 16px);
   padding: clamp(8px, 2vw, 16px);
+  padding-bottom: calc(var(--primary-inset) + 2.5svh);
   container-type: inline-size;
   color: #f0f7fd;
   background: linear-gradient(180deg, #01040ad9, transparent 45%, #02060cb3),
@@ -20,7 +21,7 @@ body[data-view="activities"] { background: #02060e; }
 .activity-page .wordmark { font-size: clamp(26px, 6.9cqi, 47px); }
 .activity-page .wordmark small { color: #b6ed32; }
 .activity-page .app-header .icon-button svg { width: 66%; height: 72%; aspect-ratio: 1; }
-.activity-page .icon-button, .activity-current, .activity-tile {
+.activity-page .icon-button, .activity-tile {
   border: 1px solid #4582a9;
   border-radius: clamp(12px, 3cqi, 20px);
   background: var(--control-night);
@@ -52,19 +53,17 @@ body[data-view="activities"] { background: #02060e; }
 .activity-C .activity-art { background-position:right center; }
 .activity-tile { border-image:url("../assets/planner/activity-green.webp") 16 15 fill / 12px stretch; }
 .activity-I,.activity-S { border-image-source:url("../assets/planner/activity-blue.webp"); }
-.activity-current {
-  border-image: url("../assets/profile/menu-glass.webp") 16 22 fill / 12px 17px stretch;
-}
 .activity-tile[data-lit] { border-image:none; }
 .activity-tile > svg:last-child { width:clamp(18px,4.7cqi,30px); height:auto; aspect-ratio:1; color:#bcea64; stroke-width:2.6; }
 .activity-tile[data-lit] { outline: 2px solid #ceff47; background: #25482a; box-shadow: 0 0 15px #8adf4566; }
-.winner-entry { display: flex; align-items: end; padding-bottom: 5cqi; }
+.winner-entry { display: flex; align-items: flex-start; justify-content: flex-start; direction:rtl; padding-bottom: 2cqi; }
 .winner-entry .icon-button {
   width: clamp(38px, 8cqi, 55px);
   height: clamp(38px, 8cqi, 55px);
   border-radius: 50%;
   border-color: #a8cd4c;
-  color: #c5f448;
+  color: #a4be73;
+  opacity:.72;
 }
 .activity-letters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .activity-letters button {
@@ -79,19 +78,8 @@ body[data-view="activities"] { background: #02060e; }
 .activity-tools button:first-child { color: #6cc0fa; }
 .activity-tools svg { width: clamp(25px, 7cqi, 44px); height: auto; aspect-ratio: 1; }
 .activity-tools button:last-child { font: bold clamp(22px, 6cqi, 42px)/1 Arial, sans-serif; color: #f2687a; }
-.activity-current {
-  align-self: center;
-  justify-self: center;
-  width: 72%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9%;
-  direction: ltr;
-  font-size: clamp(15px, 3.8cqi, 26px);
-  min-height: clamp(46px, 12cqi, 80px);
-}
-.activity-current svg { color: #32b3ff; width: clamp(27px, 7.7cqi, 50px); height: auto; aspect-ratio: 1; }
-.activity-current svg:last-child { width: clamp(16px, 3.5cqi, 23px); }
 .activity-tile:disabled,
 .activity-tools button:disabled, .activity-page .rank-button:disabled { opacity: .86; }
+
+.activity-challenges { align-self:center; min-width:0; max-height:26svh; overflow:auto; }
+.activity-challenges .ph-planner a { display:flex; align-items:center; justify-content:space-between; padding:.45em 1em; margin:.4em; border:1px solid #3884a8; border-radius:12px; background:#051526; }

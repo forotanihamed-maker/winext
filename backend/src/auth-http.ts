@@ -7,14 +7,14 @@ import type { AuthOptions } from "./identity.ts";
 const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 const profileColumns = 'id, phone, role, display_name AS "displayName", birth_date::text AS "birthDate", (password_hash IS NOT NULL) AS "hasPassword", translate(encode(avatar_jpeg, \'base64\'), chr(10), \'\') AS "avatarJpeg"';
 
-function bearer(req: IncomingMessage) {
+function bearer(req: IncomingMessage, allowPlaybackCookie=false) {
   const apiToken = /^Bearer ([\w-]{43})$/i.exec(req.headers.authorization ?? "")?.[1];
-  if (apiToken || req.headers["x-winext-client"] !== "web") return apiToken;
+  if (apiToken || (!allowPlaybackCookie && req.headers["x-winext-client"] !== "web")) return apiToken;
   return /(?:^|;\s*)__Secure-winext_session=([\w-]{43})(?:;|$)/.exec(req.headers.cookie ?? "")?.[1];
 }
 
-export async function sessionUser(pool: Pool, req: IncomingMessage) {
-  const token = bearer(req);
+export async function sessionUser(pool: Pool, req: IncomingMessage, allowPlaybackCookie=false) {
+  const token = bearer(req,allowPlaybackCookie);
   if (!token) return null;
   const {rows} = await pool.query("SELECT user_id FROM winext.sessions WHERE token_hash=$1 AND expires_at>now()", [sha256(token)]);
   return rows[0]?.user_id as string | undefined ?? null;

@@ -15,7 +15,7 @@ try {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   const paths = page.getByRole("navigation", { name: "مسیرها و اهداف" });
-  const goals = paths.getByRole("button", { name: "اهداف", exact: true });
+  const goals = paths.getByRole("link", { name: "اهداف", exact: true });
   await page.goto(base.href);
   await goals.waitFor();
   assert.deepEqual(await paths.locator(":scope > *").allInnerTexts(),
@@ -82,24 +82,30 @@ try {
     assert.equal(await flag.innerText(), text);
   }
 
+  await page.locator(".home-portrait").click();
+  await page.getByRole("dialog",{name:"پروفایل عمومی"}).waitFor();
+  await page.keyboard.press("Escape");
   await goals.click();
-  const dialog = page.getByRole("dialog", { name: "هدف ماهانه" });
-  const save = dialog.getByRole("button", { name: "ذخیرهٔ هدف" });
-  assert.equal(await save.isDisabled(), true);
+  const presets=page.locator(".annual-options button");
+  assert.equal(await presets.count(),8);
+  for(let i=0;i<6;i++) await presets.nth(i).click();
+  await presets.nth(6).click();
+  assert.equal(await page.locator('.annual-options [aria-pressed="true"]').count(),6);
+  await page.getByRole("button",{name:"افزودن هدف به اهداف ۱ ماهه"}).click();
+  const dialog=page.getByRole("dialog",{name:"اهداف ۱ ماهه"});
+  const save=dialog.getByRole("button",{name:"ذخیرهٔ هدف"});
+  assert.equal(await save.isDisabled(),true);
   await dialog.getByLabel("عنوان هدف").fill("هدف آزمایشی خانه");
-  await dialog.getByLabel("عکس هدف").setInputFiles(fileURLToPath(new URL("../../web/src/assets/planner/book.webp", import.meta.url)));
-  await dialog.getByRole("img", { name: "عکس هدف" }).waitFor();
-  await save.click();
-  await dialog.waitFor({ state: "hidden" });
+  await dialog.getByLabel("عکس هدف").setInputFiles(fileURLToPath(new URL("../../web/src/assets/planner/book.webp",import.meta.url)));
+  await dialog.getByRole("img",{name:"عکس هدف"}).waitFor();
+  await save.click(); await dialog.waitFor({state:"hidden"});
   await page.reload();
-  await goals.click();
-  await dialog.getByRole("link", { name: "مشاهدهٔ اهداف ماهانه در وینر" }).click();
-  const saved = page.locator(".goal-row").filter({ hasText: "هدف آزمایشی خانه" });
-  await saved.waitFor();
-  assert.equal(await saved.count(), 1);
-  assert.match(await saved.locator("img").getAttribute("src"), /^data:image\/jpeg/);
-  await page.goBack();
-  await goals.waitFor();
+  const saved=page.getByRole("button",{name:"هدف آزمایشی خانه",exact:true});
+  await saved.waitFor(); assert.match(await saved.locator("img").getAttribute("src"),/^data:image\/jpeg/);
+  assert.equal(await page.locator('.annual-options [aria-pressed="true"]').count(),6);
+  await page.locator(".dock-link",{hasText:"نظم شخصی"}).click();
+  await page.getByRole("link",{name:"باز کردن وینر"}).click();
+  await page.locator(".goal-row",{hasText:"هدف آزمایشی خانه"}).waitFor();
   assert.deepEqual(errors, []);
   console.log("Passed home navigation, photo clearance, level flags, map controls, reduced motion and goal persistence.");
 } finally {

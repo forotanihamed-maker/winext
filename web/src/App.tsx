@@ -8,6 +8,7 @@ import { Sheet } from "./components/Sheet";
 import { pageWithoutHelp } from "./help/navigation";
 import { CalmView } from "./views/CalmView";
 import { PersonalView } from "./personal/PersonalView";
+import { GoalsView } from "./personal/GoalsView";
 import { OrganizationView } from "./views/OrganizationView";
 import { HomeView } from "./views/HomeView";
 import { RunningView } from "./running/RunningView";
@@ -71,6 +72,10 @@ export default function App() {
 
   const go = useCallback((to: string) => {
     const next = new URL(to, location.href);
+    if (location.pathname.endsWith("/progress.html") && next.searchParams.get("view") === "run" && "WinextInvite" in window) {
+      location.assign("./sports.html");
+      return;
+    }
     if (next.href !== location.href) {
       const current = readView();
       const destination = next.searchParams.get("view");
@@ -91,6 +96,7 @@ export default function App() {
     pageUrl.current = underlyingPage();
     const target = readView();
     setView(target);
+    if (target === "progress") window.dispatchEvent(new Event("winext-progress-route"));
     setSheet(null);
   }, []);
 
@@ -174,14 +180,15 @@ export default function App() {
 
   const guestPlanner = view === "activities" || view === "personal" || view === "routines";
   const runningView = view === "run" || view === "run-week" || view === "yoyo";
-  const offlineView = view === "home" || view === "progress" || guestPlanner || runningView;
+  const offlineView = view === "goals" || view === "home" || view === "progress" || guestPlanner || runningView;
   useEffect(() => {
-    if (offlineView && import.meta.env.PROD && "serviceWorker" in navigator) {
+    if (offlineView && !location.pathname.endsWith("/progress.html") && import.meta.env.PROD && "serviceWorker" in navigator) {
       void navigator.serviceWorker.register("./planner-sw.js").catch(() => { /* Online use and IndexedDB remain available. */ });
     }
   }, [offlineView]);
 
-  if (view === "progress") return <Suspense fallback={<main dir="rtl" role="status">در حال باز کردن پیشرفت…</main>}><ProgressView/></Suspense>;
+  if (view === "progress") return <Suspense fallback={<main dir="rtl" role="status">در حال باز کردن پیشرفت…</main>}><ProgressView ctx={ctx}/><Sheet name={sheet} ctx={ctx}/></Suspense>;
+  if (view === "goals") return <><GoalsView ctx={ctx}/><Sheet name={sheet} ctx={ctx}/></>;
   if (runningView) return <><RunningView ctx={ctx} /><Sheet name={sheet} ctx={ctx} /></>;
 
   if (guestPlanner) {
@@ -205,7 +212,7 @@ export default function App() {
             {view === "home" && <HomeView ctx={ctx} />}
             {view !== "home" && <CalmView ctx={ctx} playing={playing} onToggleSound={toggleSound} />}
           </main>
-          {view === "home" && <Dock link={link} />}
+          {view === "home" && <Dock link={link} view={view} />}
         </div>
       </div>
       <Sheet name={sheet} ctx={ctx} />

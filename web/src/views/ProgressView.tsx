@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { AppHeader } from "../components/AppHeader";
+import { Dock } from "../components/Dock";
+import type { ViewProps } from "../types";
 import { Icon } from "../components/Icon";
+import { href } from "../lib/preview";
 import { openProfileMenu } from "../profile/navigation";
 import { Browse, CreateMenu } from "../progress/Browse";
 import { ChallengeEditor, SessionEditor } from "../progress/ChallengeEditor";
@@ -14,7 +18,7 @@ import { useProgressData } from "../progress/storage";
 import type { Challenge } from "../progress/model";
 import "../progress/progress.css";
 
-export function ProgressView() {
+export function ProgressView({ ctx }: ViewProps) {
   const route = useHubRoute(),
     { rows, ready, error } = useProgressData(),
     [message, setMessage] = useState(""),
@@ -51,11 +55,11 @@ export function ProgressView() {
   }, [full, screen, item, route.day, route.section]);
   const fallback = () => {
     if (screen === "levels" && route.section === "home") {
-      location.assign(home);
+      ctx.go(href("home"));
       return;
     }
-    if (screen === "levels" && route.section === "activities") {
-      location.assign("?view=activities");
+    if (screen === "levels" && ["activities", "goals"].includes(route.section)) {
+      ctx.go("?view=" + route.section);
       return;
     }
     backTo({ tab });
@@ -116,9 +120,9 @@ export function ProgressView() {
   else if (screen === "membership") dialog = <Membership />;
   return (
     <Hub.Provider value={{ route, rows, ready, notice, run }}>
-      <main dir="rtl" className="ph-root">
+      <main dir="rtl" className="ph-root" data-primary={screen === "browse" || undefined}>
         <div className="ph-wrap" data-screen={screen}>
-          <header className="ph-head" dir="ltr">
+          {screen === "levels" ? <AppHeader ctx={ctx} onBack={fallback}/> : <header className="ph-head" dir="ltr">
             <button
               type="button"
               className="ph-head-icon"
@@ -133,14 +137,14 @@ export function ProgressView() {
             </a>
             {full ? (
               <button type="button" className="ph-head-icon ph-rank" aria-label="بازگشت" onClick={fallback}>
-                <Icon name={screen === "levels" ? "rank" : "left"} />
+                <Icon name="left" />
               </button>
             ) : (
               <HubLink className="ph-head-icon ph-rank" to={{ tab, screen: "levels" }} aria-label="سطح‌ها">
                 <Icon name="rank" />
               </HubLink>
             )}
-          </header>
+          </header>}
           <h1 className="sr-only">پیشرفت</h1>
           {error && (
             <p role="alert" className="ph-error">
@@ -156,6 +160,7 @@ export function ProgressView() {
               </div>,
               document.querySelector(".ph-dialog[open]") ?? document.body
             )}
+          {screen === "browse" && <Dock view="progress" link={ctx.link}/>}
         </div>
       </main>
     </Hub.Provider>

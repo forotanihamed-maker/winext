@@ -7,7 +7,9 @@ export type Routine = {kind:"routine"; key:string; text:string; done:boolean};
 export type SleepTime = {kind:"sleepTime"; key:string; time:string};
 export type Reminder = {kind:"reminder"; key:string; title:string; due:string; done:boolean};
 export type Mark = {kind:"mark"; key:string};
-export type Entry = Slot | Goal | Routine | SleepTime | Reminder | Mark;
+export type Horizon = "year" | "half" | "month";
+export type HorizonGoal = {kind:"horizonGoal"; key:string; horizon:Horizon; title:string; image:string};
+export type Entry = Slot | Goal | Routine | SleepTime | Reminder | Mark | HorizonGoal;
 export const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function dayKey(date:Date) {
   return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
@@ -59,7 +61,13 @@ export async function commit(value:Entry | string) {
   await new Promise<void>((resolve,reject)=>{
     const tx=db.transaction("entries","readwrite");
     const table=tx.objectStore("entries");
-    if(typeof value==="string") table.delete(value); else table.put(value);
+    if (typeof value === "string") {
+      table.delete(value);
+      if (value.startsWith("goal:")) {
+        const marks = "mark:" + value + ":";
+        table.delete(IDBKeyRange.bound(marks, marks + "\uffff"));
+      }
+    } else table.put(value);
     tx.oncomplete=()=>resolve();
     tx.onabort=()=>reject(tx.error);
   });
@@ -77,4 +85,41 @@ export async function goalPhoto(file:File) {
     ctx.drawImage(img,0,0,canvas.width,canvas.height);
     return canvas.toDataURL("image/jpeg",.8);
   } finally { URL.revokeObjectURL(url); }
+}
+
+export const horizonLimit = 6;
+const monthlyPrefix = (day: string) => "goal:" + monthKey(day) + ":";
+const isCustomMonthly = (key: string, prefix: string) => key.startsWith(prefix) && !["0","1","2"].includes(key.slice(prefix.length));
+export function horizonGoals(rows: Entry[], day: string) {
+  const goals: HorizonGoal[] = [];
+  const prefix = monthlyPrefix(day);
+  for (const row of rows) {
+    if (row.kind === "horizonGoal") goals.push(row);
+    else if (row.kind === "goal" && isCustomMonthly(row.key, prefix))
+      goals.push({kind:"horizonGoal", horizon:"month", key:row.key, title:row.title, image:row.image});
+  }
+  return goals;
+}
+
+export async function saveHorizonGoal(goal: HorizonGoal) {
+  const db = await database();
+  const monthly = goal.horizon === "month";
+  const prefix = monthly ? goal.key.slice(0, goal.key.lastIndexOf(":") + 1) : "horizon:" + goal.horizon + ":";
+  // A monthly goal shares its record with WINNER. Count and write under the same lock across tabs.
+  return new Promise<"saved" | "full">((resolve, reject) => {
+    const tx = db.transaction("entries", "readwrite");
+    const table = tx.objectStore("entries");
+    let result: "saved" | "full" = "saved";
+    const keys = table.getAllKeys(IDBKeyRange.bound(prefix, prefix + "\uffff"));
+    keys.onsuccess = () => {
+      const current = keys.result.filter(key => !monthly || isCustomMonthly(String(key), prefix));
+      if (current.length >= horizonLimit && !current.includes(goal.key)) { result = "full"; return; }
+      if (!monthly) { table.put(goal); return; }
+      const existing = table.get(goal.key);
+      existing.onsuccess = () => table.put({kind:"goal", key:goal.key, title:goal.title,
+        image:goal.image, target:(existing.result as Goal | undefined)?.target ?? 15} satisfies Goal);
+    };
+    tx.oncomplete = () => resolve(result);
+    tx.onabort = () => reject(tx.error);
+  });
 }

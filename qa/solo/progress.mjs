@@ -139,9 +139,9 @@ try {
   await button("نوشتن نظر").click();
   await field("متن نظر").fill("تمرین خوب بود");
   await button("ذخیرهٔ نظر روی دستگاه").click();
-  await page.getByText("تمرین خوب بود").waitFor();
+  await page.getByRole("listitem").getByText("تمرین خوب بود").waitFor();
   await page.reload();
-  await page.getByText("تمرین خوب بود").waitFor();
+  await page.getByRole("listitem").getByText("تمرین خوب بود").waitFor();
   assert.equal(await button("آرش").getAttribute("aria-pressed"), "true");
   await go("&tab=store");
   await link("مشاهدهٔ محصول").click();
@@ -158,7 +158,7 @@ try {
   await link("افتخارات و عملکرد").waitFor();
   await go("");
   await link("سطح‌ها").click();
-  assert.deepEqual(await page.locator(".ph-levels header strong").allTextContents(), ["1%", "13%", "50%"]);
+  assert.deepEqual(await page.locator(".level-percent").allTextContents(), ["1%", "13%", "50%"]);
   for (const [width, height] of [
     [320, 568],
     [844, 390],
@@ -175,7 +175,7 @@ try {
       "&screen=levels",
     ]) {
       await go(q);
-      await page.locator(".ph-head").waitFor();
+      await page.locator(".ph-wrap > header").waitFor();
       await noOverflow();
     }
   }

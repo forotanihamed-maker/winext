@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../components/Icon";
+import { Dock } from "../components/Dock";
+import { PersonalChallenges } from "../progress/PersonalChallenges";
 import { AppHeader } from "../components/AppHeader";
 import { href } from "../lib/preview";
 import type { ViewProps } from "../types";
@@ -40,6 +42,7 @@ export function OrganizationView({ ctx }: ViewProps) {
           return <a key={key} {...tile} {...ctx.link(to)}>{content}</a>;
         })}
       </nav>
+      <div className="activity-challenges" dir="rtl">{ctx.view === "activities" && <PersonalChallenges date={day ?? undefined}/>}</div>
       <div className="winner-entry">
         <a className="icon-button" aria-label="باز کردن وینر" title="وینر" {...ctx.link(href("personal") + suffix)}>
           <Icon name="left" />
@@ -56,7 +59,7 @@ export function OrganizationView({ ctx }: ViewProps) {
         <button className="icon-button" type="button" disabled aria-label="همنورد من"><span className="activity-partners" aria-hidden="true"/></button>
         <button className="icon-button" type="button" disabled aria-label="رکوردها">R</button>
       </div>
-      <div className="activity-current" aria-current="page"><Icon name="user" />نظم شخصی<Icon name="right" /></div>
+      {ctx.view === "activities" && <Dock link={ctx.link} view="activities"/>}
     </div>
   );
 }
