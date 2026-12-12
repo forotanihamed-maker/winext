@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { OrganizationView } from "../views/OrganizationView";
+import { PersonalChallenges } from "../progress/PersonalChallenges";
 import { Icon } from "../components/Icon";
 import { faNumber, href } from "../lib/preview";
 import type { ViewProps } from "../types";
@@ -108,6 +109,7 @@ export function PersonalView({ctx}:ViewProps) {
             const task=slotAt(i);return task.title&&<li key={i}><button onClick={()=>edit({kind:"slot",index:i})}><b>{letter}</b> {task.title} <small>{task.done?"✓ انجام شد":faNumber.format(task.minutes)+" دقیقه"}</small></button></li>;
           })}</ul>}
         </section>
+        <PersonalChallenges date={day}/>
         <Reminders key={day} day={day} now={now} items={records.filter((r):r is Reminder=>r.kind==="reminder")} save={save}/>
       </>)}
     </article>

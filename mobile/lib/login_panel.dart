@@ -35,6 +35,7 @@ class LoginPanel extends StatefulWidget {
   final DateTime? resendAt;
   final bool busy;
   final VoidCallback submit, resend, changePhone, pickPhoto, skip, openSport, openSampleAccount;
+  final VoidCallback? openProgress;
   const LoginPanel({
     super.key,
     required this.step,
@@ -53,6 +54,7 @@ class LoginPanel extends StatefulWidget {
     required this.pickPhoto,
     required this.skip,
     required this.openSport,
+    this.openProgress,
     required this.openSampleAccount,
     required this.openHelp,
   });
@@ -459,6 +461,8 @@ class _LoginPanelState extends State<LoginPanel> {
                       const SizedBox(height: 12),
                       if (step == LoginStep.phone) ...[
                         TextButton(onPressed: widget.busy ? null : widget.openSport, child: const Text('ورزش بدون ورود')),
+                        if (widget.openProgress != null)
+                          TextButton(onPressed: widget.busy ? null : widget.openProgress, child: const Text('پیشرفت بدون ورود')),
                         HelpLinks(open: widget.openHelp),
                         const Text(
                           'با ورود یا ثبت‌نام در وینکست، شما با شرایط استفاده و سیاست حریم خصوصی موافقت می‌کنید.',

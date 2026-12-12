@@ -1,0 +1,177 @@
+import { useEffect, useRef, useState } from "react";
+import type { AnchorHTMLAttributes, ReactNode } from "react";
+import { Icon } from "../components/Icon";
+import { saveFile, editEntry } from "./storage";
+import { useLocalFile } from "./useLocalFile";
+import { hubUrl, visit, backTo } from "./navigation";
+import type { HubRoute } from "./navigation";
+import type { Favorite } from "./model";
+
+import { useHub } from "./context";
+
+export function HubLink({
+  to,
+  children,
+  ...rest
+}: AnchorHTMLAttributes<HTMLAnchorElement> & { to: Partial<HubRoute> }) {
+  return (
+    <a
+      {...rest}
+      href={hubUrl(to)}
+      onClick={(e) => {
+        if (e.button !== 0 || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
+        e.preventDefault();
+        visit(to);
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+export function FavoriteButton({ item, title }: { item: string; title: string }) {
+  const { rows, run } = useHub(),
+    key = "favorite:" + item,
+    selected = rows.some((e) => e.key === key);
+  return (
+    <button
+      type="button"
+      className="ph-favorite"
+      aria-label={"علاقه‌مندی " + title}
+      aria-pressed={selected}
+      onClick={() =>
+        void run(() => editEntry<Favorite>(key, (prev) => (prev ? null : { key, type: "favorite", item })))
+      }
+    >
+      <Icon name="heart" />
+    </button>
+  );
+}
+export function Panel({
+  title,
+  children,
+  wide = false,
+  close,
+  fallback,
+}: {
+  title: string;
+  children: ReactNode;
+  wide?: boolean;
+  close?: () => void;
+  fallback?: Partial<HubRoute>;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null),
+    { route } = useHub();
+  useEffect(() => {
+    const el = dialog.current;
+    if (!el) return;
+    const trigger = document.activeElement;
+    el.showModal();
+    return () => {
+      el.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
+    };
+  }, []);
+  const dismiss = close ?? (() => backTo(fallback ?? { tab: route.tab }));
+  return (
+    <dialog
+      ref={dialog}
+      className={"ph-dialog" + (wide ? " ph-wide" : "")}
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault();
+        dismiss();
+      }}
+    >
+      <header className="ph-dialog-head">
+        <button type="button" aria-label="بستن" onClick={dismiss}>
+          <Icon name="close" />
+        </button>
+        <h2>{title}</h2>
+        <Icon name="bolt" />
+      </header>
+      {children}
+    </dialog>
+  );
+}
+export function SavedFile({
+  id,
+  limits,
+  accept,
+  label,
+}: {
+  id: string;
+  limits?: number;
+  accept: "image" | "video";
+  label: string;
+}) {
+  const { run, notice } = useHub(),
+    { entry, url } = useLocalFile(id);
+  const [busy, setBusy] = useState(false);
+  async function select(file: File | undefined) {
+    if (!file || busy) return;
+    if (!file.type.startsWith(accept + "/")) {
+      notice("نوع فایل با این بخش سازگار نیست.");
+      return;
+    }
+    setBusy(true);
+    await run(async () => {
+      if (limits && accept === "video") {
+        const video = document.createElement("video"),
+          src = URL.createObjectURL(file);
+        try {
+          const duration = await new Promise<number>((ok, no) => {
+            const timeout = window.setTimeout(() => no(Error("خواندن مدت ویدئو ممکن نشد.")), 8000);
+            video.preload = "metadata";
+            video.onloadedmetadata = () => {
+              clearTimeout(timeout);
+              ok(video.duration);
+            };
+            video.onerror = () => {
+              clearTimeout(timeout);
+              no(Error("این ویدئو قابل خواندن نیست."));
+            };
+            video.src = src;
+          });
+          if (!Number.isFinite(duration) || duration > limits + 0.1)
+            throw Error("مدت ویدئو از حد مجاز این بخش بیشتر است.");
+        } finally {
+          video.removeAttribute("src");
+          video.load();
+          URL.revokeObjectURL(src);
+        }
+      }
+      await saveFile(id, file);
+    }, "فایل روی این دستگاه ذخیره شد.");
+    setBusy(false);
+  }
+  return (
+    <div className="ph-upload">
+      <label className="ph-pick">
+        <Icon name={accept === "image" ? "picture" : "camera"} />
+        <span>{label}</span>
+        <input
+          type="file"
+          accept={accept + "/*"}
+          aria-label={label}
+          disabled={busy}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.currentTarget.value = "";
+            void select(file);
+          }}
+        />
+      </label>
+      {entry && (
+        <div className="ph-file-preview">
+          {url &&
+            (accept === "image" ? (
+              <img src={url} alt={label} />
+            ) : (
+              <video src={url} controls playsInline preload="none" />
+            ))}
+          <small dir="auto">{entry.name}</small>
+        </div>
+      )}
+    </div>
+  );
+}

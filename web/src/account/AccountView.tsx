@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { profileMenuIsOpen, readProfileScreen, subscribeProfile } from "../profile/navigation";
 import { HelpLink } from "../help/HelpLink";
+import { duelQuery } from "../duels/links";
 import { readHelp, subscribeHelp } from "../help/navigation";
 import type { FormEvent } from "react";
 import { accountApi, RequestError } from "./api";
@@ -26,8 +27,7 @@ function localNumber(value: string) {
     .replace(/^(?:\+98|0098|0)(?=9)/, "");
 }
 const query = new URLSearchParams(location.search);
-const invite = query.get("room") ?? "";
-const afterLogin = query.get("next") === "duels" ? "?view=duels"+(/^[a-f0-9-]{36}$/i.test(invite) ? "&room="+invite : "") : "./";
+const afterLogin = query.get("next") === "duels" ? "?view=duels"+duelQuery(query) : "./";
 // A bookmarked guide from sign-in opens offline without fetching a private profile.
 export default function AccountEntry({ destination }: { destination: string }) {
   const [ready, setReady] = useState(() => !readHelp() && !profileMenuIsOpen() && !readProfileScreen());

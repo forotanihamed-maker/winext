@@ -1,163 +1,163 @@
-import { useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "../components/Icon";
-import type { IconName } from "../components/Icon";
-import { asset } from "../lib/preview";
-import type { ViewProps } from "../types";
+import { openProfileMenu } from "../profile/navigation";
+import { Browse, CreateMenu } from "../progress/Browse";
+import { ChallengeEditor, SessionEditor } from "../progress/ChallengeEditor";
+import { ChallengeDay, Coach, Intro } from "../progress/ChallengePages";
+import { DuelNew, DuelPrepare, DuelSpectator } from "../progress/DuelPages";
+import { Honors, Levels, Membership, Professionals, Product } from "../progress/Professionals";
+import { backTo, embedded, useHubRoute } from "../progress/navigation";
+import { Hub } from "../progress/context";
+import { HubLink, Panel } from "../progress/ui";
+import { useProgressData } from "../progress/storage";
+import type { Challenge } from "../progress/model";
+import "../progress/progress.css";
 
-const TABS: { id: string; label: string; icon: IconName }[] = [
-  { id: "store", label: "فروشگاه", icon: "bag" },
-  { id: "challenges", label: "چالش‌ها", icon: "growth" },
-  { id: "duel", label: "دوئل", icon: "duel" },
-];
-
-const SEARCH_TEXT: Record<string, string> = {
-  store: "فروشگاه حساب ویژه وینکست",
-  challenges: "دومینوی موفقیت عادت روزانه چالش",
-  duel: "دوئل چالش هفتگی رقابت",
-};
-
-export function ProgressView({ ctx }: ViewProps) {
-  const { openSheet } = ctx;
-  const [tab, setTab] = useState("challenges");
-  const [query, setQuery] = useState("");
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-
-  const hidden = query !== "" && !SEARCH_TEXT[tab].includes(query);
-
-  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
-    if (!keys.includes(event.key)) return;
-    event.preventDefault();
-    let next = event.key === "ArrowLeft" ? index - 1 : index + 1;
-    if (event.key === "Home") next = 0;
-    if (event.key === "End") next = TABS.length - 1;
-    next = (next + TABS.length) % TABS.length;
-    setTab(TABS[next].id);
-    tabRefs.current[next]?.focus();
-  }
-
+export function ProgressView() {
+  const route = useHubRoute(),
+    { rows, ready, error } = useProgressData(),
+    [message, setMessage] = useState(""),
+    timer = useRef(0);
+  const notice = useCallback((text: string) => {
+    clearTimeout(timer.current);
+    setMessage(text);
+    timer.current = window.setTimeout(() => setMessage(""), 4000);
+  }, []);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const run = useCallback(
+    async (job: () => Promise<void>, success?: string) => {
+      try {
+        await job();
+        if (success) notice(success);
+        return true;
+      } catch (e) {
+        notice(
+          e instanceof Error && /[\u0600-\u06ff]/.test(e.message)
+            ? e.message
+            : "ذخیره روی دستگاه ممکن نشد. دسترسی و فضای حافظه را بررسی کنید."
+        );
+        return false;
+      }
+    },
+    [notice]
+  );
+  const { screen, item, tab } = route,
+    challenge = rows.find((x): x is Challenge => x.key === item && x.type === "challenge");
+  const home = embedded() ? "/" : "./",
+    full = ["pros", "levels", "day", "coach", "honors"].includes(screen);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [full, screen, item, route.day, route.section]);
+  const fallback = () => {
+    if (screen === "levels" && route.section === "home") {
+      location.assign(home);
+      return;
+    }
+    if (screen === "levels" && route.section === "activities") {
+      location.assign("?view=activities");
+      return;
+    }
+    backTo({ tab });
+  };
+  let body;
+  if (screen === "pros") body = <Professionals />;
+  else if (screen === "levels") body = <Levels />;
+  else if (screen === "honors") body = <Honors />;
+  else if (screen === "day" || screen === "coach") {
+    const knownSample = item === "morning" || item === "domino";
+    if (!knownSample && !ready) body = <p role="status">{error || "در حال خواندن چالش…"}</p>;
+    else if (!knownSample && !challenge) body = <p className="ph-empty">این چالش روی این دستگاه پیدا نشد.</p>;
+    else
+      body =
+        screen === "day" ? (
+          <ChallengeDay key={item + ":" + route.day} challenge={challenge} />
+        ) : (
+          <Coach key={item} challenge={challenge} />
+        );
+  } else body = <Browse />;
+  let dialog;
+  if (screen === "private" || screen === "public" || screen === "session") {
+    const mode = screen === "private" ? "private" : "public";
+    dialog =
+      challenge?.mode === mode ? (
+        screen === "session" ? (
+          <SessionEditor key={item + ":" + route.day} challenge={challenge} />
+        ) : (
+          <ChallengeEditor key={item} challenge={challenge} />
+        )
+      ) : (
+        <Panel title="چالش">
+          <p>{error || (!ready ? "در حال خواندن چالش…" : "این پیش‌نویس روی این دستگاه پیدا نشد.")}</p>
+        </Panel>
+      );
+  } else if (screen === "create") dialog = <CreateMenu />;
+  else if (screen === "intro") dialog = <Intro key={item} />;
+  else if (screen === "duel-new")
+    dialog = ready ? (
+      <DuelNew />
+    ) : (
+      <Panel title="ایجاد دوئل">
+        <p>{error || "در حال خواندن پیش‌نویس…"}</p>
+      </Panel>
+    );
+  else if (screen === "prepare")
+    dialog =
+      route.section === "draft" && !ready ? (
+        <Panel title="آماده‌سازی دوئل">
+          <p>{error || "در حال خواندن پیش‌نویس…"}</p>
+        </Panel>
+      ) : (
+        <DuelPrepare key={item} />
+      );
+  else if (screen === "match" || screen === "history" || screen === "discuss")
+    dialog = <DuelSpectator key={item} />;
+  else if (screen === "product") dialog = <Product />;
+  else if (screen === "membership") dialog = <Membership />;
   return (
-    <div className="progress-view inner-view">
-      <h1 className="sr-only">پیشرفت</h1>
-      <label className="search-field">
-        <Icon name="search" />
-        <input
-          type="search"
-          aria-label="جستجو در پیشرفت"
-          placeholder="جستجو"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </label>
-      <div className="progress-tabs" role="tablist" aria-label="بخش‌های پیشرفت" dir="ltr">
-        {TABS.map((item, index) => (
-          <button
-            key={item.id}
-            ref={(element) => {
-              tabRefs.current[index] = element;
-            }}
-            id={`${item.id}-tab`}
-            role="tab"
-            type="button"
-            aria-selected={tab === item.id}
-            aria-controls={`${item.id}-panel`}
-            tabIndex={tab === item.id ? 0 : -1}
-            onClick={() => setTab(item.id)}
-            onKeyDown={(event) => onTabKeyDown(event, index)}
-          >
-            <Icon name={item.icon} />
-            <span>{item.label}</span>
-          </button>
-        ))}
-      </div>
-      {tab === "challenges" && (
-        <div id="challenges-panel" role="tabpanel" aria-labelledby="challenges-tab" tabIndex={0}>
-          {!hidden && (
-            <article className="domino-card">
-              <img src={asset("domino.webp")} width={900} height={600} alt="" />
-              <div className="domino-copy">
-                <span className="premium-badge" dir="ltr" lang="en">
-                  <Icon name="crown" /> Premium
-                </span>
-                <h2>دومینوی موفقیت</h2>
-                <p>با کارهای کوچک، عادت‌های پایدار بسازید.</p>
-                <button
-                  className="primary-button"
-                  type="button"
-                  aria-haspopup="dialog"
-                  onClick={() => openSheet("domino")}
-                >
-                  شروع چالش
-                </button>
-              </div>
-            </article>
-          )}
-        </div>
-      )}
-      {tab === "store" && (
-        <div id="store-panel" role="tabpanel" aria-labelledby="store-tab" tabIndex={0}>
-          {!hidden && (
-            <article className="progress-summary">
-              <Icon name="bag" />
-              <h2>حساب ویژه وینکست</h2>
-              <p>دسترسی به برنامه‌های تمرکز و چالش‌های ویژه</p>
-              <button
-                type="button"
-                className="primary-button"
-                aria-haspopup="dialog"
-                onClick={() => openSheet("premium")}
-              >
-                مشاهده مزایا
+    <Hub.Provider value={{ route, rows, ready, notice, run }}>
+      <main dir="rtl" className="ph-root">
+        <div className="ph-wrap" data-screen={screen}>
+          <header className="ph-head" dir="ltr">
+            <button
+              type="button"
+              className="ph-head-icon"
+              aria-label="منوی پروفایل"
+              onClick={openProfileMenu}
+            >
+              <Icon name="menu" />
+            </button>
+            <a className="ph-brand" href={home} aria-label="خانهٔ وینکست" lang="en">
+              WIN<span>EXT</span>
+              <small>.app</small>
+            </a>
+            {full ? (
+              <button type="button" className="ph-head-icon ph-rank" aria-label="بازگشت" onClick={fallback}>
+                <Icon name={screen === "levels" ? "rank" : "left"} />
               </button>
-            </article>
+            ) : (
+              <HubLink className="ph-head-icon ph-rank" to={{ tab, screen: "levels" }} aria-label="سطح‌ها">
+                <Icon name="rank" />
+              </HubLink>
+            )}
+          </header>
+          <h1 className="sr-only">پیشرفت</h1>
+          {error && (
+            <p role="alert" className="ph-error">
+              {error}
+            </p>
           )}
+          {body}
+          {dialog}
+          {message &&
+            createPortal(
+              <div role="status" className="ph-toast">
+                {message}
+              </div>,
+              document.querySelector(".ph-dialog[open]") ?? document.body
+            )}
         </div>
-      )}
-      {tab === "duel" && (
-        <div id="duel-panel" role="tabpanel" aria-labelledby="duel-tab" tabIndex={0}>
-          {!hidden && (
-            <article className="progress-summary">
-              <Icon name="duel" />
-              <h2>دوئل هفتگی</h2>
-              <p>یک هدف مشترک انتخاب کنید و هفت روز تمرین کنید.</p>
-              <button
-                type="button"
-                className="primary-button"
-                aria-haspopup="dialog"
-                onClick={() => openSheet("duel")}
-              >
-                مشاهده دوئل
-              </button>
-            </article>
-          )}
-        </div>
-      )}
-      {hidden && (
-        <p className="empty-search" role="status">
-          نتیجه‌ای پیدا نشد.
-        </p>
-      )}
-      <div className="progress-actions">
-        <button
-          className="icon-button add-button"
-          type="button"
-          aria-label="ساخت چالش"
-          aria-haspopup="dialog"
-          onClick={() => openSheet("create")}
-        >
-          <Icon name="plus" />
-        </button>
-        <button
-          className="secondary-button"
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => openSheet("people")}
-        >
-          <Icon name="people" />
-          حرفه‌ای‌ها
-        </button>
-      </div>
-    </div>
+      </main>
+    </Hub.Provider>
   );
 }

@@ -390,6 +390,21 @@ body[data-view="home"] .dock-link svg {
 }
 
 /* Shared lens for the fifth action and the three controls below the globe. */
+@media (prefers-reduced-motion: no-preference) {
+  .dock .home-bubble::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(110deg, transparent 33%, #cdf3ff40 47%, transparent 62%) -180% center / 42% 100% no-repeat;
+    animation: dock-reflection 8s linear infinite;
+  }
+  @keyframes dock-reflection {
+    0%, 82% { background-position: -180% center; }
+    100% { background-position: 240% center; }
+  }
+}
 body[data-view="home"] .home-bubble {
   --edge-glow: #4398ee;
   position: relative;

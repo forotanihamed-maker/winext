@@ -21,11 +21,11 @@ public final class ProfileActions {
 
     ProfileActions(Activity activity) { this.activity = activity; }
 
-    void pickPhoto(ValueCallback<Uri[]> callback) {
+    void pickMedia(ValueCallback<Uri[]> callback, boolean video) {
         if (photoResult != null) { callback.onReceiveValue(null); return; }
-        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*")
-                .addCategory(Intent.CATEGORY_OPENABLE)
-                .putExtra(Intent.EXTRA_MIME_TYPES, new String[] { "image/jpeg", "image/png", "image/webp" });
+        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType(video ? "video/*" : "image/*")
+                .addCategory(Intent.CATEGORY_OPENABLE);
+        if (!video) picker.putExtra(Intent.EXTRA_MIME_TYPES, new String[] { "image/jpeg", "image/png", "image/webp" });
         photoResult = callback;
         try { activity.startActivityForResult(picker, PICK_PHOTO); }
         catch (ActivityNotFoundException e) { photoResult = null; callback.onReceiveValue(null); notice("انتخاب تصویر در دسترس نیست."); }

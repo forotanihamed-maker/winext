@@ -1,0 +1,278 @@
+import { useState } from "react";
+import { Icon, type IconName } from "../components/Icon";
+import { GrowthPath } from "../profile/GrowthPath";
+import { ProfileLink } from "../profile/ProfileLink";
+import { PublicCard } from "../profile/PublicCard";
+import { toPublicProfile } from "../profile/sample";
+import { useSample } from "../profile/useSample";
+import portrait from "../assets/profile/public-portrait.webp";
+import earth from "../assets/progress/rank-earth.webp";
+import membershipArt from "../assets/progress/membership.webp";
+import productResults from "../assets/progress/store-results.webp";
+import { getCard, medalArt, medals } from "./catalog";
+import { fa, mediaKey } from "./model";
+import { HubLink, Panel, SavedFile } from "./ui";
+import { useHub } from "./context";
+import { embedded } from "./navigation";
+
+import { leaderboard, organizers, samplePeople } from "./catalog";
+const sections: [string, string, IconName][] = [
+  ["discipline", "حرفه‌ای‌ها", "crown"],
+  ["organizers", "برگزارکنندگان", "people"],
+  ["mine", "افتخارات من", "star"],
+  ["hall", "تالار افتخار", "trophy"],
+];
+export function Professionals() {
+  const { route } = useHub(),
+    acct = useSample();
+  const section = sections.find(([key]) => key === route.section)?.[0] ?? "discipline";
+  const member = samplePeople.find((p) => p.id === route.item);
+  return (
+    <section className="ph-professionals">
+      <h2>
+        <Icon name="crown" />
+        حرفه‌ای‌ها
+      </h2>
+      <nav className="ph-four" aria-label="بخش‌های حرفه‌ای‌ها">
+        {sections.map(([key, title, icon]) => (
+          <HubLink
+            key={key}
+            to={{ screen: "pros", section: key }}
+            aria-current={section === key ? "page" : undefined}
+          >
+            <Icon name={icon} />
+            {title}
+          </HubLink>
+        ))}
+      </nav>
+      {section === "hall" ? (
+        <MedalGallery />
+      ) : section === "mine" ? (
+        <div className="ph-personal-awards">
+          <PublicCard profile={toPublicProfile(acct)} language={acct.language} />
+          <ProfileLink section="public" className="ph-preview-link">
+            مشاهدهٔ پروفایل عمومی
+          </ProfileLink>
+          <HubLink className="ph-secondary" to={{ screen: "honors", section: "performance" }}>
+            <Icon name="growth" />
+            افتخارات و عملکرد
+          </HubLink>
+          <p className="ph-note">نشان‌های کسب‌شده پس از اتصال حساب نمایش داده می‌شوند.</p>
+        </div>
+      ) : (
+        <>
+          <ol
+            className="ph-podium"
+            aria-label={section === "discipline" ? "برترین‌ها در دیسیپلین" : "برگزارکنندگان برتر"}
+          >
+            {(section === "discipline" ? leaderboard : organizers).map((p) => (
+              <li key={p.id} data-rank={p.rank}>
+                <HubLink to={{ screen: "pros", section, item: p.id }}>
+                  <span className="ph-rank-no">
+                    <Icon name="crown" />
+                    {p.rank}
+                  </span>
+                  <div className="ph-rank-name">
+                    <strong dir="ltr">{p.name}</strong>
+                    <small>🇮🇷 ایران</small>
+                    <span>{"score" in p ? fa(p.score) + " امتیاز" : "تعداد شرکت‌کنندگان · —"}</span>
+                  </div>
+                  {"level" in p && (
+                    <b className="ph-rank-level" dir="ltr">
+                      {p.level}%
+                    </b>
+                  )}
+                  <img src={portrait} alt="" />
+                </HubLink>
+              </li>
+            ))}
+          </ol>
+          <p className="ph-note">
+            نمونهٔ طراحی رتبه‌بندی ·{" "}
+            {section === "discipline" ? "بر اساس دیسیپلین" : "بر اساس تعداد شرکت‌کنندگان"}
+          </p>
+          <img className="ph-earth" src={earth} alt="" />
+        </>
+      )}
+      {member && (
+        <Panel title="پروفایل عمومی" fallback={{ screen: "pros", section }}>
+          <div className="ph-member">
+            <img src={portrait} alt="" />
+            <h3 dir="ltr">{member.name}</h3>
+            <span dir="ltr">@{member.id}</span>
+            <p>ایران · پروفایل نمونه</p>
+          </div>
+        </Panel>
+      )}
+    </section>
+  );
+}
+function MedalGallery() {
+  const { route } = useHub(),
+    selected = medals.findIndex((_, i) => route.item === "medal-" + i);
+  return (
+    <>
+      <div className="ph-medals">
+        {medals.map((name, i) => (
+          <HubLink key={name} to={{ screen: "pros", section: "hall", item: "medal-" + i }}>
+            <img src={medalArt[i]} alt="" />
+            <strong>{name}</strong>
+          </HubLink>
+        ))}
+      </div>
+      {selected >= 0 && (
+        <Panel title={medals[selected]} fallback={{ screen: "pros", section: "hall" }}>
+          <div className="ph-member">
+            <img src={medalArt[selected]} alt="" />
+            <p>نمونهٔ نشان در تالار افتخار</p>
+          </div>
+        </Panel>
+      )}
+    </>
+  );
+}
+export function Honors() {
+  const { route } = useHub(),
+    [week, setWeek] = useState(false);
+  return (
+    <div className="ph-performance">
+      <h2>
+        <Icon name="star" /> افتخارات و عملکرد
+      </h2>
+      <section className="ph-box">
+        <h3>عکس یادگاری</h3>
+        <p>عکس این چالش را روی دستگاه نگه دارید.</p>
+        <SavedFile id={mediaKey(route.item || "personal", "souvenir")} accept="image" label="انتخاب عکس" />
+      </section>
+      <section className="ph-box">
+        <img className="ph-award-art" src={medalArt[1]} alt="" />
+        <h3>مدال افتخار</h3>
+        <p>نمونهٔ فایل مدال باشگاه پنج‌صبحی‌ها</p>
+        <a
+          className="ph-secondary"
+          href={
+            embedded()
+              ? "/save-medal?asset=" + encodeURIComponent(new URL(medalArt[1], location.href).pathname)
+              : medalArt[1]
+          }
+          download={embedded() ? undefined : "winext-medal.webp"}
+        >
+          <Icon name="download" />
+          دریافت نمونهٔ مدال
+        </a>
+      </section>
+      <section className="ph-box">
+        <button type="button" className="ph-secondary" aria-expanded={week} onClick={() => setWeek(!week)}>
+          <Icon name="growth" />
+          عملکرد ۷ روز گذشته
+        </button>
+        {week && <GrowthPath en={false} />}
+      </section>
+      <HubLink className="ph-preview-link" to={{ screen: "pros", section: "hall" }}>
+        تالار افتخار
+      </HubLink>
+    </div>
+  );
+}
+const domains: [string, IconName][] = [
+  ["آرامش درونی", "lotus"],
+  ["نظم شخصی", "target"],
+  ["ورزش", "weights"],
+  ["رشد ذهنی", "growth"],
+];
+export function Levels() {
+  return (
+    <section aria-label="سطح‌ها" className="ph-levels">
+      {[
+        [1, "لجند", "LEGENDS ONLY"],
+        [13, "حرفه‌ای", "PROFESSIONAL"],
+        [50, "پیشرفته", "ADVANCED"],
+      ].map(([n, name, en]) => (
+        <article key={n}>
+          {domains.map(([d, icon]) => (
+            <div key={d}>
+              <Icon name={icon} />
+              <span>
+                <b>{d}</b>
+                <small>امتیاز حساب · —</small>
+              </span>
+            </div>
+          ))}
+          <header>
+            <strong dir="ltr">{n}%</strong>
+            <span>
+              سطح {name}
+              <small lang="en">{en}</small>
+            </span>
+            <small>{fa(n === 1 ? 9000 : n === 13 ? 4500 : 1500)} امتیاز</small>
+          </header>
+        </article>
+      ))}
+      <p className="ph-note">امتیاز هر حوزه از فعالیت‌های تأییدشدهٔ حساب خوانده می‌شود.</p>
+    </section>
+  );
+}
+export function Membership() {
+  const { route } = useHub();
+  return (
+    <Panel title="حساب ویژه" close={route.section === "home" ? () => location.assign("./") : undefined}>
+      <img className="ph-plan-art" src={membershipArt} alt="" />
+      <div className="ph-plans">
+        {[
+          ["ویژه پلاس", "برگزاری چالش عمومی بدون سقف و یادآوری‌های اشتراک", "۱٬۳۶۵٬۰۰۰ تومان برای دو ماه"],
+          [
+            "ویژه پرو",
+            "طراحی دو چالش عمومی در ماه، ساخت دوئل و ورود به چالش عمومی",
+            "۳۶۵٬۰۰۰ تومان برای دو ماه",
+          ],
+          ["حساب عادی", "چالش شخصی و ورود به چالش عمومی با سه دعوت پذیرفته‌شده", "رایگان"],
+        ].map(([name, detail, price]) => (
+          <section className="ph-box" key={name}>
+            <h3>
+              <Icon name="crown" />
+              {name}
+            </h3>
+            <p>{detail}</p>
+            <b>{price}</b>
+            {name === "حساب عادی" && (
+              <ProfileLink section="invite" className="ph-secondary">
+                دعوت دوستان
+              </ProfileLink>
+            )}
+          </section>
+        ))}
+        <p className="ph-note">خرید اشتراک با اتصال درگاه پرداخت فعال می‌شود.</p>
+      </div>
+    </Panel>
+  );
+}
+export function Product() {
+  const { route } = useHub(),
+    product = getCard(route.item || "skin");
+  return (
+    <Panel title="جزئیات محصول" fallback={{ tab: "store" }}>
+      {product?.type === "product" ? (
+        <>
+          <div className="ph-product-main">
+            <img src={product.art} alt={product.title} />
+            <div>
+              <h3>{product.title}</h3>
+              <p>{product.subtitle}</p>
+              <small>نمونهٔ ویترین</small>
+            </div>
+          </div>
+          <img className="ph-results" src={productResults} alt="تصاویر نمونهٔ معرفی محصول در طرح مرجع" />
+          <p className="ph-note">
+            مشخصات نهایی محصول، قیمت و امکان سفارش با انتشار کاتالوگ فروشگاه نمایش داده می‌شود.
+          </p>
+          <button disabled className="ph-primary">
+            <Icon name="bag" />
+            خرید محصول
+          </button>
+        </>
+      ) : (
+        <p>محصول پیدا نشد.</p>
+      )}
+    </Panel>
+  );
+}

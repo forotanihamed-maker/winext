@@ -44,7 +44,7 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== scope.origin) return;
-  const guestView = ["home","activities","personal","routines","run","run-week","yoyo"].includes(url.searchParams.get("view") ?? "home");
+  const guestView = ["home","activities","personal","routines","run","run-week","yoyo","progress"].includes(url.searchParams.get("view") ?? "home");
   const publicHelp = ["tutorial","about"].includes(url.searchParams.get("help"));
   const profilePanel = ["growth","details","public","invite","developers","support"].includes(url.searchParams.get("person")) || url.searchParams.has("invitation");
   const appLaunch = url.pathname === scope.pathname && url.searchParams.get("view") === "account" && url.searchParams.get("launch") === "pwa";

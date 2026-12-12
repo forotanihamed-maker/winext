@@ -23,7 +23,8 @@ try {
   for (const [name, view] of [["رشد ذهنی", "mind"], ["آرامش درونی", "calm"], ["ورزش", "run"], ["نظم شخصی", "routines"]]) {
     assert.equal(await paths.getByRole("link", { name, exact: true }).getAttribute("href"), "?view=" + view);
   }
-  assert.equal(await page.locator(".dock-link[href]").getAttribute("href"), "?view=activities");
+  assert.equal(await page.locator(".dock-link", {hasText:"نظم شخصی"}).getAttribute("href"), "?view=activities");
+  assert.equal(await page.locator(".dock-link", {hasText:"پیشرفت"}).getAttribute("href"), "?view=progress");
 
   for (const [width, height] of [[1148, 1920], [1900, 1080], [844, 390], [568, 320], [320, 568], [390, 844]]) {
     await page.setViewportSize({ width, height });

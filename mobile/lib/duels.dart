@@ -47,7 +47,8 @@ String timeLabel(BuildContext ctx, dynamic utc) {
 class DuelLobby extends StatefulWidget {
   final AccountApi api;
   final String token;
-  const DuelLobby({super.key, required this.api, required this.token});
+  final Map<String, String> initialOptions;
+  const DuelLobby({super.key, required this.api, required this.token, this.initialOptions = const {}});
   @override
   State<DuelLobby> createState() => _DuelLobbyState();
 }
@@ -70,6 +71,22 @@ class _DuelLobbyState extends State<DuelLobby> {
   @override
   void initState() {
     super.initState();
+    final options = widget.initialOptions;
+    final id = options['room'] ?? '';
+    if (validId.hasMatch(id)) {
+      roomId = id;
+    } else if (options['new'] == '1') {
+      form = true;
+      final selected = options['exercise'];
+      if (moves.containsKey(selected)) move = selected!;
+      final count = int.tryParse(options['rounds'] ?? '');
+      if (count != null && count >= 1 && count <= 3) rounds = count;
+      final clock = options['time'] ?? '';
+      if (RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(clock)) {
+        final parts = clock.split(':').map(int.parse).toList();
+        time = TimeOfDay(hour: parts[0], minute: parts[1]);
+      }
+    }
     load();
   }
 

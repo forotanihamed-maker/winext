@@ -54,6 +54,7 @@ class _AccountHomeState extends State<AccountHome> {
   final name = TextEditingController(), birth = TextEditingController();
   Screen screen = Screen.loading;
   String? token, challengeId, error;
+  Map<String, String>? pendingProgressAction;
   bool busy = false, editing = false, photoChanged = false;
   String photo = '', savedName = '';
   DateTime? resendAt;
@@ -61,6 +62,40 @@ class _AccountHomeState extends State<AccountHome> {
       asciiDigits(phone.text.trim())
           .replaceAll(RegExp(r'[ -]'), '')
           .replaceFirst(RegExp(r'^(?:\+98|0098|0)(?=9)'), '');
+  Future<void> openProgress() async {
+    final query = await platform.invokeMethod<String>('openProgress');
+    if (!mounted || query == null) return;
+    pendingProgressAction = Uri.splitQueryString(query);
+    if (token == null) {
+      screen = Screen.phone;
+      error = 'برای ادامه وارد حساب شوید.';
+    } else {
+      await openPendingProgressAction();
+    }
+  }
+
+  Future<void> openPendingProgressAction() async {
+    final options = pendingProgressAction;
+    final session = token;
+    if (!mounted || options == null || session == null) return;
+    pendingProgressAction = null;
+    final member = options['coachMember'];
+    if (member != null) {
+      if (!validId.hasMatch(member)) return;
+      final result = await api.request('/coach/users/$member', token: session);
+      if (!mounted) return;
+      await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+        title: const Text('عضو زیر نظر مربی'),
+        content: Text(result['displayName'] as String? ?? member),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('بستن'))],
+      ));
+      return;
+    }
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => DuelLobby(api: api, token: session, initialOptions: options),
+    ));
+  }
+
   Future<void> requestOtp() async {
     if (!RegExp(r'^9[0-9]{9}$').hasMatch(national))
       throw const AccountError('invalid_phone');
@@ -198,6 +233,7 @@ class _AccountHomeState extends State<AccountHome> {
       case Screen.home:
         return;
     }
+    if (screen == Screen.home) await openPendingProgressAction();
   }
 
   @override
@@ -258,9 +294,11 @@ class _AccountHomeState extends State<AccountHome> {
               }),
               pickPhoto: () => run(choosePhoto),
               openSport: () => run(() => platform.invokeMethod<void>('openSport')),
+              openProgress: () => run(openProgress),
               openHelp: openHelp,
               openSampleAccount: () => run(() => platform.invokeMethod<void>('openSampleAccount')),
               skip: () => setState(() {
+                pendingProgressAction = null;
                 name.text = savedName;
                 error = null;
                 editing = false;
@@ -284,6 +322,11 @@ class _AccountHomeState extends State<AccountHome> {
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     if (screen == Screen.home) ...[
+                      OutlinedButton.icon(
+                        onPressed: busy ? null : () => run(openProgress),
+                        icon: const Icon(Icons.trending_up),
+                        label: const Text('پیشرفت'),
+                      ),
                       Text(
                         name.text.isEmpty ? 'خوش آمدید' : 'سلام، ${name.text}',
                       ),

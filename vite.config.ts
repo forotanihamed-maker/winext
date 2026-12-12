@@ -13,5 +13,5 @@ export default defineConfig(({ mode }) => ({
     proxy: { "/api/": { ws: true, target: process.env.WINEXT_API_ORIGIN ?? "http://127.0.0.1:3001", rewrite: path => path.slice(4) } },
   },
   plugins: [react(), tailwindcss(), plannerOffline()],
-  build: { rollupOptions: { input: mode === "android-practice" ? ["practice.html", "sports.html", "help.html", "profile.html"] : { practice: "practice.html", app: "index.html", poseLab: "pose-lab.html" } } },
+  build: { rollupOptions: { input: mode === "android-practice" ? ["practice.html", "sports.html", "help.html", "profile.html", "progress.html"] : { practice: "practice.html", app: "index.html", poseLab: "pose-lab.html" } } },
 }));

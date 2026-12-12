@@ -29,9 +29,17 @@ public class MainActivity extends FlutterActivity {
 
     private static final int PICK_AVATAR = 4107;
     private MethodChannel.Result photoResult;
+    private static final int OPEN_PROGRESS = 4108;
+    private MethodChannel.Result progressResult;
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == OPEN_PROGRESS && progressResult != null) {
+            MethodChannel.Result target = progressResult;
+            progressResult = null;
+            target.success(resultCode == RESULT_OK && data != null ? data.getStringExtra("progressAction") : null);
+            return;
+        }
         if (requestCode != PICK_AVATAR || photoResult == null) return;
         MethodChannel.Result result = photoResult;
         photoResult = null;
@@ -77,6 +85,11 @@ public class MainActivity extends FlutterActivity {
                 SharedPreferences prefs = getSharedPreferences("account", MODE_PRIVATE);
                 try {
                     switch (call.method) {
+                        case "openProgress":
+                            if (progressResult != null) { result.error("busy", "Progress open", null); break; }
+                            startActivityForResult(new Intent(this, PracticeActivity.class).putExtra("progress", true), OPEN_PROGRESS);
+                            progressResult = result;
+                            break;
                         case "openSampleAccount":
                             startActivity(new Intent(this, PracticeActivity.class).putExtra("sampleAccount", true));
                             result.success(null);

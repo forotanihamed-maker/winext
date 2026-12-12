@@ -23,6 +23,8 @@ function prepare() {
 const selfieSetting = document.querySelector<HTMLElement>(".selfie-setting")!;
 facing.onchange = () => { selfieSetting.hidden = facing.value !== "user"; };
 exercise.onchange = prepare;
+const requested = new URLSearchParams(location.search).get("exercise");
+if (requested && Object.hasOwn(guides, requested)) exercise.value = requested;
 prepare();
 start.onclick = async () => {
   if (session) return;

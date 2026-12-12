@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { openProfileMenu } from "./profile/navigation";
 import { AppHeader } from "./components/AppHeader";
@@ -20,6 +20,8 @@ import {
 } from "./lib/preview";
 import type { PreviewState, View } from "./lib/preview";
 import type { Ctx, SheetName } from "./types";
+
+const ProgressView = lazy(async () => ({default:(await import("./views/ProgressView")).ProgressView}));
 
 function underlyingPage() {
   const url = new URL(pageWithoutHelp());
@@ -172,13 +174,14 @@ export default function App() {
 
   const guestPlanner = view === "activities" || view === "personal" || view === "routines";
   const runningView = view === "run" || view === "run-week" || view === "yoyo";
-  const offlineView = view === "home" || guestPlanner || runningView;
+  const offlineView = view === "home" || view === "progress" || guestPlanner || runningView;
   useEffect(() => {
     if (offlineView && import.meta.env.PROD && "serviceWorker" in navigator) {
       void navigator.serviceWorker.register("./planner-sw.js").catch(() => { /* Online use and IndexedDB remain available. */ });
     }
   }, [offlineView]);
 
+  if (view === "progress") return <Suspense fallback={<main dir="rtl" role="status">در حال باز کردن پیشرفت…</main>}><ProgressView/></Suspense>;
   if (runningView) return <><RunningView ctx={ctx} /><Sheet name={sheet} ctx={ctx} /></>;
 
   if (guestPlanner) {
@@ -202,7 +205,7 @@ export default function App() {
             {view === "home" && <HomeView ctx={ctx} />}
             {view !== "home" && <CalmView ctx={ctx} playing={playing} onToggleSound={toggleSound} />}
           </main>
-          {view === "home" && <Dock />}
+          {view === "home" && <Dock link={link} />}
         </div>
       </div>
       <Sheet name={sheet} ctx={ctx} />

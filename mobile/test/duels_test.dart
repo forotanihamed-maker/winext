@@ -54,6 +54,19 @@ class LobbyApi extends AccountApi {
 }
 
 void main() {
+  testWidgets('keeps the move and round count selected in Progress', (tester) async {
+    final api = LobbyApi();
+    await tester.pumpWidget(MaterialApp(home: DuelLobby(api: api, token: 'host',
+      initialOptions: const {'new': '1', 'exercise': 'plank', 'rounds': '3'})));
+    await tester.pumpAndSettle();
+    final submit = find.text('ثبت دوئل');
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(api.room['exercise'], 'plank');
+    expect(api.room['roundCount'], 3);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets('create a room and let another account accept its code', (
     tester,
   ) async {

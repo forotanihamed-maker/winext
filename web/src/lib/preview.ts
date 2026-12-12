@@ -1,4 +1,4 @@
-export type View = "home" | "calm" | "mind" | "activities" | "personal" | "routines" | "run" | "run-week" | "yoyo";
+export type View = "home" | "calm" | "mind" | "activities" | "personal" | "routines" | "run" | "run-week" | "yoyo" | "progress";
 
 export type PreviewState = {
   levelPercent: 50 | 13 | 1;
@@ -15,6 +15,7 @@ export type PreviewState = {
 
 export const VIEW_TITLES: Record<View, string> = {
   home: "خانه",
+  progress: "پیشرفت",
   activities: "نظم شخصی",
   personal: "وینر",
   routines: "روتین و خواب",

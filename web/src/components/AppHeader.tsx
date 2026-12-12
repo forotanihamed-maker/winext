@@ -22,9 +22,9 @@ export function AppHeader({ ctx }: { ctx: Ctx }) {
               <Icon name="heart" />
             </button>
           </div>
-          <button className="icon-button header-end rank-button" type="button" aria-label="سطح‌ها" disabled>
+          <a className="icon-button header-end rank-button" {...link("?view=progress&screen=levels&section="+view)} aria-label="سطح‌ها">
             <Icon name="rank" />
-          </button>
+          </a>
         </>
       )}
     </header>

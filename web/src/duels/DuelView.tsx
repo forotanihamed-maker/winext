@@ -3,19 +3,18 @@ import { accountApi, RequestError } from "../account/api";
 import { Icon } from "../components/Icon";
 import "./duels.css";
 import { RoundClock } from "./RoundClock";
+import { duelMoves as moves, duelOptions, duelQuery, roomCode as uuid, type DuelMove as Move } from "./links";
 
 const art = import.meta.glob<string>("../../../mobile/assets/duels/*.webp", {eager:true,import:"default",query:"?url"});
 const image = (name:string) => art["../../../mobile/assets/duels/"+name+".webp"];
-const moves = {push_up:"شنا سوئدی",plank:"پلانک",squat:"اسکات"} as const;
-type Move = keyof typeof moves;
 const keys = Object.keys(moves) as Move[];
 const fa = (n:number) => n.toLocaleString("fa-IR");
 type Room = {id:string;exercise:Move;hostName?:string;roundCount:number;roundSeconds:number;
   scheduledAt:string|null;listed:boolean;status:"waiting"|"paired"|"finished"|"cancelled"|"expired";seat:"host"|"guest"|null};
 type Lobby = {mine:Room[];open:Room[]};
-const lobbyUrl = "?view=duels";
+const fromProgress = new URLSearchParams(location.search).get("from")==="progress";
+const lobbyUrl = "?view=duels"+(fromProgress?"&from=progress":"");
 const roomUrl = (id:string) => lobbyUrl+"&room="+encodeURIComponent(id);
-const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const statuses = {waiting:"در انتظار حریف",paired:"هر دو جایگاه تکمیل شد",expired:"مهلت پذیرش تمام شد",cancelled:"لغو شد",finished:"پایان‌یافته"};
 const startTime = (r:Room) => r.scheduledAt ? new Date(r.scheduledAt).toLocaleString("fa-IR",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}) : "پس از پیوستن حریف";
 
@@ -23,8 +22,9 @@ export default function DuelView() {
   const params = new URLSearchParams(location.search);
   const roomId = params.get("room"), creating = !roomId && params.get("new")==="1";
   const [rooms,setRooms]=useState<Lobby>(), [room,setRoom]=useState<Room>();
-  const [filter,setFilter]=useState(""), [move,setMove]=useState<Move>("push_up"), [rounds,setRounds]=useState(1);
-  const [time,setTime]=useState(""), [listed,setListed]=useState(true), [invite,setInvite]=useState("");
+  const initial=duelOptions(params);
+  const [filter,setFilter]=useState(""), [move,setMove]=useState<Move>(initial.move), [rounds,setRounds]=useState(initial.rounds);
+  const [time,setTime]=useState(initial.time), [listed,setListed]=useState(true), [invite,setInvite]=useState("");
   const [error,setError]=useState(""), [busy,setBusy]=useState(false), [refresh,setRefresh]=useState(0);
   const [needsLogin,setNeedsLogin]=useState(false), [copied,setCopied]=useState(false);
   const pending=useRef<{signature:string;id:string;scheduledAt:string|null} | null>(null);
@@ -78,8 +78,8 @@ export default function DuelView() {
     <h2>{moves[r.exercise]}</h2><p>{r.hostName || "ورزشکار وینکست"} · {fa(r.roundCount)} راند</p>
     <p>زمان شروع · {startTime(r)}</p>{r.seat && <small>{statuses[r.status]}</small>}<a href={roomUrl(r.id)}>{r.seat?"ورود به اتاق": "مشاهده و پذیرش"}</a></article>;
   return <main className={creating ? "duel-page duel-create" : "duel-page"} dir="rtl"><div className="duel-shell">
-    <nav><a href={roomId||creating?lobbyUrl:"./"}>بازگشت</a><b lang="en" dir="ltr">WIN<span>EXT</span>.app</b></nav>
-    {error && <div role="alert">{error} {needsLogin?<a href={"?view=account&next=duels"+(roomId && uuid.test(roomId)?"&room="+roomId:"")}>ورود به حساب</a>:<button onClick={()=>setRefresh(v=>v+1)}>تلاش دوباره</button>}</div>}
+    <nav><a href={roomId||creating?lobbyUrl:fromProgress?"?view=progress&tab=duel":"./"}>بازگشت</a><b lang="en" dir="ltr">WIN<span>EXT</span>.app</b></nav>
+    {error && <div role="alert">{error} {needsLogin?<a href={"?view=account&next=duels"+duelQuery(params)}>ورود به حساب</a>:<button onClick={()=>setRefresh(v=>v+1)}>تلاش دوباره</button>}</div>}
     {creating ? <form className="duel-form" onSubmit={e=>{e.preventDefault();void act(create);}}>
       <h1><Icon name="duel"/> دوئل</h1><p>با دوستت رقابت کن!</p><img className="duel-hero" src={image("arena")} alt=""/>
       <fieldset><legend>حرکت مورد نظر را انتخاب کن</legend><div className="duel-options">{keys.map(k=><button type="button" key={k} aria-pressed={move===k} onClick={()=>setMove(k)}><img src={image(k)} alt=""/>{moves[k]}</button>)}</div></fieldset>

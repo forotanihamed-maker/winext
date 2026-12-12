@@ -30,6 +30,9 @@ public final class PracticeActivity extends Activity {
     private GeolocationPermissions.Callback locationPrompt;
     private String locationOrigin;
     private boolean sport;
+    private boolean progress;
+    private String medalAsset;
+    private static final int EXPORT_MEDAL = 85;
     private boolean help;
     private ProfileActions profile;
     private WebView web;
@@ -40,19 +43,20 @@ public final class PracticeActivity extends Activity {
         String helpSection = getIntent().getStringExtra("help");
         help = "tutorial".equals(helpSection) || "about".equals(helpSection);
         boolean sampleAccount = getIntent().getBooleanExtra("sampleAccount", false);
+        progress = getIntent().getBooleanExtra("progress", false);
         sport = !help && !sampleAccount && getIntent().getBooleanExtra("sport", false);
         web = new WebView(this);
-        if (sampleAccount) {
+        if (sampleAccount || progress) {
             showProfileContent();
         } else {
             setContentView(web);
         }
         web.getSettings().setJavaScriptEnabled(true);
-        web.getSettings().setDomStorageEnabled(sport || sampleAccount);
+        web.getSettings().setDomStorageEnabled(sport || sampleAccount || progress);
         web.getSettings().setGeolocationEnabled(sport);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
-        if (sampleAccount) {
+        if (sampleAccount || progress) {
             profile = new ProfileActions(this);
             web.addJavascriptInterface(profile, "WinextInvite");
         }
@@ -61,8 +65,33 @@ public final class PracticeActivity extends Activity {
                 Uri uri = req.getUrl();
                 if (!req.isForMainFrame() || !localOrigin(uri)) return true;
                 if ("/".equals(uri.getPath())) finish();
+                if (progress && "GET".equals(req.getMethod())) {
+                    if ("/progress.html".equals(uri.getPath())) return false;
+                    if ("/save-medal".equals(uri.getPath())) {
+                        String file = uri.getQueryParameter("asset");
+                        if (file != null && file.matches("/assets/medal-1-[A-Za-z0-9_-]+[.]webp") && medalAsset == null) {
+                            try {
+                                startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("image/webp")
+                                    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "WINEXT-medal.webp"), EXPORT_MEDAL);
+                                medalAsset = "practice" + file;
+                            } catch (android.content.ActivityNotFoundException e) { showNotice("ذخیرهٔ فایل در دسترس نیست."); }
+                        }
+                    }
+                    if ("/native-duels".equals(uri.getPath())) {
+                        setResult(RESULT_OK, new Intent().putExtra("progressAction", uri.getEncodedQuery()));
+                        finish();
+                    }
+                    if ("/native-coach".equals(uri.getPath())) {
+                        String member = uri.getQueryParameter("member");
+                        if (member != null && member.matches("(?i)[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")) {
+                            setResult(RESULT_OK, new Intent().putExtra("progressAction", "coachMember=" + member));
+                            finish();
+                        }
+                    }
+                }
                 if (sport && "/sports.html".equals(uri.getPath()) && "GET".equals(req.getMethod())) return false;
-                if (sport && "/practice.html".equals(uri.getPath())) startActivity(new Intent(PracticeActivity.this, PracticeActivity.class));
+                if ((sport || progress) && "/practice.html".equals(uri.getPath())) startActivity(new Intent(PracticeActivity.this, PracticeActivity.class)
+                    .putExtra("exercise", uri.getQueryParameter("exercise")));
                 return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
@@ -82,7 +111,8 @@ public final class PracticeActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> callback,
                                                         FileChooserParams params) {
                 if (profile == null) return false;
-                profile.pickPhoto(callback);
+                boolean video = progress && Arrays.asList(params.getAcceptTypes()).contains("video/*");
+                profile.pickMedia(callback, video);
                 return true;
             }
             @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
@@ -110,7 +140,10 @@ public final class PracticeActivity extends Activity {
                 if (request == pending) pending = null;
             }
         });
-        String page = sampleAccount ? "/profile.html" : help ? "/help.html?help=" + helpSection : sport ? "/sports.html" : "/practice.html";
+        String page = progress ? "/progress.html" : sampleAccount ? "/profile.html" : help ? "/help.html?help=" + helpSection : sport ? "/sports.html" : "/practice.html";
+        String exercise = getIntent().getStringExtra("exercise");
+        if (page.equals("/practice.html") && ("plank".equals(exercise) || "squat".equals(exercise) || "pushup".equals(exercise)))
+            page += "?exercise=" + exercise;
         web.loadUrl(ORIGIN + page);
     }
     private void showProfileContent() {
@@ -135,8 +168,23 @@ public final class PracticeActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == EXPORT_MEDAL && medalAsset != null) {
+            final String asset = medalAsset;
+            medalAsset = null;
+            final Uri target = data == null ? null : data.getData();
+            if (resultCode != RESULT_OK || target == null || !"content".equals(target.getScheme())) return;
+            new Thread(() -> {
+                try (java.io.InputStream in = getAssets().open(asset); java.io.OutputStream out = getContentResolver().openOutputStream(target)) {
+                    if (out == null) throw new IOException();
+                    byte[] buf = new byte[8192];
+                    for (int n; (n = in.read(buf)) != -1;) out.write(buf, 0, n);
+                } catch (IOException | SecurityException e) { runOnUiThread(() -> showNotice("ذخیرهٔ نشان ممکن نشد.")); }
+            }).start();
+            return;
+        }
         if (profile != null) profile.onResult(requestCode, resultCode, data);
     }
+    private void showNotice(String message) { android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_SHORT).show(); }
     private boolean hasLocation() {
         return checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
             || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;

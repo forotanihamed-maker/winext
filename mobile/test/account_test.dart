@@ -38,6 +38,7 @@ void main() {
     String? token;
     var practiceOpened = false;
     var sportEntries = 0;
+    var progressEntries = 0;
     var sampleAccountEntries = 0;
     final helpSections = <String>[];
     const channel = MethodChannel('ir.winext/account');
@@ -47,6 +48,7 @@ void main() {
             case 'openHelp': helpSections.add(call.arguments as String); return null;
             case 'openSampleAccount': sampleAccountEntries++; return null;
             case 'openSport': sportEntries++; return null;
+            case 'openProgress': progressEntries++; return null;
             case 'openPractice':
               practiceOpened = true;
               return null;
@@ -76,6 +78,8 @@ void main() {
     expect(sampleAccountEntries, 1);
     await tap('ورزش بدون ورود');
     expect(sportEntries, 1);
+    await tap('پیشرفت بدون ورود');
+    expect(progressEntries, 1);
     await tap('آموزش برنامه');
     await tap('درباره ما و قوانین');
     expect(helpSections, ['tutorial', 'about']);
