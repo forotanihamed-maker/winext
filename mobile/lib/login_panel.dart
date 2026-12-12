@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'birth_field.dart';
+import 'account_api.dart' show asciiDigits;
 
 enum LoginStep { phone, code, profile }
 
@@ -34,7 +35,7 @@ class LoginPanel extends StatefulWidget {
   final String photo, formattedPhone;
   final DateTime? resendAt;
   final bool busy;
-  final VoidCallback submit, resend, changePhone, pickPhoto, skip, openSport, openSampleAccount;
+  final VoidCallback submit, resend, changePhone, pickPhoto, skip, openSport, openSampleAccount, enterDemo;
   final VoidCallback? openProgress;
   const LoginPanel({
     super.key,
@@ -56,6 +57,7 @@ class LoginPanel extends StatefulWidget {
     required this.openSport,
     this.openProgress,
     required this.openSampleAccount,
+    required this.enterDemo,
     required this.openHelp,
   });
   @override
@@ -63,6 +65,38 @@ class LoginPanel extends StatefulWidget {
 }
 
 class _LoginPanelState extends State<LoginPanel> {
+  Future<void> showDemoLogin() async {
+    var code = '';
+    var invalid = false;
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(builder: (context, update) {
+        void verify() {
+          if (asciiDigits(code.trim()) == '1234') {
+            Navigator.pop(context, true);
+          } else {
+            update(() => invalid = true);
+          }
+        }
+        return AlertDialog(
+          title: const Text('ورود آزمایشی'),
+          content: TextField(
+            autofocus: true, keyboardType: TextInputType.number, textDirection: TextDirection.ltr,
+            decoration: InputDecoration(labelText: 'کد آزمایشی', helperText: 'برای ورود، کد ۱۲۳۴ را وارد کنید.',
+              errorText: invalid ? 'کد آزمایشی درست نیست.' : null),
+            onChanged: (value) { code = value; if (invalid) update(() => invalid = false); },
+            onSubmitted: (_) => verify(),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('بازگشت')),
+            FilledButton(onPressed: verify, child: const Text('ورود')),
+          ],
+        );
+      }),
+    );
+    if (mounted && accepted == true) widget.enterDemo();
+  }
+
   Timer? timer;
   int get seconds {
     final ms = widget.resendAt?.difference(DateTime.now()).inMilliseconds ?? 0;
@@ -460,6 +494,7 @@ class _LoginPanelState extends State<LoginPanel> {
                       ),
                       const SizedBox(height: 12),
                       if (step == LoginStep.phone) ...[
+                        TextButton(onPressed: widget.busy ? null : showDemoLogin, child: const Text('ورود آزمایشی با کد ۱۲۳۴')),
                         TextButton(onPressed: widget.busy ? null : widget.openSport, child: const Text('ورزش بدون ورود')),
                         if (widget.openProgress != null)
                           TextButton(onPressed: widget.busy ? null : widget.openProgress, child: const Text('پیشرفت بدون ورود')),

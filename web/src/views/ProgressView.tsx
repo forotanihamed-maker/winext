@@ -9,6 +9,8 @@ import { openProfileMenu } from "../profile/navigation";
 import { Browse, CreateMenu } from "../progress/Browse";
 import { ChallengeEditor, SessionEditor } from "../progress/ChallengeEditor";
 import { ChallengeDay, Coach, Intro } from "../progress/ChallengePages";
+import { FocusDay } from "../progress/FocusDay";
+import { DayRecords } from "../progress/GrowthCard";
 import { DuelNew, DuelPrepare, DuelSpectator } from "../progress/DuelPages";
 import { Honors, Levels, Membership, Professionals, Product } from "../progress/Professionals";
 import { backTo, embedded, useHubRoute } from "../progress/navigation";
@@ -17,6 +19,8 @@ import { HubLink, Panel } from "../progress/ui";
 import { useProgressData } from "../progress/storage";
 import type { Challenge } from "../progress/model";
 import "../progress/progress.css";
+import "../progress/daily-program.css";
+import "../progress/membership.css";
 
 export function ProgressView({ ctx }: ViewProps) {
   const route = useHubRoute(),
@@ -49,11 +53,19 @@ export function ProgressView({ ctx }: ViewProps) {
   const { screen, item, tab } = route,
     challenge = rows.find((x): x is Challenge => x.key === item && x.type === "challenge");
   const home = embedded() ? "/" : "./",
-    full = ["pros", "levels", "day", "coach", "honors"].includes(screen);
+    full = ["pros", "levels", "day", "coach", "honors", "growth-log", "souvenir", "membership"].includes(screen);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [full, screen, item, route.day, route.section]);
   const fallback = () => {
+    if (!history.state?.winextHub && screen === "day" && item === "focus") {
+      ctx.go(href(route.section === "calm" ? "calm" : "mind"));
+      return;
+    }
+    if (!history.state?.winextHub && screen === "membership" && route.section === "home") {
+      ctx.go(href("home"));
+      return;
+    }
     if (screen === "levels" && route.section === "home") {
       ctx.go(href("home"));
       return;
@@ -68,13 +80,15 @@ export function ProgressView({ ctx }: ViewProps) {
   if (screen === "pros") body = <Professionals />;
   else if (screen === "levels") body = <Levels />;
   else if (screen === "honors") body = <Honors />;
-  else if (screen === "day" || screen === "coach") {
+  else if (screen === "membership") body = <Membership />;
+  else if (item === "focus" && ["day","souvenir","growth-log"].includes(screen)) body = <FocusDay key={route.section + ":" + route.day} />;
+  else if (["day","coach","souvenir","growth-log"].includes(screen)) {
     const knownSample = item === "morning" || item === "domino";
     if (!knownSample && !ready) body = <p role="status">{error || "در حال خواندن چالش…"}</p>;
     else if (!knownSample && !challenge) body = <p className="ph-empty">این چالش روی این دستگاه پیدا نشد.</p>;
     else
       body =
-        screen === "day" ? (
+        screen !== "coach" ? (
           <ChallengeDay key={item + ":" + route.day} challenge={challenge} />
         ) : (
           <Coach key={item} challenge={challenge} />
@@ -117,11 +131,11 @@ export function ProgressView({ ctx }: ViewProps) {
   else if (screen === "match" || screen === "history" || screen === "discuss")
     dialog = <DuelSpectator key={item} />;
   else if (screen === "product") dialog = <Product />;
-  else if (screen === "membership") dialog = <Membership />;
+  else if (screen === "souvenir" || screen === "growth-log") dialog = <DayRecords />;
   return (
     <Hub.Provider value={{ route, rows, ready, notice, run }}>
       <main dir="rtl" className="ph-root" data-primary={screen === "browse" || undefined}>
-        <div className="ph-wrap" data-screen={screen}>
+        <div className="ph-wrap" data-screen={screen === "souvenir" || screen === "growth-log" ? "day" : screen}>
           {screen === "levels" ? <AppHeader ctx={ctx} onBack={fallback}/> : <header className="ph-head" dir="ltr">
             <button
               type="button"
@@ -160,7 +174,7 @@ export function ProgressView({ ctx }: ViewProps) {
               </div>,
               document.querySelector(".ph-dialog[open]") ?? document.body
             )}
-          {screen === "browse" && <Dock view="progress" link={ctx.link}/>}
+          {(screen === "browse" || screen === "membership") && <Dock view="progress" link={ctx.link}/>}
         </div>
       </main>
     </Hub.Provider>

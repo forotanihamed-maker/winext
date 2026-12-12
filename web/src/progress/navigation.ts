@@ -21,6 +21,8 @@ export const screens = [
   "discuss",
   "pros",
   "honors",
+  "growth-log",
+  "souvenir",
   "levels",
 ] as const;
 export type Screen = (typeof screens)[number];

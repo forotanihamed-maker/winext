@@ -31,6 +31,25 @@ class FakeApi extends AccountApi {
 }
 
 void main() {
+  testWidgets('a local demo accepts Persian 1234 without requesting OTP or writing a session', (tester) async {
+    const channel = MethodChannel('ir.winext/account');
+    final calls = <MethodCall>[];
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async { calls.add(call); return null; });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(MaterialApp(home: AccountHome(accountApi: FakeApi())));
+    await tester.pumpAndSettle();
+    final demo = find.text('ورود آزمایشی با کد ۱۲۳۴');
+    await tester.ensureVisible(demo); await tester.tap(demo); await tester.pumpAndSettle();
+    final modal = find.byType(AlertDialog);
+    final input = find.descendant(of: modal, matching:find.byType(TextField));
+    await tester.enterText(input,'۱۲۳۵'); await tester.tap(find.text('ورود')); await tester.pumpAndSettle();
+    expect(find.text('کد آزمایشی درست نیست.'),findsOneWidget);
+    await tester.enterText(input,'۱۲۳۴'); await tester.tap(find.text('ورود')); await tester.pumpAndSettle();
+    expect(find.text('حساب آزمایشی'),findsOneWidget);
+    expect(calls.map((c)=>c.method),['readSession','openProgress']);
+    expect(calls.last.arguments,'demoHome');
+  });
   testWidgets('OTP, profile, sample challenge and restored session', (
     tester,
   ) async {
@@ -39,6 +58,7 @@ void main() {
     var practiceOpened = false;
     var sportEntries = 0;
     var progressEntries = 0;
+    Object? progressEntry;
     var sampleAccountEntries = 0;
     final helpSections = <String>[];
     const channel = MethodChannel('ir.winext/account');
@@ -48,7 +68,7 @@ void main() {
             case 'openHelp': helpSections.add(call.arguments as String); return null;
             case 'openSampleAccount': sampleAccountEntries++; return null;
             case 'openSport': sportEntries++; return null;
-            case 'openProgress': progressEntries++; return null;
+            case 'openProgress': progressEntries++; progressEntry = call.arguments; return null;
             case 'openPractice':
               practiceOpened = true;
               return null;
@@ -111,9 +131,7 @@ void main() {
     await tap('تمرین با دوربین');
     expect(practiceOpened, isTrue);
     await tap('مشاهدهٔ چالش نمونه');
-    expect(find.text('روز اول'), findsOneWidget);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    expect(progressEntry, 'morning');
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();

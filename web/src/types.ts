@@ -7,7 +7,6 @@ export type SheetName =
   | "premium"
   | "levels"
   | "notifications"
-  | "focus"
   | "personal"
   | "reports"
   | "domino"

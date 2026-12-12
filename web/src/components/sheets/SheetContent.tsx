@@ -3,29 +3,11 @@ import type { Ctx, SheetName } from "../../types";
 import { TimerSheet } from "./TimerSheet";
 
 export function SheetContent({ name, ctx }: { name: Exclude<SheetName, "menu">; ctx: Ctx }) {
-  const { state, solo, view, save, closeSheet, announce } = ctx;
+  const { state, solo, view } = ctx;
 
   switch (name) {
     case "notifications":
       return <p>هنوز پیامی برای نمایش وجود ندارد.</p>;
-    case "focus":
-      return (
-        <>
-          <p>یک تمرین کوتاه در هر روز، از توجه به تنفس تا تمرکز بر یک کار مشخص.</p>
-          <ol className="sheet-list">
-            <li>هفتهٔ اول · توجه به تنفس</li>
-            <li>هفتهٔ دوم · تمرکز بر یک کار</li>
-            <li>هفتهٔ سوم · ساختن عادت روزانه</li>
-          </ol>
-          <button className="primary-button" type="button" onClick={() => {
-            save("focusJoined", !state.focusJoined);
-            closeSheet();
-            announce(state.focusJoined ? "دنبال‌کردن برنامه لغو شد." : "برنامه به فهرست شما اضافه شد.");
-          }}>
-            {state.focusJoined ? "لغو دنبال‌کردن" : "دنبال‌کردن برنامه"}
-          </button>
-        </>
-      );
     case "history":
       return <>
         {solo.journal.history.length ? <ol className="sheet-list">{solo.journal.history.slice().reverse().map(entry =>

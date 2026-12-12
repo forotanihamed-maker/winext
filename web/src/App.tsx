@@ -90,7 +90,9 @@ export default function App() {
         history.replaceState(null, "", next);
       } else {
         const fromActivities = current === "activities" && destination === "personal";
-        history.pushState(fromActivities ? { winnerParent: true } : null, "", next);
+        const entryState = fromActivities ? { winnerParent: true }
+          : destination === "progress" && current !== "progress" ? { winextHub: true } : null;
+        history.pushState(entryState, "", next);
       }
     }
     pageUrl.current = underlyingPage();
@@ -180,12 +182,11 @@ export default function App() {
 
   const guestPlanner = view === "activities" || view === "personal" || view === "routines";
   const runningView = view === "run" || view === "run-week" || view === "yoyo";
-  const offlineView = view === "goals" || view === "home" || view === "progress" || guestPlanner || runningView;
   useEffect(() => {
-    if (offlineView && !location.pathname.endsWith("/progress.html") && import.meta.env.PROD && "serviceWorker" in navigator) {
+    if (!location.pathname.endsWith("/progress.html") && import.meta.env.PROD && "serviceWorker" in navigator) {
       void navigator.serviceWorker.register("./planner-sw.js").catch(() => { /* Online use and IndexedDB remain available. */ });
     }
-  }, [offlineView]);
+  }, []);
 
   if (view === "progress") return <Suspense fallback={<main dir="rtl" role="status">در حال باز کردن پیشرفت…</main>}><ProgressView ctx={ctx}/><Sheet name={sheet} ctx={ctx}/></Suspense>;
   if (view === "goals") return <><GoalsView ctx={ctx}/><Sheet name={sheet} ctx={ctx}/></>;

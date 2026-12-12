@@ -1,0 +1,32 @@
+.ph-wrap[data-screen=membership] { max-width:790px; padding-bottom:calc(var(--primary-inset) + 16px); }
+.membership-page { color:#f6fafc; }
+.membership-hero { position:relative; isolation:isolate; display:grid; align-items:center; min-height:clamp(95px,26cqw,190px); overflow:hidden; background:radial-gradient(at 85% 50%,#083958,transparent 60%),#020819; }
+.membership-hero > div { width:57%; text-align:center; margin-right:auto; padding:3%; }
+.membership-hero img { position:absolute; inset:0 0 0 auto; height:100%; width:51%; object-fit:cover; object-position:50% 30%; z-index:-1; mask-image:linear-gradient(90deg,transparent,#000 22%); }
+.membership-hero h2 { display:inline-flex; align-items:center; gap:.5em; border:1px solid #326aa7; padding:.2em .8em; border-radius:30px; background:#020c1bbf; font-size:clamp(18px,4.6cqw,34px); }
+.membership-hero h2 svg { color:#ffe145; }
+.membership-hero p { padding-block-start:.5em; color:#dfe9ff; font-size:clamp(12px,2.9cqw,20px); }
+.growth-offer { background:radial-gradient(at 20% 80%,#08337e,transparent 60%),url("../assets/progress/level-stars.webp") center/cover; }
+.growth-offer > div { width:min(80%,520px); }
+.growth-offer p { color:#d4fc47; font-weight:800; }
+.membership-list { display:grid; gap:clamp(12px,3.1cqw,24px); }
+.membership-tier { --edge:#3896e9; --glow:#117aff66; display:grid; direction:ltr; grid-template-columns:1.1fr 1fr; position:relative; border:1px solid var(--edge); border-radius:clamp(14px,3.3cqw,24px); padding:3.2% 2.4%; background:linear-gradient(110deg,#020b19,#031123 68%,#041833); box-shadow:inset 0 0 10px var(--glow),0 0 9px var(--glow); }
+.tier-plus { --edge:#8cdf4b; --glow:#55dd3a55; border-right-color:#45beff; background:radial-gradient(at 0% 0%,#27551499,transparent 42%),linear-gradient(120deg,#03151c,#031023 75%,#05283b); padding-top:5%; }
+.tier-free { --edge:#9c65e5; --glow:#8744e066; background:linear-gradient(120deg,#16102e,#05091c 58%,#12092e); }
+.tier-summary,.tier-detail { min-width:0; text-align:center; direction:rtl; padding-inline:5%; display:grid; align-content:center; gap:.4em; }
+.tier-detail { border-left:1px solid #3a5a72; }
+.tier-name { display:flex; flex-direction:row-reverse; align-items:center; justify-content:center; gap:6%; }
+.tier-name h3 { font-size:clamp(15px,3.9cqw,29px); }
+.tier-name svg { --icon-size:clamp(35px,10.8cqw,76px); width:var(--icon-size); height:var(--icon-size); flex:none; color:#1de1ff; filter:drop-shadow(0 0 4px #158dff88); }
+.tier-free .tier-name svg { color:#bf78fc; }
+.tier-summary p,.tier-detail li { font-size:clamp(10px,2.5cqw,18px); line-height:1.7; }
+.tier-price { color:#dfef58; font-size:clamp(15px,4cqw,30px); }
+.tier-offer { position:absolute; top:0; left:5%; color:#172600; background:#b9eb36; font-size:clamp(10px,2.5cqw,17px); border-radius:0 0 .65em .65em; padding:0 .7em; }
+.tier-detail ul { margin:0; list-style:none; padding:0; }
+.tier-detail li { display:flex; flex-direction:row-reverse; align-items:center; gap:7px; text-align:right; }
+.tier-detail li svg { flex:none; color:#4bcdfa; }
+.tier-action { display:flex; align-items:center; justify-content:center; gap:.3em; min-height:40px; margin-top:.4em; font-size:clamp(12px,2.8cqw,21px); font-weight:750; border:1px solid var(--edge); border-radius:10px; background:linear-gradient(#164571,#031225); box-shadow:inset 0 0 8px var(--glow); }
+.tier-plus .tier-action { color:#102300; background:linear-gradient(#efff74,#98dc15); }
+.tier-free .tier-action { background:linear-gradient(#432666,#1c103c); }
+.tier-selection { grid-column:1/-1; margin:.7em 2% 0; text-align:right; direction:rtl; color:#d3f0b5; font-size:.86em; }
+

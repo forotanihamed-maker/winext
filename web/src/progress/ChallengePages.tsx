@@ -1,4 +1,5 @@
 import { DayStrip } from "./DayStrip";
+import { GrowthCard } from "./GrowthCard";
 import { useState } from "react";
 import { Icon } from "../components/Icon";
 import { ProfileLink } from "../profile/ProfileLink";
@@ -92,7 +93,7 @@ export function Intro() {
     );
   const sample = card.id === "morning";
   return (
-    <Panel title="معرفی چالش">
+    <Panel title="معرفی چالش" close={embedded() && route.section === "sport" ? () => location.assign("/") : undefined}>
       <button
         className="ph-film"
         aria-label="راهنمای چالش"
@@ -230,25 +231,10 @@ export function ChallengeDay({ challenge }: { challenge?: Challenge }) {
   return (
     <div className="ph-scenic">
       <section className="ph-scenic-shell">
-        {item === "morning" && route.section === "mind" && (
-          <section className="ph-glass ph-mind-card">
-            <h3>
-              <Icon name="growth" />
-              رشد ذهنی
-            </h3>
-            <div className="ph-day-links">
-              <HubLink to={{ screen: "honors", item, section: "performance" }}>
-                <Icon name="camera" /> عکس یادگاری
-              </HubLink>
-              <HubLink to={{ ...route, section: "" }}>
-                <Icon name="people" /> چالش‌ها
-              </HubLink>
-            </div>
-          </section>
-        )}
-        <header className="ph-day-head">
-          <img src={logo.url ?? (personal ? training : clubArt)} alt="لوگوی چالش" />
-          <div>
+        <header className={"ph-day-head" + (item === "morning" && route.section === "mind" ? " with-growth" : "")}>
+          {item === "morning" && route.section === "mind" ? <GrowthCard /> :
+            <img src={logo.url ?? (personal ? training : card?.art ?? clubArt)} alt="لوگوی چالش" />}
+          <div className="ph-day-heading">
             <small>{personal ? "خصوصی" : challenge ? "پیش‌نویس این دستگاه" : "چالش نمونه"}</small>
             <h2>{title}</h2>
             <p>{personal ? challenge?.rules : "هر روز برای ساختن نسخهٔ بهتر خودت"}</p>
@@ -351,7 +337,7 @@ export function ChallengeDay({ challenge }: { challenge?: Challenge }) {
           </section>
         ) : (
           <section className="ph-glass">
-            <h3>آموزش روز {fa(day)}</h3>
+            <h3 className="ph-lesson-title"><Icon name="play" />آموزش روز {fa(day)}</h3>
             <button
               className="ph-training"
               aria-expanded={lessonOpen}
@@ -359,9 +345,9 @@ export function ChallengeDay({ challenge }: { challenge?: Challenge }) {
             >
               <img src={training} alt="" />
               <span>
-                {session?.title || "حرکت و تمرین امروز"}
+                {session?.title || (item === "morning" && day === 1 ? "حرکت اصلی امروز: شنا سوئدی" : "حرکت و تمرین امروز")}
                 <br />
-                <small>مشاهدهٔ آموزش</small>
+                <small>{item === "morning" && day === 1 ? "۳ ست، هر ست ۱۰ تکرار" : "مشاهدهٔ آموزش"}</small>
               </span>
               <Icon name="play" />
             </button>
@@ -391,11 +377,14 @@ export function ChallengeDay({ challenge }: { challenge?: Challenge }) {
             {reportTargets.map((r) => (
               <button
                 key={r.id}
+                aria-label={r.name}
+                data-format={r.format}
                 aria-pressed={slot === r.id}
                 onClick={() => setSlot(slot === r.id ? "" : r.id)}
               >
-                <Icon name={r.format === "video" ? "camera" : "picture"} />
-                {r.name}
+                <Icon name={r.format === "video" ? "weights" : "learn"} />
+                <span>{r.name}</span>
+                <small className="ph-report-action">{r.format === "video" ? "ارسال ویدئو" : "ارسال عکس"}</small>
                 {rows.some((x) => x.key === r.id) && <Icon name="check" />}
               </button>
             ))}

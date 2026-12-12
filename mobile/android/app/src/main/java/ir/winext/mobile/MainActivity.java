@@ -87,7 +87,10 @@ public class MainActivity extends FlutterActivity {
                     switch (call.method) {
                         case "openProgress":
                             if (progressResult != null) { result.error("busy", "Progress open", null); break; }
-                            startActivityForResult(new Intent(this, PracticeActivity.class).putExtra("progress", true), OPEN_PROGRESS);
+                            Intent progressPage = new Intent(this, PracticeActivity.class).putExtra("progress", true);
+                            if ("morning".equals(call.arguments) || "demoHome".equals(call.arguments))
+                                progressPage.putExtra("progressEntry", (String) call.arguments);
+                            startActivityForResult(progressPage, OPEN_PROGRESS);
                             progressResult = result;
                             break;
                         case "openSampleAccount":

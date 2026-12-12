@@ -94,6 +94,12 @@ public final class PracticeActivity extends Activity {
                     }
                 }
                 if (sport && "/sports.html".equals(uri.getPath()) && "GET".equals(req.getMethod())) return false;
+                if (sport && "GET".equals(req.getMethod()) && "/progress.html".equals(uri.getPath())
+                        && "intro".equals(uri.getQueryParameter("screen")) && "domino".equals(uri.getQueryParameter("item"))) {
+                    startActivity(new Intent(PracticeActivity.this, PracticeActivity.class)
+                        .putExtra("progress", true).putExtra("dominoIntro", true));
+                    return true;
+                }
                 if ((sport || progress) && "/practice.html".equals(uri.getPath())) startActivity(new Intent(PracticeActivity.this, PracticeActivity.class)
                     .putExtra("exercise", uri.getQueryParameter("exercise")));
                 return true;
@@ -146,6 +152,9 @@ public final class PracticeActivity extends Activity {
         });
         String page = progress ? "/progress.html" : sampleAccount ? "/profile.html" : help ? "/help.html?help=" + helpSection : sport ? "/sports.html" : "/practice.html";
         String exercise = getIntent().getStringExtra("exercise");
+        if (progress && getIntent().getBooleanExtra("dominoIntro", false)) page += "?screen=intro&item=domino&section=sport";
+        else if (progress && "morning".equals(getIntent().getStringExtra("progressEntry"))) page += "?screen=day&item=morning";
+        else if (progress && "demoHome".equals(getIntent().getStringExtra("progressEntry"))) page += "?view=home";
         if (page.equals("/practice.html") && ("plank".equals(exercise) || "squat".equals(exercise) || "pushup".equals(exercise)))
             page += "?exercise=" + exercise;
         web.loadUrl(ORIGIN + page);

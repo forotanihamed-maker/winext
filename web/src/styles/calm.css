@@ -58,7 +58,7 @@ body[data-view="calm"] .app-header .icon-button {
   display: flex;
   gap: .12em;
   align-items: center;
-  font-size: clamp(19px, 5.8cqi, 34px);
+  font-size: clamp(21px, 7.3cqi, 48px);
   color: #fff1df;
   font-weight: 850;
   line-height: 1.16;
@@ -669,7 +669,7 @@ body[data-activity="mind"] {
 body[data-activity="mind"] .frame {
   background: linear-gradient(155deg, #06161ef5, #03131bf2 54%, #111c1eea);
 }
-body[data-activity="mind"] .calm-intro h1 { color: #ffe198; }
+body[data-activity="mind"] .calm-intro h1 { color: #ffe198; font-size:clamp(23px,8.75cqi,53px); }
 body[data-activity="mind"] .course-ring {
   --arc: conic-gradient(#ffca62, #ade674 calc(var(--percent) * 1%), #67603d 0, #756744);
 }
@@ -677,7 +677,7 @@ body[data-activity="mind"] .course-ring {
   body[data-view="calm"] .frame { margin-top: 30px; }
   .calm-view { gap: 8px; }
   .calm-hero { padding-inline: 8px; }
-  .calm-intro h1 { font-size: 34px; }
+  .calm-intro h1 { font-size: clamp(32px, 6.8cqi, 52px); }
   .course-ring { width: min(100%, 12.5rem); }
   .metric-strip { padding-block: 9px; }
   .sound-card { width: 82%; justify-self: center; }

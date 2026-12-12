@@ -1,13 +1,21 @@
 export type Activity = "calm" | "mind";
 export const dailyGoal = 5;
 export const durations = [1, 5, 10] as const;
-type Active = { id: string; minutes: number; remainingMs: number; endsAt: number | null };
-type Completed = { id: string; minutes: number; finishedAt: number; day: string };
+type Active = { id: string; minutes: number; remainingMs: number; endsAt: number | null; courseDay?: number };
+type Completed = { id: string; minutes: number; finishedAt: number; day: string; courseDay?: number };
 export type Journal = { active: Active | null; history: Completed[] };
 export type Command =
-  | { kind: "start"; id: string; minutes: number }
+  | { kind: "start"; id: string; minutes: number; courseDay?: number }
   | { kind: "pause" | "resume" | "reset"; id: string };
 export const emptyJournal: Journal = { active: null, history: [] };
+export const focusDays = 21;
+
+export function nextFocusDay(journal: Journal) {
+  if (journal.active?.courseDay) return journal.active.courseDay;
+  const completed = new Set(journal.history.map(session => session.courseDay));
+  for (let day = 1; day < focusDays; day++) if (!completed.has(day)) return day;
+  return focusDays;
+}
 
 export function localDay(date: Date) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].join("-");
@@ -20,14 +28,17 @@ export function remaining(active: Active, now: number) {
 export function transition(journal: Journal, now: number, command?: Command): Journal {
   const active = journal.active;
   if (active && active.endsAt !== null && active.endsAt <= now) {
-    const record = {id:active.id, minutes:active.minutes, finishedAt:active.endsAt, day:localDay(new Date(active.endsAt))};
+    const record = {id:active.id, minutes:active.minutes, finishedAt:active.endsAt, day:localDay(new Date(active.endsAt)),
+      ...(active.courseDay !== undefined && { courseDay:active.courseDay })};
     return {active:null, history:[...journal.history, record]};
   }
   if (!command) return journal;
   if (command.kind === "start") {
     if (active || !durations.some(n => n === command.minutes) || journal.history.some(s => s.id === command.id)) return journal;
+    if (command.courseDay !== undefined && (!Number.isInteger(command.courseDay) || command.courseDay < 1 || command.courseDay > focusDays)) return journal;
     const remainingMs = command.minutes * 60000;
-    return {...journal, active:{id:command.id, minutes:command.minutes, remainingMs, endsAt:now + remainingMs}};
+    return {...journal, active:{id:command.id, minutes:command.minutes, remainingMs, endsAt:now + remainingMs,
+      ...(command.courseDay !== undefined && { courseDay:command.courseDay })}};
   }
   if (!active || active.id !== command.id) return journal;
   if (command.kind === "reset") return {...journal, active:null};

@@ -4,7 +4,7 @@ import { faNumber, faTime } from "../../lib/preview";
 import { durations, remaining } from "../../lib/solo";
 import type { Ctx } from "../../types";
 
-export function TimerSheet({ ctx }: { ctx: Ctx }) {
+export function TimerSheet({ ctx, courseDay, close }: { ctx: Pick<Ctx, "solo" | "view">; courseDay?: number; close?: () => void }) {
   const {solo, view} = ctx;
   const {active,history} = solo.journal;
   const [duration,setDuration] = useState(5);
@@ -20,7 +20,7 @@ export function TimerSheet({ ctx }: { ctx: Ctx }) {
   const completed = !active && history.at(-1);
   if (completed && completed.id === sessionId) return <>
     <p>{faNumber.format(completed.minutes)} دقیقه تمرین در سابقهٔ این دستگاه ثبت شد.</p>
-    <form method="dialog"><button className="primary-button">بازگشت</button></form>
+    {close ? <button className="primary-button" onClick={close}>بازگشت</button> : <form method="dialog"><button className="primary-button">بازگشت</button></form>}
   </>;
   if (!active) return <div className="timer-setup">
     <p>{view === "mind" ? "برای مطالعه یا تمرکز روی یک موضوع، زمان انتخاب کنید." : "زمان تمرین را انتخاب کنید."}</p>
@@ -29,7 +29,7 @@ export function TimerSheet({ ctx }: { ctx: Ctx }) {
     </div>
     <button className="primary-button" onClick={()=>{
       const id = crypto.randomUUID(); setSessionId(id); setNow(Date.now());
-      void solo.sync({kind:"start",minutes:duration,id});
+      void solo.sync({kind:"start",minutes:duration,id,courseDay});
     }}>شروع تمرین</button>
   </div>;
   const left = remaining(active,now);

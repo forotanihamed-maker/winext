@@ -4,12 +4,11 @@ import { PersonalChallenges } from "../progress/PersonalChallenges";
 import { Icon } from "../components/Icon";
 import { faNumber, href } from "../lib/preview";
 import type { ViewProps } from "../types";
-import { commit, dayKey, entries, letters, localDate, shiftDay } from "./planner";
+import { commit, dayKey, entries, letters, localDate } from "./planner";
 import type { Entry, Goal, Reminder, Slot } from "./planner";
 import { GoalEditor, SlotEditor } from "./Editors";
 import { Reminders } from "./Reminders";
 import { Routines } from "./Routines";
-import { jalaliDate } from "../account/calendar";
 import { MonthlyGoals } from "./MonthlyGoals";
 import { WinnerAge } from "./WinnerAge";
 import "./planner.css";
@@ -67,8 +66,6 @@ export function PersonalView({ctx}:ViewProps) {
     const key="slot:"+day+":"+index;
     return records.find((r):r is Slot=>r.kind==="slot"&&r.key===key)??{kind:"slot",key,title:"",minutes:15,time:"",done:false};
   }
-  const date=localDate(day);
-  const dayName=date.toLocaleDateString("fa-IR",{weekday:"long"});
   return <main className={"planner-stage "+(routines?"routine-stage":"drawer-stage")} dir="rtl">
     {!routines && <div className="winner-underlay" aria-hidden="true" inert><OrganizationView ctx={ctx}/></div>}
     <article className={routines?"routine-page":"planner-drawer"}>
@@ -80,10 +77,7 @@ export function PersonalView({ctx}:ViewProps) {
         )}
         <div><h1>{routines?"نظم شخصی":"Winext"}</h1>{routines&&<p>ساختن نسخهٔ بهتر خودت</p>}</div>
       </header>
-      {routines ? <div className="planner-date">
-        <Icon name="user"/><div><strong>{faNumber.format(Number(jalaliDate(new Date(day+"T12:00:00Z")).slice(-2)))}</strong><span className="planner-day-caption" dir="rtl"><span>{dayName}</span>{" "}<span>{date.toLocaleDateString("fa-IR",{month:"long",year:"numeric"})}</span></span></div>
-        <nav aria-label="روز برنامه"><button className="icon-button" aria-label="روز قبل" onClick={()=>selectDay(shiftDay(day,-1))}><Icon name="left"/></button><button onClick={()=>selectDay(null)}>امروز</button><button className="icon-button" aria-label="روز بعد" onClick={()=>selectDay(shiftDay(day,1))}><Icon name="right"/></button></nav>
-      </div> : <WinnerAge today={today}/>}
+      {!routines && <WinnerAge today={today}/>}
       {error&&<p role="alert">{error} <button onClick={()=>void load()}>تلاش دوباره</button></p>}
       {!ready&&!error&&<p role="status">در حال خواندن برنامه…</p>}
       {ready && (routines?<Routines day={day} records={records} future={day>today} save={save}/>:<>

@@ -2,7 +2,8 @@ import { AlarmTime } from "./AlarmTime";
 import { Icon } from "../components/Icon";
 import { useRef, useState } from "react";
 import { faNumber } from "../lib/preview";
-import { sleepMinutes } from "./planner";
+import { localDate, sleepMinutes } from "./planner";
+import heart from "../assets/planner/heart.webp";
 import type { Entry, Routine, SleepTime } from "./planner";
 import type { Save } from "./Editors";
 
@@ -33,7 +34,12 @@ export function Routines({records,day,future,save}:{records:Entry[];day:string;f
       const key="routine:"+day+(morning?":morning":":night");
       const value=records.find((r):r is Routine=>r.kind==="routine"&&r.key===key)??{kind:"routine" as const,key,text:"",done:false};
       return <RoutineCard key={key+value.text} morning={morning} value={value} future={future} save={save}/>;
-    })}</div>
+    })}
+      <div className="routine-heart">
+        <time dateTime={day}>{localDate(day).toLocaleDateString("fa-IR", { day: "numeric", month: "long", year: "numeric" })}</time>
+        <img src={heart} alt="" />
+      </div>
+    </div>
     <section className="sleep-box">
       <header><span aria-hidden="true"><Icon name="moon"/></span><div><h2>تنظیم خواب</h2><p>زمان خواب و بیداری خود را تنظیم کنید</p></div></header>
       <div className="sleep-times">

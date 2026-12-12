@@ -6,7 +6,6 @@ export const SHEET_TITLES: Record<SheetName, string> = {
   premium: "حساب ویژه",
   levels: "سطح‌های وینکست",
   notifications: "صندوق پیام‌ها",
-  focus: "۲۱ روز تمرکز ذهن",
   personal: "نظم شخصی",
   reports: "گزارش تمرین",
   domino: "دومینوی موفقیت",

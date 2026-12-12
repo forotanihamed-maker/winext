@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {emptyJournal,transition,summarize} from "../../web/src/lib/solo.ts";
+import {emptyJournal,transition,summarize,nextFocusDay} from "../../web/src/lib/solo.ts";
 
 test("pause preserves the exact remainder and completion is idempotent", () => {
   const started = transition(emptyJournal,1000,{kind:"start",minutes:1,id:"one"});
@@ -13,6 +13,19 @@ test("pause preserves the exact remainder and completion is idempotent", () => {
   assert.equal(done.history[0].finishedAt,849700);
   assert.equal(transition(done,900000,{kind:"reset",id:"one"}),done);
   assert.equal(transition(done,900000,{kind:"start",minutes:1,id:"one"}),done);
+});
+test("the focus course records only completed course days and resumes the first unfinished day", () => {
+  const start = (j, id, day, at) => transition(j, at, {kind:"start",minutes:1,id,courseDay:day});
+  const old = {active:null, history:[{id:"old", day:"2026-12-1", minutes:5, finishedAt:100}]};
+  assert.equal(nextFocusDay(old),1);
+  for (const invalid of [0,22,1.5]) assert.equal(start(old,"bad",invalid,1000),old);
+  const active = start(old,"course",2,1000);
+  assert.equal(nextFocusDay(active),2);
+  const completed = transition(active,61000);
+  assert.equal(completed.history.at(-1).courseDay,2);
+  assert.equal(nextFocusDay(completed),1);
+  assert.equal(nextFocusDay(transition(start(completed,"first",1,62000),122000)),3);
+  assert.equal(nextFocusDay(transition(active,2000,{kind:"reset",id:"course"})),1);
 });
 test("reset and stale commands give no credit", () => {
   const s = transition(emptyJournal,0,{kind:"start",minutes:5,id:"a"});

@@ -44,7 +44,8 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== scope.origin) return;
-  const guestView = ["home","goals","activities","personal","routines","run","run-week","yoyo","progress"].includes(url.searchParams.get("view") ?? "home");
+  const guestView = ["home","goals","activities","personal","routines","run","run-week","yoyo","progress","mind","calm"].includes(url.searchParams.get("view") ?? "home");
+  const demo = url.searchParams.get("view") === "account" && url.searchParams.get("mode") === "demo";
   const publicHelp = ["tutorial","about"].includes(url.searchParams.get("help"));
   const profilePanel = ["growth","details","public","invite","developers","support"].includes(url.searchParams.get("person")) || url.searchParams.has("invitation");
   const appLaunch = url.pathname === scope.pathname && url.searchParams.get("view") === "account" && url.searchParams.get("launch") === "pwa";
@@ -54,7 +55,7 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => (await (await caches.open(cacheName)).match(shell)) || fetch(event.request))());
   } else if (event.request.mode === "navigate" && appLaunch && !publicHelp) {
     event.respondWith(fetch(event.request).catch(() => Response.redirect(new URL("?view=activities", scope).href)));
-  } else if (shellNavigation && (guestView || publicHelp)) {
+  } else if (shellNavigation && (guestView || publicHelp || demo)) {
     event.respondWith(fetch(event.request).catch(async () => (await (await caches.open(cacheName)).match(shell)) || Response.error()));
   } else if (event.request.mode !== "navigate" && urls.has(url.href)) {
     event.respondWith(staticResponse(event.request, url));

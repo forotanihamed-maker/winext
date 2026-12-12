@@ -8,7 +8,7 @@ body:is([data-view="run"], [data-view="run-week"], [data-view="yoyo"]) { backgro
   background: #28564d url("../assets/running/alpine-lake.webp") center 43% / cover no-repeat;
 }
 .run-glass {
-  width: 72.6%; margin: 0 auto; padding: 2% 2.5% 2.8%; container-type: inline-size;
+  width: 87%; margin: 0 auto; padding: 2% 2.5% 2.8%; container-type: inline-size;
   border: 2px solid #d5f7dfb0; border-radius: 6.1cqi;
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   background: radial-gradient(ellipse at 110% 17%,#f6cf9780,transparent 33%),
@@ -98,8 +98,13 @@ body:is([data-view="run"], [data-view="run-week"], [data-view="yoyo"]) { backgro
   border: 1px solid #c8ecdf8a; border-radius: 50px; padding: .3em .75em; font: 600 2.55cqi/1.2 Arial,sans-serif;
 }
 .run-premium svg { width: 1.15em; height: 1.15em; fill: currentColor; }
-.run-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 24px; margin: 12px auto 0; }
-.run-footer a { padding: .25em .7em; color: white; border-radius: 12px; background: #0b3436d9; font-size: 13px; }
+.sport-menu-panel { position:fixed; inset:0; margin:auto; width:min(85vw,300px); padding:12px; border:1px solid #89e8da; border-radius:20px; background:#0b373d; color:#f0fff8; box-shadow:inset 0 0 16px #91f3ea30,0 12px 38px #03172188; }
+.sport-menu-panel::backdrop { background:#011a2380; }
+.sport-menu-panel :is(a,button) { display:flex; gap:12px; align-items:center; width:100%; min-height:46px; padding:5px 12px; text-align:start; border-radius:10px; }
+.sport-menu-panel :is(a,button):focus-visible { outline:2px solid #a6ffb1; }
+.sport-menu-panel svg,.run-challenge-entry svg { width:1.2em; height:1.2em; }
+.run-challenge-entry { display:inline-flex; align-items:center; justify-self:start; gap:.45em; margin-top:.4em; padding:.3em .9em; border:1px solid #a9f6b3; border-radius:30px; background:linear-gradient(#1a5e45,#052c2b); box-shadow:inset 0 0 6px #9cff9899; font-size:clamp(12px,3.3cqi,20px); }
+.run-promo { padding-top:max(12%,36px); }
 .run-week {
   margin: 3.2cqi auto 4cqi; padding: 2.3cqi; width: 96%; background: #163f4baf;
   border-radius: 5cqi; border: 1px solid #99c9c673; box-shadow: inset 0 0 10px #8bd1c644;
@@ -131,7 +136,7 @@ body:is([data-view="run"], [data-view="run-week"], [data-view="yoyo"]) { backgro
 .run-week + .run-promo { margin-top: 1cqi; }
 @media (max-width: 600px) {
   .run-scene { padding-block-start: max(5.5vw,env(safe-area-inset-top)); padding-block-end: max(12px,env(safe-area-inset-bottom)); }
-  .run-glass { width: 82%; padding: 2.5% 2.6% 3%; }
+  .run-glass { width: 92%; padding: 2.5% 2.6% 3%; }
   .run-week-nav, .run-controls button { font-size: 14px; }
 }
 @media (max-aspect-ratio: 3/5) {
@@ -140,7 +145,7 @@ body:is([data-view="run"], [data-view="run-week"], [data-view="yoyo"]) { backgro
 }
 @media (min-width: 960px) and (orientation: landscape) {
   .run-scene { min-height: 100svh; padding-block: clamp(20px,5vh,48px); }
-  .run-glass { width: min(90%,1080px); max-width:1080px; display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 16px 3%; padding: min(2%,25px) min(3%,35px); border-radius: 32px; }
+  .run-glass { width: min(94%,1140px); display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 16px 3%; padding: min(2%,25px) min(3%,35px); border-radius: 32px; }
   .run-header, .run-week, .run-map, .run-data, .run-promo { container-type: inline-size; }
   .run-header { grid-column: 1/-1; grid-template-columns: 80px 1fr; align-items: center; gap: 18px; direction: ltr; }
   .run-header .run-menu { width: 70px; height: 42px; }

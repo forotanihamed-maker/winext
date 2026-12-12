@@ -196,38 +196,41 @@ export function Levels() {
 }
 export function Membership() {
   const { route } = useHub();
-  return (
-    <Panel title="حساب ویژه" close={route.section === "home" ? () => location.assign("./") : undefined}>
-      <img className="ph-plan-art" src={membershipArt} alt="" />
-      <div className="ph-plans">
-        {[
-          ["ویژه پلاس", "برگزاری چالش عمومی بدون سقف و یادآوری‌های اشتراک", "۱٬۳۶۵٬۰۰۰ تومان برای دو ماه"],
-          [
-            "ویژه پرو",
-            "طراحی دو چالش عمومی در ماه، ساخت دوئل و ورود به چالش عمومی",
-            "۳۶۵٬۰۰۰ تومان برای دو ماه",
-          ],
-          ["حساب عادی", "چالش شخصی و ورود به چالش عمومی با سه دعوت پذیرفته‌شده", "رایگان"],
-        ].map(([name, detail, price]) => (
-          <section className="ph-box" key={name}>
-            <h3>
-              <Icon name="crown" />
-              {name}
-            </h3>
-            <p>{detail}</p>
-            <b>{price}</b>
-            {name === "حساب عادی" && (
-              <ProfileLink section="invite" className="ph-secondary">
-                دعوت دوستان
-              </ProfileLink>
-            )}
-          </section>
-        ))}
-        <p className="ph-note">خرید اشتراک با اتصال درگاه پرداخت فعال می‌شود.</p>
-      </div>
-    </Panel>
-  );
+  const [selected, setSelected] = useState("");
+  const home = route.section === "home";
+  return <section className="membership-page">
+    <header className={"membership-hero " + (home ? "athlete-offer" : "growth-offer")}>
+      {home && <img src={membershipArt} alt="" />}
+      <div><h2><Icon name="crown" />حساب ویژه</h2>
+        <p>{home ? "با اشتراک ویژه به اهداف بزرگ‌تر نزدیک‌تر شو" : "در ۲ ماه به اندازهٔ ۱ سال خودت رشد کن"}</p></div>
+    </header>
+    <div className="membership-list">{membershipPlans.map(plan =>
+      <article key={plan.id} className={"membership-tier tier-" + plan.id}>
+        <div className="tier-summary">
+          {plan.id === "plus" && <span className="tier-offer">★ پیشنهاد ویژه</span>}
+          <div className="tier-name"><Icon name={plan.id === "free" ? "people" : "calendar-check"} /><h3>{plan.name}</h3></div>
+          <p>{plan.term}</p><strong className="tier-price">{plan.price}</strong>
+        </div>
+        <div className="tier-detail"><ul>{plan.features.map(([icon, text]) =>
+          <li key={text}><Icon name={icon} />{text}</li>)}</ul>
+          {plan.id === "free" ? <ProfileLink section="invite" className="tier-action">دعوت دوستان <Icon name="left" /></ProfileLink> :
+            <button type="button" className="tier-action" aria-pressed={selected === plan.id}
+              onClick={() => setSelected(plan.id)}>انتخاب {plan.name} <Icon name="left" /></button>}
+        </div>
+        {selected === plan.id && <p className="tier-selection" role="status">{plan.name} · {plan.price} · دو ماه. خرید پس از اتصال درگاه فعال می‌شود.</p>}
+      </article>
+    )}</div>
+  </section>;
 }
+
+const membershipPlans: {id:string; name:string; term:string; price:string; features:[IconName,string][]}[] = [
+  {id:"plus", name:"اشتراک پلاس", term:"دو ماه عضویت ویژه", price:"۱٬۳۶۵٬۰۰۰ تومان",
+    features:[["crown","برگزاری چالش عمومی بدون سقف ماهانه"],["shield","ورود به چالش‌های عمومی"],["sprint","ساخت دوئل"]]},
+  {id:"pro", name:"اشتراک پرو", term:"دو ماه عضویت ویژه", price:"۳۶۵٬۰۰۰ تومان",
+    features:[["calendar-check","ساخت دو چالش عمومی در ماه"],["shield","ورود به چالش‌های عمومی"],["sprint","ساخت دوئل"]]},
+  {id:"free", name:"اشتراک عادی", term:"ورود به چالش عمومی با سه دعوت پذیرفته‌شده", price:"رایگان",
+    features:[["target","چالش شخصی"],["people","دعوت از دوستان"]]},
+];
 export function Product() {
   const { route } = useHub(),
     product = getCard(route.item || "skin");

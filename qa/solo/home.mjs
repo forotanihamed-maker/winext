@@ -26,6 +26,10 @@ try {
   assert.equal(await page.locator(".dock-link", {hasText:"نظم شخصی"}).getAttribute("href"), "?view=activities");
   assert.equal(await page.locator(".dock-link", {hasText:"پیشرفت"}).getAttribute("href"), "?view=progress");
 
+  const globe = page.getByRole("button", { name: "نمایش مرز نورانی ایران و نام دریاها و تنگهٔ هرمز" });
+  assert.equal(await globe.getAttribute("aria-pressed"), "false");
+  assert.equal(await page.locator(".sea-labels, .iran-halo").count(),0);
+  await globe.click();
   for (const [width, height] of [[1148, 1920], [1900, 1080], [844, 390], [568, 320], [320, 568], [390, 844]]) {
     await page.setViewportSize({ width, height });
     const check = await page.evaluate(async () => {
@@ -53,18 +57,15 @@ try {
   assert.equal(await page.locator(".home-bubble").count(), 4);
   assert.equal(await goals.evaluate(el => el.classList.contains("home-bubble")), true);
   assert.equal(await page.locator(".dock .home-bubble").count(), 3);
-  const globe = page.getByRole("button", { name: "نمایش نام دریاها و تنگهٔ هرمز" });
-  assert.equal(await page.locator(".sea-labels text").count(), 4);
-  await globe.click();
-  assert.equal(await globe.getAttribute("aria-pressed"), "false");
-  assert.equal(await page.locator(".sea-labels").count(), 0);
-  await globe.click();
+  assert.equal(await globe.getAttribute("aria-pressed"), "true");
   assert.equal(await page.locator(".sea-labels text").count(), 4);
   const effects = () => globe.evaluate(button => button.getAnimations({ subtree: true }).map(a => a.animationName));
   const active = await effects();
-  assert.ok(active.includes("globe-horizon") && active.filter(name => name === "globe-spark").length > 1);
+  assert.ok(active.includes("globe-horizon") && active.includes("trace-iran") && active.filter(name => name === "globe-spark").length > 1);
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.deepEqual(await effects(), []);
+  await globe.click();
+  assert.equal(await page.locator(".iran-halo, .sea-labels").count(),0);
 
   await page.getByRole("button", { name: "منو", exact: true }).click();
   const menu = page.getByRole("dialog", { name: "منوی پروفایل" });

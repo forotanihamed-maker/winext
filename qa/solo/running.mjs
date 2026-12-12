@@ -75,6 +75,7 @@ try {
   assert.equal(saved.records.length, 1);
   assert.ok(saved.records[0].elapsedMs >= (paused + 19) * 1000 && saved.records[0].elapsedMs < (paused + 30) * 1000);
   assert.equal(saved.records[0].distanceM, null);
+  await btn(page, "منوی ورزش").click();
   await link(page, "سابقهٔ دویدن").click();
   await page.locator(".run-day[data-trained] button").click();
   assert.equal(await page.getByText("مکان ثبت نشد", { exact: true }).count(), 1);
@@ -88,6 +89,7 @@ try {
   await page.waitForFunction(() => document.querySelectorAll(".run-day").length === 7 && !document.querySelector(".run-day[data-trained]"));
   await btn(page, "هفتهٔ بعد").click();
   await page.locator(".run-day[data-trained]").waitFor();
+  await btn(page, "منوی ورزش").click();
   assert.ok((await link(page, "تمرین با دوربین").getAttribute("href")).endsWith("practice.html"));
   await ctx.close();
 

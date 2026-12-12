@@ -1,5 +1,6 @@
 import { Icon } from "../components/Icon";
 import { href } from "../lib/preview";
+import { hubUrl } from "../progress/navigation";
 import type { Ctx } from "../types";
 import type { AnchorHTMLAttributes } from "react";
 import { YoyoPanel } from "./YoyoPanel";
@@ -28,7 +29,14 @@ export function RunningView({ ctx, embedded = false }: { ctx: SportNavigation; e
     <h1 className="sr-only">{weekly ? "سابقه و برنامهٔ هفتگی دویدن" : yoyo ? "آزمون یویو" : "دویدن"}</h1>
     <div className="run-glass">
       <header className="run-header">
-        <button type="button" className="run-menu icon-button" aria-label={embedded ? "بازگشت به برنامه" : "منو"} aria-haspopup={embedded ? undefined : "dialog"} onClick={() => ctx.openSheet("menu")}><Icon name={embedded ? "left" : "menu"} /></button>
+        <button type="button" className="run-menu icon-button" aria-label="منوی ورزش" popoverTarget="sport-menu"><Icon name="menu" /></button>
+        <nav id="sport-menu" className="sport-menu-panel" popover="auto" aria-label="پیوندهای ورزش" dir="rtl"
+          onClick={e => { if ((e.target as Element).closest("a,button")) e.currentTarget.hidePopover(); }}>
+          <a {...ctx.link(href("run-week"))}><Icon name="calendar-check" />سابقهٔ دویدن</a>
+          <a href="./practice.html"><Icon name="camera" />تمرین با دوربین</a>
+          {!embedded && <button type="button" onClick={() => ctx.openSheet("menu")}><Icon name="user" />منوی پروفایل</button>}
+          <a {...ctx.link(embedded ? "/" : href("activities"))}><Icon name="right" />{embedded ? "بازگشت به برنامه" : "بازگشت به فعالیت‌ها"}</a>
+        </nav>
         <nav className="run-tabs" aria-label="بخش‌های ورزش" dir="ltr">
           <a className="run-tab" aria-current={ctx.view === "run" ? "page" : undefined} {...ctx.link(href("run"))}><i className="sport-glyph" aria-hidden="true"/><span>دویدن</span><Icon name="double-right" /></a>
           <a className="yoyo-tab" aria-label="آزمون یویو" aria-current={yoyo ? "page" : undefined} {...ctx.link(href("yoyo"))}><i className="sport-glyph" aria-hidden="true"/><span lang="en">YO-YO test</span><Icon name="double-right" /></a>
@@ -66,11 +74,8 @@ export function RunningView({ ctx, embedded = false }: { ctx: SportNavigation; e
       <aside className="run-promo" aria-label="دومینوی موفقیت">
         <span className="run-premium" lang="en" dir="ltr"><Icon name="crown" /> PREMIUM</span>
         <div><h2>دومینوی موفقیت!</h2><p>{weekly ? "با گام‌های کوچک، هر روز بهتر از دیروز" : "با گام‌های کوچک، شخصیت حرفه‌ای بساز"}</p></div>
+        <a className="run-challenge-entry" {...ctx.link(embedded ? "./progress.html?screen=intro&item=domino" : hubUrl({ screen: "intro", item: "domino" }))}>ورود به چالش <Icon name="double-right" /></a>
       </aside>
     </div>
-    <nav className="run-footer" aria-label="پیوندهای ورزش">
-      {weekly ? <a href="./practice.html">تمرین با دوربین</a> : <a {...ctx.link(href("run-week"))}>سابقهٔ دویدن</a>}
-      <a {...ctx.link(embedded ? "/" : href("activities"))}>{embedded ? "بازگشت به برنامه" : "بازگشت به فعالیت‌ها"}</a>
-    </nav>
   </main>;
 }

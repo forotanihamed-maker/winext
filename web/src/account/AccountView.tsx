@@ -11,11 +11,10 @@ import { BirthField } from "./BirthField";
 import { OnboardingHeader, OtpField, PhotoField } from "./Onboarding";
 import { thumbnail } from "./thumbnail";
 import type { Stage } from "./Onboarding";
-import { Icon } from "../components/Icon";
-import morningClub from "../../../mobile/assets/challenge/morning-club.webp";
+import { hubUrl } from "../progress/navigation";
 import "./account.css";
 
-type Step = "loading" | Stage | "challenge";
+type Step = "loading" | Stage;
 const titles = {
   phone: "ورود به وینکست",
   code: "تأیید شماره موبایل",
@@ -43,11 +42,35 @@ export default function AccountEntry({ destination }: { destination: string }) {
     reveal();
     return () => { unsubscribe(); unsubscribeProfile(); };
   }, [ready]);
-  return ready ? <AccountView destination={destination} /> : null;
+  if (!ready) return null;
+  return destination === "account" && query.get("mode") === "demo" ? <DemoEntry /> : <AccountView destination={destination} />;
+}
+
+function DemoEntry() {
+  const [code, setCode] = useState("");
+  const [error, setError] = useState(false);
+  return <main className="account-page" dir="rtl"><section className="account-card stage-code" aria-labelledby="account-title">
+    <OnboardingHeader stage="demo" guestMenu={false} />
+    <h1 id="account-title">ورود آزمایشی</h1>
+    <p className="account-intro">برای ورود به نسخهٔ آزمایشی، کد ۱۲۳۴ را وارد کنید.</p>
+    <form onSubmit={event => {
+      event.preventDefault();
+      if (code === "1234") location.replace("./");
+      else setError(true);
+    }}>
+      <OtpField demo value={code} onChange={value => { setCode(value); setError(false); }} />
+      {error && <p role="alert">کد آزمایشی درست نیست.</p>}
+      <button className="account-action">ورود به وینکست</button>
+    </form>
+    <a className="account-skip" href="?view=account">بازگشت به ورود با شماره موبایل</a>
+  </section></main>;
 }
 
 function AccountView({ destination }: { destination: string }) {
-  const guestPlanner = destination === "account" && <a className="account-skip" href="?view=activities">نظم شخصی بدون ورود</a>;
+  const guestPlanner = destination === "account" && <>
+    <a className="account-skip" href="?view=account&mode=demo">ورود آزمایشی با کد ۱۲۳۴</a>
+    <a className="account-skip" href="?view=activities">نظم شخصی بدون ورود</a>
+  </>;
   const [step, setStep] = useState<Step>("loading");
   const [phone, setPhone] = useState("");
   const [challengeId, setChallengeId] = useState("");
@@ -92,7 +115,7 @@ function AccountView({ destination }: { destination: string }) {
         );
         if (destination === "profile" || !user.displayName || !user.birthDate)
           setStep("profile");
-        else if (destination === "sample") setStep("challenge");
+        else if (destination === "sample") location.replace(hubUrl({ screen: "day", item: "morning" }));
         else location.replace(afterLogin);
       })
       .catch((e) => {
@@ -156,26 +179,17 @@ function AccountView({ destination }: { destination: string }) {
           birthDate: date,
           ...(changedPhoto ? { avatarJpeg: avatar } : {}),
         });
-        if (destination === "sample") setStep("challenge");
+        if (destination === "sample") location.replace(hubUrl({ screen: "day", item: "morning" }));
         else location.replace(afterLogin);
       }
     });
   }
-  if (step === "loading" || step === "challenge")
+  if (step === "loading")
     return (
-      <main className={step === "challenge" ? "account-page sample-page" : "account-page"} dir="rtl">
+      <main className="account-page" dir="rtl">
         <section className="account-card account-status">
-          {step === "challenge" && <img className="sample-emblem" src={morningClub} alt=""/>}
-          <h1>{step === "challenge" ? "باشگاه ۵ صبحی‌ها" : "حساب کاربری"}</h1>
-          {step === "challenge" ? (
-            <>
-              <p>چالش نمونه · ۵ روز</p>
-              <p>هر صبح یک تمرین کوتاه برای شروع روز انجام دهید.</p>
-              <h2><Icon name="calendar-check"/>روز اول</h2>
-              <p>پس از بیدارشدن، هدف امروزتان را یادداشت کنید.</p>
-              <a href="./">بازگشت به خانه</a>
-            </>
-          ) : error ? (
+          <h1>حساب کاربری</h1>
+          {error ? (
             <>
               <p role="alert">{error}</p>
               <button
@@ -190,7 +204,7 @@ function AccountView({ destination }: { destination: string }) {
           ) : (
             <p role="status">در حال دریافت حساب…</p>
           )}
-          {step === "loading" && <>{guestPlanner}<nav aria-label="راهنمای برنامه" className="account-help-links"><HelpLink section="tutorial">آموزش برنامه</HelpLink><HelpLink section="about">درباره ما و قوانین</HelpLink></nav></>}
+          {guestPlanner}<nav aria-label="راهنمای برنامه" className="account-help-links"><HelpLink section="tutorial">آموزش برنامه</HelpLink><HelpLink section="about">درباره ما و قوانین</HelpLink></nav>
         </section>
       </main>
     );

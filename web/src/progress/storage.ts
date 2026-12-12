@@ -66,7 +66,7 @@ export const editEntry = write;
 export async function saveFile(key: string, file: File) {
   await write<Attachment>(
     key,
-    () => ({ type: "file", key, name: file.name, mime: file.type, stamp: crypto.randomUUID() }),
+    () => ({ type: "file", key, name: file.name, mime: file.type, stamp: crypto.randomUUID(), savedAt: Date.now() }),
     file
   );
 }

@@ -349,6 +349,15 @@ body[data-view="home"] #main { min-height: 0; min-width: 0; }
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px .1em #200;
 }
+.iran-halo { fill:none; stroke-linejoin:round; stroke-linecap:round; pointer-events:none; }
+.iran-halo-base { stroke:#69ff66; stroke-width:5; filter:drop-shadow(0 0 7px #32ed70); opacity:.82; }
+.iran-halo-trace { stroke:#edffb4; stroke-width:5; stroke-dasharray:12 88; filter:drop-shadow(0 0 5px #baff26); }
+@keyframes trace-iran { to { stroke-dashoffset:-100; } }
+@media (prefers-reduced-motion:no-preference) { .iran-halo-trace { animation:trace-iran 5.5s linear infinite; } }
+@media (prefers-reduced-motion:reduce) { .iran-halo-trace { stroke-dasharray:none; stroke-width:2; } }
+@media (prefers-reduced-motion:reduce) {
+  .globe-toggle, .globe-toggle * { transition:none; animation:none; }
+}
 
 body[data-view="home"] .dock {
   margin: 0;

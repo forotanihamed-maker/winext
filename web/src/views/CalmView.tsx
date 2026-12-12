@@ -2,7 +2,8 @@ import type { CSSProperties } from "react";
 import { Icon } from "../components/Icon";
 import { WEEK_DAYS, faNumber } from "../lib/preview";
 import meditation from "../assets/meditation-orb.webp";
-import { dailyGoal, summarize } from "../lib/solo";
+import { dailyGoal, nextFocusDay, summarize } from "../lib/solo";
+import { hubUrl } from "../progress/navigation";
 import sprout from "../assets/mind-sprout.webp";
 import mindOrb from "../assets/mind-orb.webp";
 import mindLake from "../assets/mind-lake.webp";
@@ -21,7 +22,7 @@ export function CalmView({ ctx, playing, onToggleSound }: CalmProps) {
       <section className="calm-hero" aria-labelledby="calm-title">
         <div className="calm-intro">
           <h1 id="calm-title"><Icon name={mind ? "growth" : "lotus"} /> {mind ? "رشد ذهنی" : "آرامش درونی"}</h1>
-          <p>{mind ? "فکر بهتر، یادگیری عمیق‌تر، زندگی بهتر" : "مدیتیشن کنید. نفس بکشید. رها کنید."}</p>
+          <p>{mind ? "فقط شروع به رشد کردن کن" : "مدیتیشن کنید. نفس بکشید. رها کنید."}</p>
           <blockquote>
             <span className="quote-open" aria-hidden="true">”</span>
             <p>{mind ? "ذهنی که رشد کند، تمام زندگی را تغییر می‌دهد." : "هر نفس، شروعی دوباره است."}</p>
@@ -156,17 +157,15 @@ export function CalmView({ ctx, playing, onToggleSound }: CalmProps) {
           </span>
           <h2 id="focus-title">۲۱ روز تمرکز ذهن</h2>
           <p>عادت‌های ذهنی برای یادگیری سریع‌تر<br />و رشد&nbsp;پایدار.</p>
-          <button
+          <a
             className="tertiary-button"
-            type="button"
-            aria-label="Vito، مشاهده برنامه ویتو"
-            aria-haspopup="dialog"
+            aria-label="START، ورود به روز تمرین برنامهٔ ۲۱ روز تمرکز ذهن"
             dir="ltr"
-            onClick={() => openSheet("focus")}
+            {...ctx.link(hubUrl({ screen: "day", item: "focus", day: nextFocusDay(solo.journal), section: mind ? "mind" : "calm" }))}
           >
-            <span lang="en">Vito</span>
+            <span lang="en">START</span>
             <Icon name="double-right" />
-          </button>
+          </a>
         </div>
       </section>
     </div>

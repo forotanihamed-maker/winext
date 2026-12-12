@@ -62,8 +62,8 @@ class _AccountHomeState extends State<AccountHome> {
       asciiDigits(phone.text.trim())
           .replaceAll(RegExp(r'[ -]'), '')
           .replaceFirst(RegExp(r'^(?:\+98|0098|0)(?=9)'), '');
-  Future<void> openProgress() async {
-    final query = await platform.invokeMethod<String>('openProgress');
+  Future<void> openProgress([String? entry]) async {
+    final query = await platform.invokeMethod<String>('openProgress', entry);
     if (!mounted || query == null) return;
     pendingProgressAction = Uri.splitQueryString(query);
     if (token == null) {
@@ -297,6 +297,11 @@ class _AccountHomeState extends State<AccountHome> {
               openProgress: () => run(openProgress),
               openHelp: openHelp,
               openSampleAccount: () => run(() => platform.invokeMethod<void>('openSampleAccount')),
+              enterDemo: () => run(() async {
+                pendingProgressAction = null;
+                screen = Screen.home;
+                await openProgress('demoHome');
+              }),
               skip: () => setState(() {
                 pendingProgressAction = null;
                 name.text = savedName;
@@ -328,7 +333,7 @@ class _AccountHomeState extends State<AccountHome> {
                         label: const Text('پیشرفت'),
                       ),
                       Text(
-                        name.text.isEmpty ? 'خوش آمدید' : 'سلام، ${name.text}',
+                        token == null ? 'حساب آزمایشی' : name.text.isEmpty ? 'خوش آمدید' : 'سلام، ${name.text}',
                       ),
                       FilledButton.icon(
                         onPressed: busy || token==null ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DuelLobby(api: api, token: token!))),
@@ -346,16 +351,12 @@ class _AccountHomeState extends State<AccountHome> {
                         label: const Text('دویدن و یویوتست'),
                       ),
                       FilledButton.icon(
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const SampleChallenge(),
-                          ),
-                        ),
+                        onPressed: busy ? null : () => run(() => openProgress('morning')),
                         icon: const Icon(Icons.calendar_today_outlined),
                         label: const Text('مشاهدهٔ چالش نمونه'),
                       ),
                       TextButton(
-                        onPressed: () => run(() async {
+                        onPressed: token == null ? () => run(() => platform.invokeMethod<void>('openSampleAccount')) : () => run(() async {
                           await restore();
                           editing = true;
                           screen = Screen.profile;
@@ -377,28 +378,4 @@ class _AccountHomeState extends State<AccountHome> {
             ),
     );
   }
-}
-
-class SampleChallenge extends StatelessWidget {
-  const SampleChallenge({super.key});
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('باشگاه ۵ صبحی‌ها')),
-    body: ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Center(child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Image.asset('assets/challenge/morning-club.webp', width:124, height:124,
-              fit:BoxFit.contain, excludeFromSemantics:true),
-        )),
-        const SizedBox(height:16),
-        const Text('چالش نمونه · ۵ روز'),
-        const Text('هر صبح یک تمرین کوتاه برای شروع روز انجام دهید.'),
-        const Divider(),
-        const Row(children: [Icon(Icons.event_available, size:28), SizedBox(width:8), Text('روز اول')]),
-        const Text('پس از بیدارشدن، هدف امروزتان را یادداشت کنید.'),
-      ],
-    ),
-  );
 }
