@@ -33,11 +33,6 @@ export function RunWeek({ now, revision, onRestChange }: { now: number; revision
   }
 
   return <section className="run-week" aria-label="سابقهٔ دویدن">
-    <nav className="run-week-nav" aria-label="انتخاب هفته">
-      <button className="icon-button" aria-label="هفتهٔ قبل" onClick={() => setOffset(n => n - 1)}><Icon name="right" /></button>
-      <button onClick={() => setOffset(0)} aria-label="هفتهٔ جاری">{shortDate.format(localDate(first))} تا {shortDate.format(localDate(last))}</button>
-      <button className="icon-button" aria-label="هفتهٔ بعد" disabled={!offset} onClick={() => setOffset(n => n + 1)}><Icon name="left" /></button>
-    </nav>
     {error && <p role="alert">{error} <button onClick={() => setRetry(n => n + 1)}>تلاش دوباره</button></p>}
     {snapshot?.week !== first ? <p role="status">در حال خواندن سابقه…</p> :
       Array.from({ length: 7 }, (_, i) => {
@@ -64,6 +59,11 @@ export function RunWeek({ now, revision, onRestChange }: { now: number; revision
           </div>}
         </div>;
       })}
+    <nav className="run-week-nav" aria-label="انتخاب هفته">
+      <button className="icon-button" aria-label="هفتهٔ قبل" onClick={() => setOffset(n => n - 1)}><Icon name="right" /></button>
+      <button onClick={() => setOffset(0)} aria-label="هفتهٔ جاری">{shortDate.format(localDate(first))} تا {shortDate.format(localDate(last))}</button>
+      <button className="icon-button" aria-label="هفتهٔ بعد" disabled={!offset} onClick={() => setOffset(n => n + 1)}><Icon name="left" /></button>
+    </nav>
     <details className="run-rest-guide"><summary>روزهای استراحت بر اساس سطح حساب</summary>
       <p>سطح ۵۰ درصد، ۴ روز · سطح ۱۳ درصد، ۳ روز · سطح ۱ درصد، ۱ روز</p>
       <p>در حالت مهمان، روزهای استراحت را در تقویم همین دستگاه علامت بزنید.</p>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="line" gradientUnits="userSpaceOnUse" x1="230" x2="724">
+      <stop stop-color="#213aff"/><stop offset=".18" stop-color="#00baff"/><stop offset=".43" stop-color="#0af3ff"/>
+      <stop offset=".62" stop-color="#23d8a8"/><stop offset=".83" stop-color="#5fff25"/><stop offset="1" stop-color="#c5ff20"/>
+    </linearGradient>
+    <radialGradient id="dot" cx=".35" cy=".2" r=".85"><stop stop-color="#f8ff95"/><stop offset=".41" stop-color="#a8fa00"/><stop offset=".85" stop-color="#4bd519"/><stop offset="1" stop-color="#00eeef"/></radialGradient>
+    <filter id="glow" x="-.3" y="-.6" width="1.6" height="2.2"><feGaussianBlur stdDeviation="9"/></filter>
+    <path id="trail" d="M673 -2C739 82 669 125 485 150Q391 161 341 172C148 226 222 292 495 319Q583 326 663 342"/>
+  </defs>
+  <g stroke="url(#line)" fill="none">
+    <use href="#trail" stroke-width="17" opacity=".65" filter="url(#glow)"/>
+    <use href="#trail" stroke-width="6"/><use href="#trail" transform="translate(0 10)" stroke-width="1.5" opacity=".24"/>
+  </g>
+  <g fill="#82ff22" filter="url(#glow)"><circle cx="485" cy="150" r="15"/><circle cx="495" cy="319" r="15"/></g>
+  <g fill="url(#dot)" stroke="#4cf4d6" stroke-width="2.5"><circle cx="485" cy="150" r="14"/><circle cx="495" cy="319" r="14"/></g>
+</svg>

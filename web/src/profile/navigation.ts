@@ -28,6 +28,18 @@ export function openProfileMenu() {
   window.dispatchEvent(new Event(signal));
 }
 
+export function returnToProfileMenu(embedded: boolean) {
+  if (history.state?.winextProfile && (embedded || profileMenuIsOpen())) {
+    history.back();
+    return;
+  }
+  const url = new URL(location.href);
+  url.searchParams.delete("person");
+  if (!embedded) url.searchParams.set("menu", "profile");
+  history.replaceState(null, "", url);
+  window.dispatchEvent(new Event(signal));
+}
+
 export function closeProfileMenu() {
   if (history.state?.winextProfileMenu) {
     history.back();

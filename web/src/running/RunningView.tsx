@@ -30,9 +30,9 @@ export function RunningView({ ctx, embedded = false }: { ctx: SportNavigation; e
       <header className="run-header">
         <button type="button" className="run-menu icon-button" aria-label={embedded ? "بازگشت به برنامه" : "منو"} aria-haspopup={embedded ? undefined : "dialog"} onClick={() => ctx.openSheet("menu")}><Icon name={embedded ? "left" : "menu"} /></button>
         <nav className="run-tabs" aria-label="بخش‌های ورزش" dir="ltr">
-          <a className="run-tab" aria-current={ctx.view === "run" ? "page" : undefined} {...ctx.link(href("run"))}><Icon name="run" /><span>دویدن</span><Icon name="double-right" /></a>
-          <a className="yoyo-tab" aria-label="آزمون یویو" aria-current={yoyo ? "page" : undefined} {...ctx.link(href("yoyo"))}><Icon name="flask" /><span lang="en">YO-YO test</span><Icon name="double-right" /></a>
-          <a className="sport-tab" aria-current={weekly ? "page" : undefined} aria-label="ورزش، برنامهٔ هفتگی و سابقهٔ دویدن" {...ctx.link(href("run-week"))}><Icon name="weights" /><span>ورزش</span><Icon name="double-right" /></a>
+          <a className="run-tab" aria-current={ctx.view === "run" ? "page" : undefined} {...ctx.link(href("run"))}><i className="sport-glyph" aria-hidden="true"/><span>دویدن</span><Icon name="double-right" /></a>
+          <a className="yoyo-tab" aria-label="آزمون یویو" aria-current={yoyo ? "page" : undefined} {...ctx.link(href("yoyo"))}><i className="sport-glyph" aria-hidden="true"/><span lang="en">YO-YO test</span><Icon name="double-right" /></a>
+          <a className="sport-tab" aria-current={weekly ? "page" : undefined} aria-label="ورزش، برنامهٔ هفتگی و سابقهٔ دویدن" {...ctx.link(href("run-week"))}><i className="sport-glyph" aria-hidden="true"/><span>ورزش</span><Icon name="double-right" /></a>
         </nav>
       </header>
       {yoyo ? <YoyoPanel /> : weekly ? <RunWeek now={now} revision={running.weekRevision} onRestChange={running.restChanged} /> : <>

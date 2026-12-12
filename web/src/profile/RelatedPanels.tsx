@@ -24,20 +24,46 @@ export function SupportPreview({ en }: { en: boolean }) {
 }
 export function DevelopersPreview({ en }: { en: boolean }) {
   const t = (fa: string, english: string) => en ? english : fa;
-  return <div className="person-related">
-    <section className="person-panel"><h2><Icon name="growth"/>{t("ماشین حساب","Calculator")}</h2>
-      <div className="person-pair"><label>{t("تعداد شرکت‌کنندگان","Participants")}<input type="number" min="0" inputMode="numeric"/></label>
-        <label>{t("مقدار روز چالش","Challenge days")}<input type="number" min="1" inputMode="numeric"/></label></div>
-      <button type="button" className="person-action" disabled><Icon name="people"/>{t("محاسبه میزان درآمد","Calculate revenue")}</button>
-      <p className="person-note">{t("محاسبه پس از تعیین تعرفهٔ درآمد فعال می‌شود.","Calculation will be available when revenue rates are defined.")}</p>
+  const levels = [
+    { count: 500, label: t("آغاز مسیر", "First steps") },
+    { count: 1000, label: t("موفقیت چشمگیر", "Breakthrough") },
+    { count: 3000, label: t("افتخار بزرگ", "Great honor") },
+  ];
+  return <div className="developer-page">
+    <section className="developer-panel dev-calc">
+      <h2><Icon name="calculator"/>{t("ماشین حساب","Calculator")}</h2>
+      <label className="dev-calc-row">
+        <span>{t("مبلغ درآمد درخواستی","Requested income")}</span>
+        <span className="dev-field"><input aria-label={t("تعداد شرکت‌کنندگان","Participants")} type="number" min="0" inputMode="numeric" placeholder={t("تعداد شرکت‌کنندگان","Participants")}/><Icon name="people"/></span>
+      </label>
+      <label className="dev-calc-row"><span>{t("مقدار روز چالش","Challenge days")}</span>
+        <span className="dev-field"><input type="number" min="1" inputMode="numeric" placeholder={t("مقدار روز چالش","Challenge days")}/><Icon name="calendar-check"/></span>
+      </label>
+      <button type="button" className="dev-action dev-calculate" disabled aria-describedby="dev-rate-note">
+        <Icon name="double-right"/><span>{t("محاسبه میزان درآمد","Calculate revenue")}</span><Icon name="people"/>
+      </button>
+      <p className="sr-only" id="dev-rate-note">{t("محاسبه پس از تعیین تعرفهٔ درآمد فعال می‌شود.","Calculation will be available when revenue rates are defined.")}</p>
     </section>
-    <section className="person-panel"><h2><Icon name="crown"/>{t("افتخارات","Honors")}</h2>
-      <div className="developer-levels">{[500,1000,3000].map(n => <span key={n}><Icon name="lock"/><strong>{n.toLocaleString(en ? "en" : "fa")}</strong>{t("شرکت‌کننده","participants")}</span>)}</div>
+    <section className="developer-panel dev-honors">
+      <h2><Icon name="trophy"/>{t("افتخارات","Honors")}</h2>
+      <p>{t("با افزایش تعداد شرکت‌کنندگان در چالش، قفل‌های زیر باز می‌شوند.","These honors unlock as more participants join your challenge.")}</p>
+      <ul>{levels.map(level => <li key={level.count}>
+        <span className="dev-lock" aria-label={t("قفل","Locked")} role="img"/>
+        <strong>{level.count.toLocaleString(en ? "en" : "fa")}</strong>
+        <span>{t("شرکت‌کننده","participants")}</span>
+        <div className="dev-rank"><Icon name="star"/><span>{level.label}</span></div>
+      </li>)}</ul>
     </section>
-    <section className="person-panel"><h2><Icon name="user"/>{t("نام صاحب حساب","Account holder")}</h2>
-      <div className="person-pair"><input aria-label={t("نام صاحب حساب","Account holder")} disabled/><input aria-label={t("شماره شبا","IBAN")} placeholder="IR" dir="ltr" disabled/></div>
-      <button type="button" className="person-action" disabled><Icon name="pencil"/>{t("تغییر شماره شبا","Change IBAN")}</button>
-      <p className="person-note">{t("ثبت شبا در حساب احرازشده انجام می‌شود.","Bank details require a verified account.")}</p>
+    <section className="developer-panel dev-bank" aria-label={t("اطلاعات بانکی","Bank details")}>
+      <label><span><Icon name="user"/>{t("نام صاحب حساب","Account holder")}</span>
+        <span className="dev-field"><input disabled placeholder={t("مثال: علی محمدی","e.g. Alex Smith")}/></span>
+      </label>
+      <label><span><Icon name="bank-card"/><b lang="en">IR</b></span>
+        <span className="dev-field"><input disabled aria-label={t("شماره شبا","IBAN")} placeholder={t("مثال: ۱۲۳۴۵۶۷۸۹۰","e.g. 1234567890")}/></span>
+      </label>
+      <button type="button" className="dev-action dev-iban" disabled aria-describedby="dev-bank-note">
+        <Icon name="exchange"/>{t("تغییر شماره شبا","Change IBAN")}</button>
+      <p className="sr-only" id="dev-bank-note">{t("ثبت شبا در حساب احرازشده انجام می‌شود.","Bank details require a verified account.")}</p>
     </section>
   </div>;
 }

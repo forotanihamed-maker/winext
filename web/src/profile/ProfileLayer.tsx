@@ -4,13 +4,14 @@ import type { IconName } from "../components/Icon";
 import { GrowthPath } from "./GrowthPath";
 import { AccountDetails } from "./AccountDetails";
 import { InviteFriends } from "./InviteFriends";
-import { closeProfile, readProfileScreen, subscribeProfile } from "./navigation";
+import { closeProfile, readProfileScreen, returnToProfileMenu, subscribeProfile } from "./navigation";
 import type { ProfileScreen } from "./navigation";
 import { DevelopersPreview, SupportPreview } from "./RelatedPanels";
 import { useSample } from "./useSample";
 import { PublicCard } from "./PublicCard";
 import { toPublicProfile } from "./sample";
 import "./profile.css";
+import "./reference-pages.css";
 
 const titles: Record<ProfileScreen, [string, string, IconName]> = {
   growth: ["مسیر رشدم", "My growth path", "growth"],
@@ -83,14 +84,22 @@ export function ProfileLayer({ embedded = false }: { embedded?: boolean }) {
       if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close();
     }}>
     <div className="person-frame">
-      <header className="person-head">
+      {screen === "growth" || screen === "developers" ? <header className="profile-art-head">
+        <button type="button" className="art-back" aria-label={en ? "Close" : "بستن"} onClick={close}><Icon name="left"/></button>
+        <h1 id="person-title" tabIndex={-1} aria-label={title}>
+          <Icon name={titles[screen][2]}/>
+          <span>{screen === "growth" && !en ? <><em>مسیر</em> رشدم</> : title}</span>
+        </h1>
+        {screen === "growth" && <button type="button" className="art-menu" aria-label={en ? "Profile menu" : "منوی پروفایل"}
+          onClick={() => returnToProfileMenu(embedded)}><Icon name="menu"/></button>}
+      </header> : <header className="person-head">
         <button type="button" className="person-close" aria-label={en ? "Close" : "بستن"} onClick={close}><Icon name="close"/></button>
         <span className="person-emblem"><Icon name={titles[screen][2]}/></span>
         <h1 id="person-title" tabIndex={-1}>{title}</h1>
         {screen === "details" && <p>{en ? "Test account · saved on this device" : "مدیریت حساب آزمایشی روی این دستگاه"}</p>}
         {screen === "invite" && <p>{en ? "Send your link or invite a friend to scan the code." : "لینک خود را بفرستید یا از دوستتان بخواهید کد را اسکن کند."}</p>}
         {screen === "public" && <p>{en ? "Preview of what others can see" : "پیش‌نمایش آنچه دیگران از شما می‌بینند"}</p>}
-      </header>
+      </header>}
       {screen === "growth" ? <GrowthPath en={en}/> :
         screen === "details" ? <AccountDetails account={account}/> :
         screen === "public" ? <PublicCard profile={toPublicProfile(account)} language={account.language}/> :

@@ -46,7 +46,14 @@ try {
   await page.locator(".yoyo-launch:enabled").waitFor();
   await page.evaluate(()=>document.fonts.ready);
   assert.ok(await page.locator(".run-menu use").evaluate(use=>use.getBBox().width>0), "offline menu icon must render");
-  assert.ok(await page.locator(".yoyo-stats svg use").first().evaluate(use=>use.getBBox().height>0), "offline timer icon must render");
+  assert.ok(await page.locator(".yoyo-stats .yoyo-glyph").first().evaluate(async icon => {
+    const url = getComputedStyle(icon).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
+    if (!url || !icon.getBoundingClientRect().height) return false;
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return image.naturalWidth > 0;
+  }), "offline timer artwork must render");
   for(const [w,h] of [[854,1280],[390,844],[320,568],[844,390],[1440,900]]) {
     await page.setViewportSize({width:w,height:h});
     assert.ok(await page.evaluate(()=>{

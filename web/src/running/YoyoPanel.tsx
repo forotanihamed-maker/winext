@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import { Icon } from "../components/Icon";
 import { faNumber } from "../lib/preview";
 import { mmss, phaseAt, shuttles, STAGES } from "./yoyo";
 import { useYoyo } from "./useYoyo";
@@ -21,21 +20,21 @@ export function YoyoPanel() {
   const cue = phase?.phase === "out" ? "برو" : phase?.phase === "back" ? "برگرد" : "بازیابی";
   return <section className="yoyo-panel" aria-label="آزمون یویو">
     <header className="yoyo-heading" dir="ltr">
-      <div><h2 lang="en"><em>YO-YO</em> TEST <span aria-hidden="true">⌁</span></h2><p dir="rtl">آزمون استقامت و توان بازیابی</p></div>
+      <div><h2 lang="en"><em>YO-YO</em> TEST <svg className="yoyo-pulse" aria-hidden="true" viewBox="0 0 56 24"><path d="M1 14h10l3-6 4 12 4-18 4 19 4-12 3 5h20"/></svg></h2><p dir="rtl">آزمون استقامت و توان بازیابی</p></div>
       <img src={runner} width="113" height="94" alt="" />
     </header>
     <div className="yoyo-dial">
       <div className="yoyo-dial-content">
-        <span className="yoyo-dial-icons" aria-hidden="true"><Icon name="run" /><Icon name="clock" /></span>
+        <span className="yoyo-glyph yoyo-dial-icons" aria-hidden="true"/>
         <span role="timer" aria-label="زمان آزمون یویو" dir="ltr">{mmss(elapsed)}</span>
         {!active ? <button className="yoyo-launch" disabled={!snapshot} onClick={() => help.current?.showModal()}>شروع آزمون</button>
           : <span className="yoyo-cue"><b aria-live="polite">{cue}</b> {faNumber.format(Math.ceil((phase?.remaining ?? 0) / 1000))}</span>}
       </div>
     </div>
     <dl className="yoyo-stats" dir="ltr">
-      <div><dt><Icon name="clock" /><span>زمان سپری‌شده</span></dt><dd>{mmss(elapsed)}</dd></div>
-      <div><dt><Icon name="growth" /><span>سطح فعلی</span></dt><dd lang="en">Level {stage}</dd></div>
-      <div><dt><span className="yoyo-loop" aria-hidden="true">⟳</span><span>رفت‌وبرگشت</span></dt><dd data-yoyo-count>{completed}</dd></div>
+      <div><dt><i className="yoyo-glyph" aria-hidden="true"/><span>زمان سپری‌شده</span></dt><dd>{mmss(elapsed)}</dd></div>
+      <div><dt><i className="yoyo-glyph" aria-hidden="true"/><span>سطح فعلی</span></dt><dd lang="en">Level {stage}</dd></div>
+      <div><dt><i className="yoyo-glyph" aria-hidden="true"/><span>رفت‌وبرگشت</span></dt><dd data-yoyo-count>{completed}</dd></div>
     </dl>
     <div className="yoyo-steps" dir="ltr" aria-hidden="true">{Array.from({ length: STAGES }, (_, i) =>
       <i key={i} data-reached={i < stage || undefined} />)}</div>

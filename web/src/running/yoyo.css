@@ -14,18 +14,19 @@ body[data-view="yoyo"] { background: #102d30; }
     url("../assets/running/yoyo-mountains.webp") center bottom / 100% 85% no-repeat; }
 .yoyo-heading { min-height:17.2cqi; display:flex; text-align:left; justify-content:space-between; align-items:start; padding-inline:2% 16%; }
 .yoyo-heading h2 { font: 700 7cqi/1.2 Arial,sans-serif; white-space:nowrap; }
-.yoyo-heading em, .yoyo-heading h2 span { color:#3be9ff; font-style:normal; }
+.yoyo-heading em, .yoyo-pulse { color:#3be9ff; font-style:normal; }
+.yoyo-heading .yoyo-pulse { display:inline-block; width:11cqi; height:4.7cqi; vertical-align:middle; }
 .yoyo-heading p { text-align:left; color:#d5eef1; font-size:3.35cqi; margin-top:.4cqi; }
 .yoyo-heading img { width:15%; height:auto; filter:drop-shadow(0 0 2px #46e9f6); }
 .yoyo-dial {
   margin:.5cqi auto 2.3cqi; width:43%; aspect-ratio:1; border-radius:50%; padding:1.55cqi;
-  background:conic-gradient(#4affff,#10c7e4 15%,#15516a 19% 46%,#54ffff 50%,#08c4d8 75%,#153d5d 80% 98%,#49f5ff);
-  box-shadow:0 0 0 1.25cqi #00749c55,0 0 4cqi #00aaceaa; }
+  background:conic-gradient(#96ffff,#15d9ed 15%,#15516a 19% 46%,#76ffff 50%,#08dce9 75%,#153d5d 80% 98%,#79ffff);
+  box-shadow:0 0 0 .6cqi #13738f,0 0 0 1.3cqi #00749c66,0 0 4.2cqi .45cqi #00c8e5bb; }
 .yoyo-dial-content { display:flex; flex-direction:column; gap:.3cqi; justify-content:center; align-items:center;
   height:100%; border-radius:50%; background:radial-gradient(ellipse at 50% 30%,#11506c,#062a3c 75%);
   box-shadow:inset 0 0 2cqi #4ba9ce; }
-.yoyo-dial-icons { direction:ltr; display:flex; align-items:center; color:#4cecf4; }
-.yoyo-dial-icons svg { width:8.6cqi; height:8.6cqi; }
+.yoyo-glyph { display:block; width:8.1cqi; aspect-ratio:1; background:url("../assets/running/yoyo-symbols.webp") left center / 400% 100% no-repeat; }
+.yoyo-glyph.yoyo-dial-icons { width:14cqi; margin-block:-1.6cqi; background-position:right; }
 .yoyo-dial [role="timer"] { font:600 8cqi/1.2 Arial,sans-serif; font-variant-numeric:tabular-nums; }
 .yoyo-launch, .yoyo-cue { border:1px solid #71c1d58a; border-radius:4cqi; padding:0 2.3cqi;
   color:#c8f9ff; background:#0d4963; font-size:clamp(12px,3.2cqi,21px); }
@@ -35,8 +36,9 @@ body[data-view="yoyo"] { background: #102d30; }
   padding:1.6cqi .5cqi; border:1px solid #579ba899; border-radius:4cqi;
   background:var(--control-sheen),linear-gradient(145deg,#12495cda,#062b3cfa 72%);box-shadow:inset 0 0 10px #6ac2ce35; }
 .yoyo-stats dt { display:contents; }
-.yoyo-stats dt svg, .yoyo-loop { grid-row:1; color:#48e9ef; width:8.1cqi; height:8.1cqi; filter:drop-shadow(0 0 2px #40bccc); }
-.yoyo-loop { font: 700 7.5cqi/1 Arial,sans-serif; }
+.yoyo-stats .yoyo-glyph { grid-row:1; filter:drop-shadow(0 0 2px #40bccc); }
+.yoyo-stats > :nth-child(2) .yoyo-glyph { background-position:33.333% center; }
+.yoyo-stats > :nth-child(3) .yoyo-glyph { background-position:66.667% center; }
 .yoyo-stats dt span:last-child { grid-row:3; direction:rtl; font-size:clamp(11px,3cqi,20px); }
 .yoyo-stats dd { grid-row:2; margin:0; font:600 clamp(14px,4.7cqi,32px)/1.2 Arial,Vazirmatn,sans-serif; }
 .yoyo-steps { position:relative; display:flex; align-items:center; justify-content:space-between; margin:3cqi 4% 1cqi; }
@@ -59,8 +61,8 @@ body[data-view="yoyo"] { background: #102d30; }
 .yoyo-dialog h2 { font-size:22px; }.yoyo-dialog p { margin:10px 0; line-height:1.8; }
 .yoyo-dialog div { display:flex; gap:10px; }.yoyo-dialog button { padding:5px 16px; }
 @media (max-width:600px) {
-  .yoyo-scene .run-glass { width:94%; padding-inline:3.5%; justify-content:flex-start; min-height:0; }
-  .yoyo-panel { margin-block:12px; }
+  .yoyo-scene .run-glass { width:85%; padding-inline:2.6%; }
+  .yoyo-panel { margin-block:3.4cqi 2.8cqi; }
 }
 @media (min-width:620px) and (orientation:landscape) {
   .yoyo-scene .run-glass { width:90%; }
