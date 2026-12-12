@@ -225,7 +225,7 @@ body[data-view="home"] #main { min-height: 0; min-width: 0; }
   border-radius: 3.5cqi;
   font-size: max(14px, min(4.35cqi, 7.3cqh));
 }
-.pathway-cta > span[dir] { margin: 0; }
+.pathway-cta > span[dir] { margin: 0; font-size:1.16em; }
 .pathway-cta svg {
   color: var(--lime);
   width: 2.17em;

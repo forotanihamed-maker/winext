@@ -200,7 +200,7 @@ body:has(.person-dialog[open]) { overflow: hidden; }
 .profile-menu .sheet-row::after { content:""; border:solid #a8e74c; border-width:2px 2px 0 0; transform:rotate(45deg); width:clamp(8px,2.4cqw,13px); height:clamp(8px,2.4cqw,13px); margin:0; }
 .person-native-menu .profile-identity { padding:clamp(14px,5cqw,25px) 8px; }
 .person-native-menu .profile-menu-head { container-type:inline-size; }
-.person-native-menu .profile-menu-head .icon-button,.person-native-menu .profile-menu-rank { width:clamp(39px,12cqw,58px); height:clamp(37px,10.8cqw,53px); }
+.person-native-menu .profile-menu-head .icon-button { width:clamp(39px,12cqw,58px); height:clamp(37px,10.8cqw,53px); }
 .person-native-menu .profile-menu-head .profile-wordmark { font-size:clamp(23px,6.7cqw,32px); }
 .person-dialog .person-action,.person-dialog .person-save {
   border:1px solid #89c546;
@@ -238,8 +238,7 @@ body:has(.person-dialog[open]) { overflow: hidden; }
 .profile-menu-head .profile-wordmark { font:800 clamp(12px,3vw,25px)/1 Arial,sans-serif; color:#f3f8ff; white-space:nowrap; }
 .profile-menu-head .profile-wordmark span,.profile-menu-head .profile-wordmark small { color:#badd42; }
 .profile-menu-head .profile-wordmark small { font-size:.62em; }
-.profile-menu-head .icon-button,.profile-menu-rank { display:inline-grid; place-items:center; flex:none; width:clamp(32px,6.6vw,43px); height:clamp(32px,6.6vw,43px); padding:0; border-radius:9px; border:1px solid #275177; color:#dfedff; background:var(--control-night); box-shadow:var(--control-edge); }
-.profile-menu-rank { margin-left:auto; color:#baff52; }
+.profile-menu-head .icon-button { display:inline-grid; place-items:center; flex:none; width:clamp(32px,6.6vw,43px); height:clamp(32px,6.6vw,43px); padding:0; border-radius:9px; border:1px solid #275177; color:#dfedff; background:var(--control-night); box-shadow:var(--control-edge); }
 .profile-menu-head svg { width:70%; height:70%; }
 .profile-menu .sheet-row { color:inherit; min-width:0; }
 
@@ -256,6 +255,7 @@ body:has(.person-dialog[open]) { overflow: hidden; }
 @media (max-width:342px) { .support-columns { grid-template-columns:1fr; } }
 
 .sheet[data-panel="menu"] .sheet-content .profile-menu { display:flex; flex-direction:column; }
+.sheet[data-panel="menu"] .profile-menu .sheet-row { width:94%; align-self:center; }
 .sheet[data-panel="menu"] .sheet-inner {
   --menu-padding:clamp(8px,2vw,18px);
   padding:max(var(--menu-padding),env(safe-area-inset-top,0px)) var(--menu-padding)
@@ -273,11 +273,7 @@ body:has(.sheet[data-panel="menu"][open]) { overflow:hidden; }
 @media (orientation:landscape) and (max-height:550px) {
   .sheet[data-panel="menu"] .profile-identity .person-avatar { width:clamp(52px,15dvh,84px); }
   .sheet[data-panel="menu"] .profile-identity { padding:5px; }
-  .person-native-menu { max-width:52rem; }
-  .person-native-menu .profile-menu {
-    display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr); direction:ltr; align-content:start;
-  }
-  .person-native-menu .profile-identity { grid-row:1 / span 7; direction:rtl; align-content:center; margin:0; }
+  .person-native-menu { max-width:25rem; }
   .person-native-menu .profile-identity .person-avatar { width:min(80%,120px); }
 }
 @media (min-width:640px) and (max-height:550px) and (orientation:landscape) {
@@ -387,11 +383,7 @@ body:has(.sheet[data-panel="menu"][open]) { overflow:hidden; }
 }
 
 @media (orientation:landscape) and (max-height:520px) {
-  .sheet[data-panel="menu"] .sheet-content .profile-menu {
-    display:grid; grid-template-columns:minmax(0,.5fr) minmax(0,1fr); direction:ltr; gap:3px 7px;
-  }
-  .sheet[data-panel="menu"] .profile-identity {grid-column:1;grid-row:1 / span 7;align-content:center;direction:rtl;margin:0;}
-  .sheet[data-panel="menu"] .profile-menu .sheet-row {min-height:44px;grid-column:2;}
+  .sheet[data-panel="menu"] .profile-menu .sheet-row {min-height:44px;}
   .sheet[data-panel="menu"] .sheet-inner {padding-block:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom));}
   .sheet[data-panel="menu"] .profile-menu-head {margin-bottom:3px;}
 }

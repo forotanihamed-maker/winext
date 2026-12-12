@@ -30,7 +30,7 @@ try {
   await heading("خانهٔ وینکست").waitFor({state:"attached"});
   assert.equal(await page.evaluate(() => localStorage.getItem("winext:known-session")),null);
   await link("رشد ذهنی").first().click();
-  await page.getByText("فقط شروع به رشد کردن کن").waitFor();
+  await page.getByText("شروع به رشد کردن کن",{exact:true}).waitFor();
   assert.equal(await button("اعلان‌ها").count(),0);
   await page.clock.install();
   await start();

@@ -106,7 +106,7 @@ export function HomeView({ ctx }: ViewProps) {
       <section className="premium-card" aria-labelledby="premium-title">
         <HomeGlobe />
         <h2 id="premium-title">
-          <a className="premium-link" href="?view=progress&screen=membership&section=home">
+          <a className="premium-link" {...ctx.link("?view=progress&screen=membership&section=home")}>
             <Icon name="crown" />
             حساب ویژه
           </a>

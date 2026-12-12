@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AppHeader } from "../components/AppHeader";
+import { Levels } from "../progress/Levels";
 import { Dock } from "../components/Dock";
 import type { ViewProps } from "../types";
 import { Icon } from "../components/Icon";
@@ -12,7 +12,7 @@ import { ChallengeDay, Coach, Intro } from "../progress/ChallengePages";
 import { FocusDay } from "../progress/FocusDay";
 import { DayRecords } from "../progress/GrowthCard";
 import { DuelNew, DuelPrepare, DuelSpectator } from "../progress/DuelPages";
-import { Honors, Levels, Membership, Professionals, Product } from "../progress/Professionals";
+import { Honors, Membership, Professionals, Product } from "../progress/Professionals";
 import { backTo, embedded, useHubRoute } from "../progress/navigation";
 import { Hub } from "../progress/context";
 import { HubLink, Panel } from "../progress/ui";
@@ -57,30 +57,31 @@ export function ProgressView({ ctx }: ViewProps) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [full, screen, item, route.day, route.section]);
-  const fallback = () => {
-    if (!history.state?.winextHub && screen === "day" && item === "focus") {
+  const fallback = useCallback(() => {
+    if (history.state?.winextHub) { history.back(); return; }
+    if (screen === "day" && item === "focus") {
       ctx.go(href(route.section === "calm" ? "calm" : "mind"));
       return;
     }
-    if (!history.state?.winextHub && screen === "membership" && route.section === "home") {
-      ctx.go(href("home"));
+    if (screen === "membership" && route.section === "home") {
+      ctx.go(href("home"), true);
       return;
     }
     if (screen === "levels" && route.section === "home") {
-      ctx.go(href("home"));
+      ctx.go(href("home"), true);
       return;
     }
     if (screen === "levels" && ["activities", "goals"].includes(route.section)) {
-      ctx.go("?view=" + route.section);
+      ctx.go("?view=" + route.section, true);
       return;
     }
     backTo({ tab });
-  };
+  }, [ctx, screen, item, route.section, tab]);
   let body;
   if (screen === "pros") body = <Professionals />;
-  else if (screen === "levels") body = <Levels />;
+  else if (screen === "levels") body = null;
   else if (screen === "honors") body = <Honors />;
-  else if (screen === "membership") body = <Membership />;
+  else if (screen === "membership") body = <Membership onBack={fallback} />;
   else if (item === "focus" && ["day","souvenir","growth-log"].includes(screen)) body = <FocusDay key={route.section + ":" + route.day} />;
   else if (["day","coach","souvenir","growth-log"].includes(screen)) {
     const knownSample = item === "morning" || item === "domino";
@@ -136,7 +137,7 @@ export function ProgressView({ ctx }: ViewProps) {
     <Hub.Provider value={{ route, rows, ready, notice, run }}>
       <main dir="rtl" className="ph-root" data-primary={screen === "browse" || undefined}>
         <div className="ph-wrap" data-screen={screen === "souvenir" || screen === "growth-log" ? "day" : screen}>
-          {screen === "levels" ? <AppHeader ctx={ctx} onBack={fallback}/> : <header className="ph-head" dir="ltr">
+          {screen === "levels" ? <Levels ctx={ctx} close={fallback}/> : <header className="ph-head" dir="ltr">
             <button
               type="button"
               className="ph-head-icon"
@@ -149,12 +150,12 @@ export function ProgressView({ ctx }: ViewProps) {
               WIN<span>EXT</span>
               <small>.app</small>
             </a>
-            {full ? (
+            {full && screen !== "membership" ? (
               <button type="button" className="ph-head-icon ph-rank" aria-label="بازگشت" onClick={fallback}>
                 <Icon name="left" />
               </button>
             ) : (
-              <HubLink className="ph-head-icon ph-rank" to={{ tab, screen: "levels" }} aria-label="سطح‌ها">
+              <HubLink className="ph-head-icon ph-rank" to={{ tab, screen: "levels" }} aria-label="سطح‌ها" aria-expanded={false}>
                 <Icon name="rank" />
               </HubLink>
             )}

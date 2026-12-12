@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Icon, type IconName } from "../components/Icon";
-import { hasAccountSession } from "../account/api";
 import { GrowthPath } from "../profile/GrowthPath";
 import { ProfileLink } from "../profile/ProfileLink";
 import { PublicCard } from "../profile/PublicCard";
@@ -175,41 +174,30 @@ export function Honors() {
     </div>
   );
 }
-const levelDomains = ["نظم شخصی", "آرامش درونی", "رشد ذهنی", "ورزش"];
-export function Levels() {
-  // Domain balances are not yet exposed by the scoring service. Only a guest starts at zero.
-  const balance = hasAccountSession() ? "—" : "0";
-  const levels = [
-    { percent: 1, name: "لجند", english: "LEGENDS ONLY", target: 250 },
-    { percent: 13, name: "حرفه‌ای", english: "PROFESSIONAL", target: 750 },
-    { percent: 50, name: "پیشرفته", english: "ADVANCED", target: 1500 },
-  ];
-  return <section className="level-board" aria-label="سطح‌ها">
-    {levels.map(({percent, name, english, target}) => <article className="level-card" key={percent}>
-      {levelDomains.map((domain, i) => <div key={domain} className={"level-domain area-" + i}>
-        <b>{domain}</b><span dir="ltr"><em>{balance}</em> / {target}</span><small>برای رسیدن به سطح بعدی</small>
-      </div>)}
-      <h2 className="level-percent" dir="ltr">{percent}<small>%</small></h2>
-      <div className="level-caption"><b>سطح {name}</b><span lang="en">{english}</span></div>
-    </article>)}
-  </section>;
-}
-export function Membership() {
+export function Membership({onBack}: {onBack:()=>void}) {
   const { route } = useHub();
   const [selected, setSelected] = useState("");
   const home = route.section === "home";
   return <section className="membership-page">
     <header className={"membership-hero " + (home ? "athlete-offer" : "growth-offer")}>
       {home && <img src={membershipArt} alt="" />}
-      <div><h2><Icon name="crown" />حساب ویژه</h2>
-        <p>{home ? "با اشتراک ویژه به اهداف بزرگ‌تر نزدیک‌تر شو" : "در ۲ ماه به اندازهٔ ۱ سال خودت رشد کن"}</p></div>
+      <div>{home ? <>
+        <div className="offer-title"><button type="button" aria-label="بازگشت" onClick={onBack}><Icon name="left"/></button>
+          <h2><Icon name="crown" />حساب ویژه</h2></div>
+        <p>با اشتراک ویژه، حرفه‌ای‌تر تمرین کن<br/>و به اهداف بزرگ‌تر نزدیک‌تر شو</p>
+      </> : <><h2 className="sr-only">حساب ویژه</h2><p>در <b>۲ ماه</b> به اندازه <b>۱ سال</b><br/> خودت رشد کن</p></>}</div>
     </header>
     <div className="membership-list">{membershipPlans.map(plan =>
       <article key={plan.id} className={"membership-tier tier-" + plan.id}>
         <div className="tier-summary">
-          {plan.id === "plus" && <span className="tier-offer">★ پیشنهاد ویژه</span>}
-          <div className="tier-name"><Icon name={plan.id === "free" ? "people" : "calendar-check"} /><h3>{plan.name}</h3></div>
-          <p>{plan.term}</p><strong className="tier-price">{plan.price}</strong>
+          {plan.id === "plus" && <><span className="tier-offer">★ پیشنهاد ویژه</span><b className="tier-badge">پرو+</b></>}
+          <i className="tier-symbol" aria-hidden="true"/>
+          <h3>{plan.name}</h3><p>{plan.term}</p>
+          {plan.id === "free" ? <span className="tier-free-price">★ {plan.price}</span> :
+            <button type="button" className="tier-price" aria-label={"جزئیات قیمت " + plan.name}
+              aria-expanded={selected === plan.id} onClick={() => setSelected(selected === plan.id ? "" : plan.id)}>
+              <strong>{plan.price}</strong><small>تومان</small><i aria-hidden="true">+</i>
+            </button>}
         </div>
         <div className="tier-detail"><ul>{plan.features.map(([icon, text]) =>
           <li key={text}><Icon name={icon} />{text}</li>)}</ul>
@@ -217,16 +205,16 @@ export function Membership() {
             <button type="button" className="tier-action" aria-pressed={selected === plan.id}
               onClick={() => setSelected(plan.id)}>انتخاب {plan.name} <Icon name="left" /></button>}
         </div>
-        {selected === plan.id && <p className="tier-selection" role="status">{plan.name} · {plan.price} · دو ماه. خرید پس از اتصال درگاه فعال می‌شود.</p>}
+        {selected === plan.id && <p className="tier-selection" role="status">{plan.name} · {plan.price} تومان · دو ماه. خرید پس از اتصال درگاه فعال می‌شود.</p>}
       </article>
     )}</div>
   </section>;
 }
 
 const membershipPlans: {id:string; name:string; term:string; price:string; features:[IconName,string][]}[] = [
-  {id:"plus", name:"اشتراک پلاس", term:"دو ماه عضویت ویژه", price:"۱٬۳۶۵٬۰۰۰ تومان",
-    features:[["crown","برگزاری چالش عمومی بدون سقف ماهانه"],["shield","ورود به چالش‌های عمومی"],["sprint","ساخت دوئل"]]},
-  {id:"pro", name:"اشتراک پرو", term:"دو ماه عضویت ویژه", price:"۳۶۵٬۰۰۰ تومان",
+  {id:"plus", name:"اشتراک پلاس", term:"دو ماه دسترسی به چالش و تمرین‌ها", price:"۱٬۳۶۵٬۰۰۰",
+    features:[["crown","دیدن تمامی روزهای چالش"],["shield","ورود به چالش‌های عمومی"],["calendar-check","ساخت چالش بدون سقف ماهانه"],["sprint","ساخت دوئل"]]},
+  {id:"pro", name:"اشتراک پرو", term:"دو ماه دسترسی به چالش و تمرین‌ها", price:"۳۶۵٬۰۰۰",
     features:[["calendar-check","ساخت دو چالش عمومی در ماه"],["shield","ورود به چالش‌های عمومی"],["sprint","ساخت دوئل"]]},
   {id:"free", name:"اشتراک عادی", term:"ورود به چالش عمومی با سه دعوت پذیرفته‌شده", price:"رایگان",
     features:[["target","چالش شخصی"],["people","دعوت از دوستان"]]},

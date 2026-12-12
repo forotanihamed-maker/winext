@@ -22,7 +22,7 @@ export function CalmView({ ctx, playing, onToggleSound }: CalmProps) {
       <section className="calm-hero" aria-labelledby="calm-title">
         <div className="calm-intro">
           <h1 id="calm-title"><Icon name={mind ? "growth" : "lotus"} /> {mind ? "رشد ذهنی" : "آرامش درونی"}</h1>
-          <p>{mind ? "فقط شروع به رشد کردن کن" : "مدیتیشن کنید. نفس بکشید. رها کنید."}</p>
+          <p>{mind ? "شروع به رشد کردن کن" : "مدیتیشن کنید. نفس بکشید. رها کنید."}</p>
           <blockquote>
             <span className="quote-open" aria-hidden="true">”</span>
             <p>{mind ? "ذهنی که رشد کند، تمام زندگی را تغییر می‌دهد." : "هر نفس، شروعی دوباره است."}</p>

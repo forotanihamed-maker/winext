@@ -70,7 +70,7 @@ export default function App() {
     toastTimer.current = window.setTimeout(() => setToast(""), 2650);
   }, []);
 
-  const go = useCallback((to: string) => {
+  const go = useCallback((to: string, replace = false) => {
     const next = new URL(to, location.href);
     if (location.pathname.endsWith("/progress.html") && next.searchParams.get("view") === "run" && "WinextInvite" in window) {
       location.assign("./sports.html");
@@ -79,7 +79,8 @@ export default function App() {
     if (next.href !== location.href) {
       const current = readView();
       const destination = next.searchParams.get("view");
-      if (current === "personal" && destination === "activities") {
+      if (replace) history.replaceState(null, "", next);
+      else if (current === "personal" && destination === "activities") {
         if (history.state?.winnerParent) {
           if (winnerReturnUrl.current) return;
           winnerReturnUrl.current = next.href;
@@ -90,7 +91,15 @@ export default function App() {
         history.replaceState(null, "", next);
       } else {
         const fromActivities = current === "activities" && destination === "personal";
+        const fromWinner = current === "personal" && destination === "goals";
+        const goalDay = next.searchParams.get("day");
+        if (fromWinner && goalDay) {
+          const parent = new URL(location.href);
+          parent.searchParams.set("day", goalDay);
+          history.replaceState(history.state, "", parent);
+        }
         const entryState = fromActivities ? { winnerParent: true }
+          : fromWinner ? { winnerGoal: true }
           : destination === "progress" && current !== "progress" ? { winextHub: true } : null;
         history.pushState(entryState, "", next);
       }

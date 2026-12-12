@@ -55,8 +55,7 @@ async function checkGuestNavigation(width, height, touch) {
   await assertIconsCentered(page);
   const dayControls = await page.locator(".routine-page .planner-date nav button").evaluateAll(items =>
     items.map(el => [el.getBoundingClientRect().width, el.getBoundingClientRect().height]));
-  assert.equal(dayControls.length, 3);
-  assert.ok(dayControls.every(([w,h]) => w >= 44 && h >= 44));
+  assert.equal(dayControls.length, 0);
   await button("ویرایش روتین صبح").click();
   const routineText = page.getByRole("textbox", { name: "روتین صبح", exact: true });
   assert.equal(await routineText.evaluate(el => el === document.activeElement), true);
@@ -80,8 +79,12 @@ async function checkGuestNavigation(width, height, touch) {
   await page.locator(".winner-age").waitFor();
   assert.equal(await button("افزودن هدف ماهانه").count(), 0);
   await page.locator(".goal-row").first().click();
+  await page.getByRole("heading",{name:"اهداف من",exact:true}).waitFor();
+  await page.locator('.goal-item[aria-current="true"]').click();
   await assertIconsCentered(page, "dialog .dialog-close");
   await button("بستن پنجره").click();
+  await button("بازگشت به وینر").click();
+  await page.locator(".planner-drawer").waitFor();
   const selectedDay = new URL(page.url()).searchParams.get("day");
   await link("بستن وینر و بازگشت به فعالیت‌ها").click();
   await page.waitForURL(/view=activities/);

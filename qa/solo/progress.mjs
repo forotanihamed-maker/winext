@@ -158,7 +158,12 @@ try {
   await link("افتخارات و عملکرد").waitFor();
   await go("");
   await link("سطح‌ها").click();
-  assert.deepEqual(await page.locator(".level-percent").allTextContents(), ["1%", "13%", "50%"]);
+  assert.deepEqual(await page.locator(".level-percent").allTextContents(), ["1%", "13%", "50%", "70%"]);
+  for (const [index,target] of [3000,1500,750,250].entries()) {
+    const balances=await page.locator(".level-card").nth(index).locator(".level-domain span").allTextContents();
+    assert.deepEqual(balances, Array(4).fill("0 / "+target));
+  }
+  await page.getByText("سطح آماده تغییر",{exact:true}).waitFor();
   for (const [width, height] of [
     [320, 568],
     [844, 390],

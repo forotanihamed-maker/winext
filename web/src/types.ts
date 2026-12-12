@@ -23,7 +23,7 @@ export type Ctx = {
   state: PreviewState;
   solo: ReturnType<typeof import("./lib/useSolo").useSolo>;
   save: <K extends keyof PreviewState>(key: K, value: PreviewState[K]) => void;
-  go: (to: string) => void;
+  go: (to: string, replace?: boolean) => void;
   link: (to: string) => {
     href: string;
     onClick: (event: MouseEvent<HTMLAnchorElement>) => void;

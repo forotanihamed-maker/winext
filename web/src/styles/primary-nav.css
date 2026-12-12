@@ -1,7 +1,11 @@
-:root { --primary-inset:calc(clamp(58px, min(18vw,10dvh), 108px) + max(6px,env(safe-area-inset-bottom))); }
-.primary-bar { --lime:#c6fa26; position:fixed; z-index:5; inset:auto 0 0; display:grid; justify-items:center; padding-bottom:max(6px,env(safe-area-inset-bottom)); pointer-events:none; background:linear-gradient(0deg,#02050ded,transparent); }
+:root {
+  --dock-height:clamp(58px,min(18vw,10dvh),108px);
+  --dock-bottom:max(env(safe-area-inset-bottom),clamp(16px,calc(max(0px, (100dvh - 197vw) / 2) + 3.8dvh),82px));
+  --primary-inset:calc(var(--dock-height) + var(--dock-bottom));
+}
+.primary-bar { --lime:#c6fa26; position:fixed; z-index:5; inset:auto 0 var(--dock-bottom); display:grid; justify-items:center; pointer-events:none; }
 body[data-view] .primary-bar .primary-dock {
-  width:min(96vw,72dvh,60rem); height:clamp(58px,min(18vw,10dvh),108px); min-height:0; max-height:none;
+  width:min(96vw,72dvh,60rem); height:var(--dock-height); min-height:0; max-height:none;
   grid-template-columns: minmax(0,1.58fr) minmax(0,1fr) minmax(0,1.58fr); gap:3%;
   margin:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none; backdrop-filter:none;
   align-items:center; justify-self:center; container-type:inline-size; pointer-events:auto;
@@ -12,8 +16,8 @@ body[data-view] .primary-dock .dock-link svg { width:6.5cqi; height:6.5cqi; max-
 .primary-dock .dock-link[aria-current="page"] { outline:1px solid #96be536b; outline-offset:-2px; }
 .ph-root[data-primary] .ph-wrap, .my-goals { padding-bottom:calc(var(--primary-inset) + 10px); }
 @media (orientation:landscape) {
-  :root { --primary-inset:calc(clamp(44px,11dvh,90px) + max(4px,env(safe-area-inset-bottom))); }
-  body[data-view] .primary-bar .primary-dock { width:min(68vw,110dvh,65rem); height:clamp(44px,11dvh,90px); }
+  :root { --dock-height:clamp(44px,11dvh,90px); --dock-bottom:max(env(safe-area-inset-bottom),3.7dvh); }
+  body[data-view] .primary-bar .primary-dock { width:min(68vw,110dvh,65rem); }
   body[data-view] .primary-dock .dock-main { font-size:clamp(26px,8dvh,55px); }
   body[data-view] .primary-dock .dock-link { font-size:clamp(13px,3.5dvh,23px); }
   body[data-view] .primary-dock .dock-link svg { width:5dvh; height:5dvh; }

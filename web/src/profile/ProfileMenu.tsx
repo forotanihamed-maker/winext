@@ -6,7 +6,6 @@ export function ProfileMenuHeader({ close }: { close: () => void }) {
   return <header className="profile-menu-head" dir="ltr">
     <button className="icon-button" type="button" aria-label="بستن" onClick={close}><Icon name="menu"/></button>
     <span className="profile-wordmark" lang="en">WIN<span>EXT</span><small>.app</small></span>
-    <span className="profile-menu-rank" aria-hidden="true"><Icon name="rank"/></span>
   </header>;
 }
 export function ProfileMenu() {

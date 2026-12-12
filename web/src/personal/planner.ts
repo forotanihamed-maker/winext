@@ -8,13 +8,17 @@ export type SleepTime = {kind:"sleepTime"; key:string; time:string};
 export type Reminder = {kind:"reminder"; key:string; title:string; due:string; done:boolean};
 export type Mark = {kind:"mark"; key:string};
 export type Horizon = "year" | "half" | "month";
-export type HorizonGoal = {kind:"horizonGoal"; key:string; horizon:Horizon; title:string; image:string};
+export type HorizonGoal = {kind:"horizonGoal"; key:string; horizon:Horizon; title:string; image:string; target?:number};
 export type Entry = Slot | Goal | Routine | SleepTime | Reminder | Mark | HorizonGoal;
 export const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function dayKey(date:Date) {
   return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
 }
 export function localDate(day:string) { return new Date(day+"T12:00:00"); }
+export function requestedDay() {
+  const raw = new URLSearchParams(location.search).get("day");
+  return raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) && dayKey(localDate(raw)) === raw ? raw : null;
+}
 export function shiftDay(day:string, by:number) {
   const d=localDate(day); d.setDate(d.getDate()+by); return dayKey(d);
 }
@@ -96,7 +100,7 @@ export function horizonGoals(rows: Entry[], day: string) {
   for (const row of rows) {
     if (row.kind === "horizonGoal") goals.push(row);
     else if (row.kind === "goal" && isCustomMonthly(row.key, prefix))
-      goals.push({kind:"horizonGoal", horizon:"month", key:row.key, title:row.title, image:row.image});
+      goals.push({kind:"horizonGoal", horizon:"month", key:row.key, title:row.title, image:row.image, target:row.target});
   }
   return goals;
 }
@@ -113,11 +117,12 @@ export async function saveHorizonGoal(goal: HorizonGoal) {
     const keys = table.getAllKeys(IDBKeyRange.bound(prefix, prefix + "\uffff"));
     keys.onsuccess = () => {
       const current = keys.result.filter(key => !monthly || isCustomMonthly(String(key), prefix));
-      if (current.length >= horizonLimit && !current.includes(goal.key)) { result = "full"; return; }
+      const countsTowardLimit = !monthly || isCustomMonthly(goal.key, prefix);
+      if (countsTowardLimit && current.length >= horizonLimit && !current.includes(goal.key)) { result = "full"; return; }
       if (!monthly) { table.put(goal); return; }
       const existing = table.get(goal.key);
       existing.onsuccess = () => table.put({kind:"goal", key:goal.key, title:goal.title,
-        image:goal.image, target:(existing.result as Goal | undefined)?.target ?? 15} satisfies Goal);
+        image:goal.image, target:goal.target ?? (existing.result as Goal | undefined)?.target ?? 15} satisfies Goal);
     };
     tx.oncomplete = () => resolve(result);
     tx.onabort = () => reject(tx.error);

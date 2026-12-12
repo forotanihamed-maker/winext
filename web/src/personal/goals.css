@@ -34,5 +34,7 @@ body[data-view="goals"] {background:#020610;}
 .goal-writing small {direction:ltr;justify-self:end;}
 .goal-item {color:#ebf4ff;margin:.7cqi 0;text-align:right;overflow-wrap:anywhere;}
 .goal-item img {width:9cqi;aspect-ratio:1;object-fit:cover;border-radius:.5em;}
+.goal-item[aria-current="true"] {border-color:#b0e542;box-shadow:inset 0 0 8px #80cc343d;}
+.goal-day-mark {margin:.3em 0 .65em;min-height:44px;width:100%;}
 @media (orientation:landscape) { .my-goals {max-width:min(95vw,56rem);} }
 @media (max-width:350px) { .horizon-heading {grid-template-columns:8% minmax(0,1fr) auto;} .horizon-heading button {gap:3px;} }

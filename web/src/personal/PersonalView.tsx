@@ -4,21 +4,14 @@ import { PersonalChallenges } from "../progress/PersonalChallenges";
 import { Icon } from "../components/Icon";
 import { faNumber, href } from "../lib/preview";
 import type { ViewProps } from "../types";
-import { commit, dayKey, entries, letters, localDate } from "./planner";
-import type { Entry, Goal, Reminder, Slot } from "./planner";
-import { GoalEditor, SlotEditor } from "./Editors";
+import { commit, dayKey, entries, letters, requestedDay } from "./planner";
+import type { Entry, Reminder, Slot } from "./planner";
+import { SlotEditor } from "./Editors";
 import { Reminders } from "./Reminders";
 import { Routines } from "./Routines";
 import { MonthlyGoals } from "./MonthlyGoals";
 import { WinnerAge } from "./WinnerAge";
 import "./planner.css";
-
-type Editor = {kind:"slot";index:number} | {kind:"goal";goal:Goal};
-
-function requestedDay(){
-  const raw=new URLSearchParams(location.search).get("day");
-  return raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) && dayKey(localDate(raw))===raw ? raw : null;
-}
 
 export function PersonalView({ctx}:ViewProps) {
   const routines=ctx.view==="routines";
@@ -28,7 +21,7 @@ export function PersonalView({ctx}:ViewProps) {
   const [records,setRecords]=useState<Entry[]>([]);
   const [ready,setReady]=useState(false);
   const [error,setError]=useState("");
-  const [editor,setEditor]=useState<Editor|null>(null);
+  const [editor,setEditor]=useState<number|null>(null);
   const channel=useRef<BroadcastChannel|null>(null);
   const load=useCallback(async()=>{
     try{setRecords(await entries());setReady(true);setError("")}
@@ -57,7 +50,7 @@ export function PersonalView({ctx}:ViewProps) {
     if(next)url.searchParams.set("day",next);else url.searchParams.delete("day");
     history.replaceState(history.state,"",url);
   }
-  function edit(next: Editor) {
+  function edit(next: number) {
     // An open editor belongs to the day on which it was opened, even across midnight.
     if (!picked) selectDay(day);
     setEditor(next);
@@ -81,20 +74,19 @@ export function PersonalView({ctx}:ViewProps) {
       {error&&<p role="alert">{error} <button onClick={()=>void load()}>تلاش دوباره</button></p>}
       {!ready&&!error&&<p role="status">در حال خواندن برنامه…</p>}
       {ready && (routines?<Routines day={day} records={records} future={day>today} save={save}/>:<>
-        <MonthlyGoals records={records} day={day} edit={goal=>edit({kind:"goal",goal})}/>
+        <MonthlyGoals records={records} day={day} link={ctx.link}/>
         <section className="winner-section" aria-label="کارهای WINNER"><div className="winner-letters" dir="ltr">{letters.map((letter,i)=>{
           const task=slotAt(i);
-          return <button key={i} className="letter-tile" style={{backgroundPositionX:i*20+"%"}} aria-label={"کار "+letter+"، خانهٔ "+faNumber.format(i+1)+(task.title?"، "+task.title:"")} onClick={()=>edit({kind:"slot",index:i})}>{task.title&&<small>{task.done?"✓":"•"}</small>}</button>;
+          return <button key={i} className="letter-tile" style={{backgroundPositionX:i*20+"%"}} aria-label={"کار "+letter+"، خانهٔ "+faNumber.format(i+1)+(task.title?"، "+task.title:"")} onClick={()=>edit(i)}>{task.title&&<small>{task.done?"✓":"•"}</small>}</button>;
         })}</div><h2>۶ کار در روز = وینر شدن</h2>
           {letters.some((_,i)=>slotAt(i).title)&&<ul className="planned-tasks">{letters.map((letter,i)=>{
-            const task=slotAt(i);return task.title&&<li key={i}><button onClick={()=>edit({kind:"slot",index:i})}><b>{letter}</b> {task.title} <small>{task.done?"✓ انجام شد":faNumber.format(task.minutes)+" دقیقه"}</small></button></li>;
+            const task=slotAt(i);return task.title&&<li key={i}><button onClick={()=>edit(i)}><b>{letter}</b> {task.title} <small>{task.done?"✓ انجام شد":faNumber.format(task.minutes)+" دقیقه"}</small></button></li>;
           })}</ul>}
         </section>
         <PersonalChallenges date={day}/>
         <Reminders key={day} day={day} now={now} items={records.filter((r):r is Reminder=>r.kind==="reminder")} save={save}/>
       </>)}
     </article>
-    {editor?.kind==="slot"&&<SlotEditor key={day+editor.index} slot={slotAt(editor.index)} day={day} index={editor.index} future={day>today} save={save} close={()=>setEditor(null)}/>}
-    {editor?.kind==="goal"&&<GoalEditor key={editor.goal.key} goal={editor.goal} day={day} canMark={day<=today} marked={records.some(r=>r.key==="mark:"+editor.goal.key+":"+day)} save={save} close={()=>setEditor(null)}/>}
+    {editor!==null&&<SlotEditor key={day+editor} slot={slotAt(editor)} day={day} index={editor} future={day>today} save={save} close={()=>setEditor(null)}/>}
   </main>;
 }

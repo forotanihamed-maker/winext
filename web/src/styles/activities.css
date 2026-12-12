@@ -5,7 +5,8 @@
 body[data-view="activities"] { background: #02060e; }
 .activity-page {
   display: grid;
-  grid-template-rows: auto auto minmax(4rem, 1fr) minmax(46px,.7fr) auto auto;
+  grid-template-rows: auto auto minmax(clamp(40px,11svh,105px),auto) auto auto auto;
+  align-content:start;
   width: 100%;
   min-height: 100svh;
   gap: clamp(8px, 1.8vw, 16px);
@@ -56,7 +57,7 @@ body[data-view="activities"] { background: #02060e; }
 .activity-tile[data-lit] { border-image:none; }
 .activity-tile > svg:last-child { width:clamp(18px,4.7cqi,30px); height:auto; aspect-ratio:1; color:#bcea64; stroke-width:2.6; }
 .activity-tile[data-lit] { outline: 2px solid #ceff47; background: #25482a; box-shadow: 0 0 15px #8adf4566; }
-.winner-entry { display: flex; align-items: flex-start; justify-content: flex-start; direction:rtl; padding-bottom: 2cqi; }
+.winner-entry { display:flex; align-items:flex-start; justify-content:flex-start; direction:rtl; padding-bottom:clamp(7px,3.8svh,36px); }
 .winner-entry .icon-button {
   width: clamp(38px, 8cqi, 55px);
   height: clamp(38px, 8cqi, 55px);
@@ -81,5 +82,5 @@ body[data-view="activities"] { background: #02060e; }
 .activity-tile:disabled,
 .activity-tools button:disabled, .activity-page .rank-button:disabled { opacity: .86; }
 
-.activity-challenges { align-self:center; min-width:0; max-height:26svh; overflow:auto; }
+.activity-challenges { align-self:center; min-width:0; max-height:clamp(72px,16svh,148px); overflow:auto; overscroll-behavior:contain; }
 .activity-challenges .ph-planner a { display:flex; align-items:center; justify-content:space-between; padding:.45em 1em; margin:.4em; border:1px solid #3884a8; border-radius:12px; background:#051526; }

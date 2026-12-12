@@ -50,8 +50,8 @@ async function checkGeometry(selector) {
   }, selector, { timeout: 12000 });
   const result = await page.locator(selector).evaluate(el => {
     const rect = el.getBoundingClientRect();
-    const emblem=el.querySelector(".help-about-head img"), first=el.querySelector(".help-about-card");
-    const emblemFits=!emblem || emblem.getBoundingClientRect().bottom<=first.getBoundingClientRect().top;
+    const emblem=el.querySelector(".help-about-head img"), title=el.querySelector(".help-about-head h1");
+    const emblemFits=!emblem || emblem.getBoundingClientRect().bottom<=title.getBoundingClientRect().top;
     const centered = [...el.querySelectorAll(".help-close, .help-back, .help-play")].every(b => {
       const r = b.getBoundingClientRect(), icon = b.querySelector("svg").getBoundingClientRect();
       return Math.abs((r.left+r.right-icon.left-icon.right)/2)<1 && Math.abs((r.top+r.bottom-icon.top-icon.bottom)/2)<1;

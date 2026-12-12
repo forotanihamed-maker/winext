@@ -1,15 +1,15 @@
+import type { Ref } from "react";
 import { Icon } from "./Icon";
 import { href } from "../lib/preview";
 import type { Ctx } from "../types";
 
-export function AppHeader({ ctx, onBack }: { ctx: Ctx; onBack?: () => void }) {
+export function AppHeader({ ctx, onBack, onMenuBack, closingLevels = false, rankRef }: { ctx: Ctx; onBack?: () => void; onMenuBack?: () => void; closingLevels?: boolean; rankRef?:Ref<HTMLButtonElement> }) {
   const { view, openSheet, link } = ctx;
   const isCalm = view === "calm" || view === "mind";
   return (
     <header className="app-header" dir="ltr">
-      <button className="icon-button" type="button" aria-label="منو" aria-haspopup="dialog" onClick={() => openSheet("menu")}>
-        <Icon name="menu" />
-      </button>
+      {onMenuBack ? <button className="icon-button" type="button" aria-label="بازگشت به وینر" onClick={onMenuBack}><Icon name="left"/></button> :
+        <button className="icon-button" type="button" aria-label="منو" aria-haspopup="dialog" onClick={() => openSheet("menu")}><Icon name="menu"/></button>}
       {!isCalm && (
         <>
           <div className="header-brand">
@@ -18,7 +18,7 @@ export function AppHeader({ ctx, onBack }: { ctx: Ctx; onBack?: () => void }) {
               <Icon name="heart" />
             </button>
           </div>
-          {onBack ? <button className="icon-button header-end rank-button" type="button" aria-label="بازگشت" onClick={onBack}><Icon name="rank"/></button> : <a className="icon-button header-end rank-button" {...link("?view=progress&screen=levels&section="+view)} aria-label="سطح‌ها">
+          {onBack ? <button ref={rankRef} className="icon-button header-end rank-button" type="button" aria-label="بستن سطح‌ها" aria-expanded={!closingLevels} aria-controls="level-board" onClick={onBack}><Icon name="rank"/></button> : <a className="icon-button header-end rank-button" {...link("?view=progress&screen=levels&section="+view)} aria-label="سطح‌ها" aria-expanded={false}>
             <Icon name="rank" />
           </a>}
         </>

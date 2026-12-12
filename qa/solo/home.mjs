@@ -26,6 +26,27 @@ try {
   assert.equal(await page.locator(".dock-link", {hasText:"نظم شخصی"}).getAttribute("href"), "?view=activities");
   assert.equal(await page.locator(".dock-link", {hasText:"پیشرفت"}).getAttribute("href"), "?view=progress");
 
+  const rank = page.getByRole("link",{name:"سطح‌ها",exact:true});
+  const fold = page.getByRole("button",{name:"بستن سطح‌ها"});
+  const homeUrl = page.url();
+  await rank.click();
+  await fold.waitFor();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector(".rank-button svg")).transform.startsWith("matrix(-1, 0, 0, -1"));
+  assert.equal(await fold.getAttribute("aria-expanded"),"true");
+  await page.getByText("سطح آماده تغییر",{exact:true}).scrollIntoViewIfNeeded();
+  await fold.click();
+  await page.waitForURL(homeUrl);
+  await page.getByRole("link",{name:"حساب ویژه",exact:true}).click();
+  const offerUrl = page.url();
+  await page.locator(".athlete-offer img").waitFor();
+  assert.equal(await page.locator(".membership-tier").count(),3);
+  await rank.click();
+  await fold.waitFor();
+  await page.keyboard.press("Escape");
+  await page.waitForURL(offerUrl);
+  await page.getByRole("button", {name:"بازگشت",exact:true}).click();
+  await page.waitForURL(homeUrl);
+
   const globe = page.getByRole("button", { name: "نمایش مرز نورانی ایران و نام دریاها و تنگهٔ هرمز" });
   assert.equal(await globe.getAttribute("aria-pressed"), "false");
   assert.equal(await page.locator(".sea-labels, .iran-halo").count(),0);
@@ -77,7 +98,7 @@ try {
 
   const flag = page.locator(".level-flag bdi");
   assert.equal(await flag.innerText(), "50%");
-  for (const [level, text] of [[13, "13%"], [1, "1%"], [999, "50%"]]) {
+  for (const [level, text] of [[70, "70%"], [13, "13%"], [1, "1%"], [999, "50%"]]) {
     await page.evaluate(value => localStorage.setItem("winext-preview", JSON.stringify({ levelPercent: value })), level);
     await page.reload();
     assert.equal(await flag.innerText(), text);

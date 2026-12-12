@@ -94,9 +94,6 @@ body:has(.ph-root) {
   margin-inline-start: auto;
   border-radius: 50%;
 }
-.ph-wrap[data-screen="levels"] .ph-rank svg {
-  transform: rotate(180deg);
-}
 .ph-mind-card .ph-day-links a {
   display: inline-flex;
   align-items: center;
@@ -1315,7 +1312,16 @@ body:has(.ph-root) {
   width: min(100%, 73dvh); max-width:1024px; min-height:100dvh;
   padding:0 2% 5cqi; background:radial-gradient(ellipse at 60% 90%,#071b3a5e,transparent 55%),url("../assets/progress/level-stars.webp") center top / min(100%,65rem) auto repeat,#020711;
 }
-.level-board { display:grid; gap:3.1cqi; }
+.ph-wrap[data-screen="levels"] { height:100dvh; display:flex; flex-direction:column; padding-bottom:0; overflow:hidden; }
+.ph-wrap[data-screen="levels"] .app-header { flex:none; }
+.ph-wrap[data-screen="levels"] .rank-button[aria-expanded="true"] svg { transform:rotate(180deg); }
+.level-board { display:grid; align-content:start; gap:3.1cqi; overflow-y:auto; overscroll-behavior:contain; min-height:0; flex:1; padding-bottom:max(3cqi,env(safe-area-inset-bottom)); }
+@keyframes main-panel-rise { from { transform:translateY(100dvh); } to { transform:translateY(0); } }
+@media (prefers-reduced-motion:no-preference) {
+  .level-board { animation:main-panel-rise .34s cubic-bezier(.18,.75,.22,1); }
+  .ph-wrap[data-screen="levels"] .rank-button svg { animation:turn-level-arrow .3s ease-out; transition:transform .2s ease-in; }
+  @keyframes turn-level-arrow { from { transform:rotate(0); } to { transform:rotate(180deg); } }
+}
 .level-card { position:relative; aspect-ratio:984/409; direction:ltr; isolation:isolate; color:#f2f6fd;
   background:url("../assets/progress/level-frame.webp") center / 100% 100% no-repeat; }
 .level-domain { position:absolute; width:24%; text-align:center; display:grid; gap:.3cqi; justify-items:center; }
