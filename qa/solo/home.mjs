@@ -51,7 +51,7 @@ try {
   assert.equal(await globe.getAttribute("aria-pressed"), "false");
   assert.equal(await page.locator(".sea-labels, .iran-halo").count(),0);
   await globe.click();
-  for (const [width, height] of [[1148, 1920], [1900, 1080], [844, 390], [568, 320], [320, 568], [390, 844]]) {
+  for (const [width, height] of [[610, 1208], [1148, 1920], [1900, 1080], [844, 390], [568, 320], [320, 568], [390, 844]]) {
     await page.setViewportSize({ width, height });
     const check = await page.evaluate(async () => {
       await document.fonts.ready;
@@ -59,8 +59,14 @@ try {
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
       const header = rect(".app-header");
       const button = rect(".dock-main");
+      const side = rect(".dock-link");
+      const mapGap = button.top - rect(".premium-card").bottom;
       const letter = rect(".dock-letter path");
       return {
+        dockFits: mapGap >= -1 && (innerWidth > innerHeight || (
+          mapGap <= 4 && side.top > button.top + 6 && side.bottom < button.bottom &&
+          side.width > button.width * 1.5
+        )),
         centered: letter.width > 0 && letter.height > 0 &&
           (Math.abs(letter.left + letter.width / 2 - button.left - button.width / 2) < 1 &&
            Math.abs(letter.top + letter.height / 2 - button.top - button.height / 2) < 1),
@@ -73,7 +79,7 @@ try {
           rect(".dock").bottom <= innerHeight + 1 && rect(".sea-labels").bottom < rect(".premium-card").bottom,
       };
     });
-    assert.ok(check.centered && check.gap > 0 && check.headerFits && check.inBounds, JSON.stringify({ width, height, check }));
+    assert.ok(check.dockFits && check.centered && check.gap > 0 && check.headerFits && check.inBounds, JSON.stringify({ width, height, check }));
   }
   assert.equal(await page.locator(".home-bubble").count(), 4);
   assert.equal(await goals.evaluate(el => el.classList.contains("home-bubble")), true);

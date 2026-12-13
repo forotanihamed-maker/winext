@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Levels } from "../progress/Levels";
+import { AppHeader } from "../components/AppHeader";
 import { Dock } from "../components/Dock";
 import type { ViewProps } from "../types";
 import { Icon } from "../components/Icon";
@@ -137,7 +138,9 @@ export function ProgressView({ ctx }: ViewProps) {
     <Hub.Provider value={{ route, rows, ready, notice, run }}>
       <main dir="rtl" className="ph-root" data-primary={screen === "browse" || undefined}>
         <div className="ph-wrap" data-screen={screen === "souvenir" || screen === "growth-log" ? "day" : screen}>
-          {screen === "levels" ? <Levels ctx={ctx} close={fallback}/> : <header className="ph-head" dir="ltr">
+          {screen === "levels" ? <Levels ctx={ctx} close={fallback}/> : !full ? (
+            <AppHeader ctx={ctx} levelsHref={"?view=progress&screen=levels&tab=" + tab}/>
+          ) : <header className="ph-head" dir="ltr">
             <button
               type="button"
               className="ph-head-icon"
@@ -150,7 +153,7 @@ export function ProgressView({ ctx }: ViewProps) {
               WIN<span>EXT</span>
               <small>.app</small>
             </a>
-            {full && screen !== "membership" ? (
+            {screen !== "membership" ? (
               <button type="button" className="ph-head-icon ph-rank" aria-label="بازگشت" onClick={fallback}>
                 <Icon name="left" />
               </button>

@@ -31,22 +31,24 @@ export function OrganizationView({ ctx }: ViewProps) {
 
   return (
     <div className="activity-page">
-      <AppHeader ctx={ctx} />
-      <h1 className="sr-only">فعالیت‌های نظم شخصی</h1>
-      <nav className="activity-grid" aria-label="حوزه‌های فعالیت" dir="ltr">
-        {tileOrder.map(key => {
-          const { label, view } = activities[key];
-          const tile = { className: "activity-tile activity-" + key, "data-lit": lit === key || undefined };
-          const content = <><span className="activity-art" aria-hidden="true"/><span dir="rtl">{label}</span><Icon name="right" /></>;
-          const to = href(view) + (view === "routines" ? suffix : "");
-          return <a key={key} {...tile} {...ctx.link(to)}>{content}</a>;
-        })}
-      </nav>
-      <div className="activity-challenges" dir="rtl">{ctx.view === "activities" && <PersonalChallenges date={day ?? undefined}/>}</div>
-      <div className="winner-entry">
-        <a className="icon-button" aria-label="باز کردن وینر" title="وینر" {...ctx.link(href("personal") + suffix)}>
-          <Icon name="left" />
-        </a>
+      <div className="activity-overview">
+        <AppHeader ctx={ctx} />
+        <h1 className="sr-only">فعالیت‌های نظم شخصی</h1>
+        <nav className="activity-grid" aria-label="حوزه‌های فعالیت" dir="ltr">
+          {tileOrder.map(key => {
+            const { label, view } = activities[key];
+            const tile = { className: "activity-tile activity-" + key, "data-lit": lit === key || undefined };
+            const content = <><span className="activity-art" aria-hidden="true"/><span dir="rtl">{label}</span><Icon name="right" /></>;
+            const to = href(view) + (view === "routines" ? suffix : "");
+            return <a key={key} {...tile} {...ctx.link(to)}>{content}</a>;
+          })}
+        </nav>
+        <div className="activity-challenges" dir="rtl">{ctx.view === "activities" && <PersonalChallenges date={day ?? undefined}/>}</div>
+        <div className="winner-entry">
+          <a className="icon-button" aria-label="باز کردن وینر" title="وینر" {...ctx.link(href("personal") + suffix)}>
+            <Icon name="left" />
+          </a>
+        </div>
       </div>
       <div className="activity-letters" dir="ltr" role="group" aria-label="روشن کردن کادر فعالیت">
         {letterOrder.map((key, index) => (

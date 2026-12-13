@@ -1312,7 +1312,8 @@ body:has(.ph-root) {
   width: min(100%, 73dvh); max-width:1024px; min-height:100dvh;
   padding:0 2% 5cqi; background:radial-gradient(ellipse at 60% 90%,#071b3a5e,transparent 55%),url("../assets/progress/level-stars.webp") center top / min(100%,65rem) auto repeat,#020711;
 }
-.ph-wrap[data-screen="levels"] { height:100dvh; display:flex; flex-direction:column; padding-bottom:0; overflow:hidden; }
+.ph-root:has(.level-board) { overflow:clip; }
+.ph-wrap[data-screen="levels"] { height:100dvh; display:flex; flex-direction:column; padding-bottom:0; }
 .ph-wrap[data-screen="levels"] .app-header { flex:none; }
 .ph-wrap[data-screen="levels"] .rank-button[aria-expanded="true"] svg { transform:rotate(180deg); }
 .level-board { display:grid; align-content:start; gap:3.1cqi; overflow-y:auto; overscroll-behavior:contain; min-height:0; flex:1; padding-bottom:max(3cqi,env(safe-area-inset-bottom)); }

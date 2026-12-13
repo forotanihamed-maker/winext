@@ -37,9 +37,22 @@ async function checkGuestNavigation(width, height, touch) {
   });
   const button = name => page.getByRole("button", { name, exact: true });
   const link = name => page.getByRole("link", { name, exact: true });
+  async function headerBounds(view) {
+    await page.locator(`body[data-view="${view}"] .primary-header`).waitFor();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    return page.locator(".primary-header .icon-button, .primary-header .wordmark").evaluateAll(items =>
+      items.map(el => {
+        const {x,y,width,height} = el.getBoundingClientRect();
+        return [x,y,width,height];
+      }));
+  }
 
   await page.goto(base.href);
   await assertIconsCentered(page, ".app-header .icon-button");
+  const homeHeader = await headerBounds("home");
   await button("صندوق پیام‌ها").click();
   await page.getByRole("dialog", { name: "صندوق پیام‌ها" }).waitFor();
   await assertIconsCentered(page, "dialog .icon-button");
@@ -66,6 +79,17 @@ async function checkGuestNavigation(width, height, touch) {
   await page.locator(".dock").getByRole("link", { name:"نظم شخصی" }).click();
   await page.getByRole("navigation", { name: "حوزه‌های فعالیت" }).waitFor();
   await assertIconsCentered(page);
+  const discHeader = await headerBounds("activities");
+  assert.equal(discHeader.length, homeHeader.length);
+  for (const [i, bounds] of discHeader.entries()) {
+    assert.ok(bounds.every((value,j) => Math.abs(value - homeHeader[i][j]) <= 1),
+      `Header control ${i} at ${width}×${height}: home=${homeHeader[i]}, DISC=${bounds}`);
+  }
+  if (width <= 700 && height > width) {
+    const gap = await page.evaluate(() => document.querySelector(".activity-tools").getBoundingClientRect().top -
+      document.querySelector(".activity-letters").getBoundingClientRect().bottom);
+    assert.ok(gap >= 16, "DISC and its lower controls need separate rows");
+  }
   if (width === 683 && process.env.SCREENSHOT_DIR) {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: join(process.env.SCREENSHOT_DIR, "activity-hub.png") });

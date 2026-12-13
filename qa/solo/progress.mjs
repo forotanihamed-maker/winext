@@ -156,7 +156,11 @@ try {
   await button("بستن").click();
   await link("افتخارات من").click();
   await link("افتخارات و عملکرد").waitFor();
-  await go("");
+  await go("&tab=duel");
+  const duelTabUrl = page.url();
+  await button("صندوق پیام‌ها").click();
+  await page.getByRole("dialog", { name: "صندوق پیام‌ها" }).waitFor();
+  await page.keyboard.press("Escape");
   await link("سطح‌ها").click();
   assert.deepEqual(await page.locator(".level-percent").allTextContents(), ["1%", "13%", "50%", "70%"]);
   for (const [index,target] of [3000,1500,750,250].entries()) {
@@ -164,6 +168,8 @@ try {
     assert.deepEqual(balances, Array(4).fill("0 / "+target));
   }
   await page.getByText("سطح آماده تغییر",{exact:true}).waitFor();
+  await button("بستن سطح‌ها").click();
+  await page.waitForURL(duelTabUrl);
   for (const [width, height] of [
     [320, 568],
     [844, 390],

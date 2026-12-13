@@ -1,4 +1,4 @@
-:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) {
+:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"],.primary-header) {
   --lime: #c3ff30;
   --accent: var(--lime);
   --glass: var(--control-sheen), radial-gradient(ellipse at 18% 0, #9ad6ff1a, transparent 47%),
@@ -6,8 +6,8 @@
     linear-gradient(180deg, #0d253c9c, #020b19a6 38%, #010917ab 73%, #0c2d4880);
   --rim: var(--control-edge), inset 0 1px 2px #cae7ff80, inset 0 -1px 2px #388ddc80,
     inset 0 0 .45em #2282d646, 0 .13em .4em #0009;
-  background: radial-gradient(ellipse at 53% 109%, #071326, transparent 48%), #010309;
 }
+body[data-view="home"] { background: radial-gradient(ellipse at 53% 109%, #071326, transparent 48%), #010309; }
 
 body[data-view="home"] .app-page {
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
@@ -28,7 +28,7 @@ body[data-view="home"] .device {
 }
 body[data-view="home"] .device .frame {
   display: grid;
-  grid-template-rows: 9% minmax(0, 1fr) 15.35%;
+  grid-template-rows: 9% minmax(0, 1fr) calc(100% * var(--home-footer-fraction));
   width: 100%;
   height: 100%;
   padding: 0 2.1%;
@@ -36,30 +36,31 @@ body[data-view="home"] .device .frame {
   overflow: visible;
 }
 body[data-view="home"] #main { min-height: 0; min-width: 0; }
-:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .app-header {
+.app-header.primary-header {
+  --header-unit:1cqi;
   min-height: 0;
-  gap: 2.8cqi;
+  gap: calc(2.8 * var(--header-unit));
   margin-inline: -.9cqi;
   padding: 0;
 }
-:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .header-brand {
+.primary-header .header-brand {
   flex: 1;
   height: 100%;
   justify-content: space-between;
-  margin-left: 2.2cqi;
+  margin-left: calc(2.2 * var(--header-unit));
 }
-:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .wordmark {
-  font-size: 7.35cqi;
+.primary-header .wordmark {
+  font-size: calc(7.35 * var(--header-unit));
   font-weight: 900;
   letter-spacing: -.025em;
   text-shadow: 0 0 .22em #a0dcff22;
 }
-:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .wordmark small {
+.primary-header .wordmark small {
   color: var(--lime);
   font-size: .56em;
   letter-spacing: -.04em;
 }
-:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) :is(.app-header .icon-button, .dock-link, .dock-main),
+.app-header.primary-header .icon-button, body[data-view="home"] :is(.dock-link,.dock-main),
 .pathway, .path-icon, .premium-link {
   border: 1px solid #5491bd85;
   background: var(--glass);
@@ -67,22 +68,22 @@ body[data-view="home"] #main { min-height: 0; min-width: 0; }
   -webkit-backdrop-filter: blur(9px);
   backdrop-filter: blur(9px);
 }
-:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .app-header .icon-button {
-  height: min(76%, 11cqi);
+.primary-header .icon-button {
+  height: min(76%, calc(11 * var(--header-unit)));
   min-height: min(38px, 84%);
-  width: 12.35cqi;
+  width: calc(12.35 * var(--header-unit));
   border-radius: 30% / 34%;
-  font-size: 3.75cqi;
+  font-size: calc(3.75 * var(--header-unit));
 }
-:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .app-header .icon-button svg { width: 65%; height: 66%; }
-:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .app-header .rank-button {
+.primary-header .icon-button svg { width: 65%; height: 66%; }
+.app-header.primary-header .rank-button {
   background: linear-gradient(155deg, #05483c80, transparent 51%, #05683430), var(--glass);
   border-color: #69d3a25c;
   box-shadow: var(--rim), inset 0 -.03em .22em #65ff7690;
 }
-:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .app-header .rank-button svg { width: 63%; height: 76%; }
-:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .app-header .inbox-button { width: 11.6cqi; }
-:is(body[data-view="home"],.my-goals,.ph-wrap[data-screen="levels"]) .inbox-button[data-unread]::after {
+.primary-header .rank-button svg { width: 63%; height: 76%; }
+.primary-header .inbox-button { width: calc(11.6 * var(--header-unit)); }
+.primary-header .inbox-button[data-unread]::after {
   content: "";
   position: absolute;
   top: 8%;
@@ -461,7 +462,8 @@ body[data-view="home"] .dock-link svg {
 }
 
 @media (any-hover: hover) {
-  body[data-view="home"] :is(.app-header .icon-button, .dock-link, .dock-main, .pathway):enabled:hover,
+  .primary-header .icon-button:enabled:hover,
+  body[data-view="home"] :is(.dock-link, .dock-main, .pathway):enabled:hover,
   body[data-view="home"] a:is(.dock-link, .dock-main, .pathway):hover {
     border-color: #98e3ff;
     box-shadow: var(--rim), 0 0 .45em #49bdf64d;
@@ -483,17 +485,6 @@ body[data-view="home"] .dock-link svg {
   body[data-view="home"] .device .frame {
     grid-template-rows: 18% minmax(0, 1fr) 21%;
     padding: 0;
-  }
-  body[data-view="home"] .app-header {
-    margin: 0;
-    gap: 2cqi;
-  }
-  body[data-view="home"] .header-brand { margin: 0; }
-  body[data-view="home"] .wordmark { font-size: min(4.4cqi, 8.3cqh); }
-  body[data-view="home"] .app-header .icon-button {
-    width: min(6.6cqi, 13cqh);
-    height: min(5.8cqi, 11.6cqh);
-    font-size: min(2.2cqi, 4cqh);
   }
   .home-view {
     grid-template: minmax(0, 1fr) / 1fr 1fr;

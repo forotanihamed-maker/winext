@@ -2,8 +2,6 @@ body[data-view="goals"] {background:#020610;}
 .my-goals { container-type:inline-size; max-width:min(100%,72dvh,970px); margin:auto; padding-inline:clamp(7px,2vw,19px); min-height:100dvh;
   color:#f3f5ff; background:radial-gradient(ellipse at 75% 4%,#0a285599,transparent 30%),url("../assets/help/night-sky.webp") center / cover,#030810; }
 @media (prefers-reduced-motion:no-preference) { .my-goals { animation: goals-open .25s ease-out; } @keyframes goals-open { from { transform:translateY(12vh); opacity:.5; } } }
-.my-goals .app-header,.ph-wrap[data-screen="levels"] .app-header { direction:ltr; height:13cqi; min-height:47px; margin:0 0 1.6cqi; }
-.my-goals .app-header {height:11.5cqi;min-height:42px;margin-bottom:.75cqi;}
 .goals-hero { position:relative; aspect-ratio:938/190; display:flex; flex-direction:column; justify-content:center; text-align:left; padding:2% 2% 0 20.5%; direction:ltr;
   background:url("../assets/goals/summit.webp") center / 100% 100% no-repeat; }
 .goals-hero h1,.goals-hero p { width:max-content; max-width:57%; margin:0; direction:rtl; }

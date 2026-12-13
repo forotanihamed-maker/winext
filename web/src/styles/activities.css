@@ -4,12 +4,14 @@
 }
 body[data-view="activities"] { background: #02060e; }
 .activity-page {
+  --activity-gap:clamp(8px,1.8vw,16px);
+  --letters-top:calc(50svh + min(9svh,74px));
   display: grid;
-  grid-template-rows: auto auto minmax(clamp(40px,11svh,105px),auto) auto auto auto;
+  grid-template-rows:minmax(min-content,calc(var(--letters-top) - var(--frame-gutter) - env(safe-area-inset-top) - var(--activity-gap))) auto auto;
   align-content:start;
   width: 100%;
   min-height: 100svh;
-  gap: clamp(8px, 1.8vw, 16px);
+  gap:var(--activity-gap);
   padding: clamp(8px, 2vw, 16px);
   padding-bottom: calc(var(--primary-inset) + 2.5svh);
   container-type: inline-size;
@@ -17,20 +19,16 @@ body[data-view="activities"] { background: #02060e; }
   background: linear-gradient(180deg, #01040ad9, transparent 45%, #02060cb3),
     url("../assets/planner/activities-sky.webp") center / cover, #030811;
 }
-.activity-page .app-header { padding: 0; gap: clamp(5px, 1.5cqi, 12px); }
-.activity-page .header-brand { flex: 1; justify-content: space-between; }
-.activity-page .wordmark { font-size: clamp(26px, 6.9cqi, 47px); }
-.activity-page .wordmark small { color: #b6ed32; }
-.activity-page .app-header .icon-button svg { width: 66%; height: 72%; aspect-ratio: 1; }
-.activity-page .icon-button, .activity-tile {
+.activity-overview {
+  display:grid;
+  gap:var(--activity-gap);
+  grid-template-rows:auto auto minmax(clamp(40px,11svh,105px),max-content) minmax(max-content,1fr);
+}
+.activity-page :where(.winner-entry,.activity-tools) .icon-button, .activity-tile {
   border: 1px solid #4582a9;
   border-radius: clamp(12px, 3cqi, 20px);
   background: var(--control-night);
   box-shadow: var(--control-edge);
-}
-.activity-page .app-header .icon-button {
-  width: clamp(38px, 11cqi, 68px);
-  height: clamp(38px, 10cqi, 62px);
 }
 .activity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(7px, 2cqi, 15px); }
 .activity-tile {
@@ -72,7 +70,7 @@ body[data-view="activities"] { background: #02060e; }
   aspect-ratio: 166/156;
   background: transparent url("../assets/planner/disc-letters.webp") 0 center / 400% 100% no-repeat;
 }
-.activity-tools { display: flex; justify-content: space-between; }
+.activity-tools { display: flex; justify-content: space-between; margin-block-start:clamp(8px,2.1svh,26px); }
 .activity-tools .icon-button { width: clamp(42px, 12cqi, 82px); height: clamp(40px, 11cqi, 76px); }
 .activity-partners { width:73%; height:83%; background:url("../assets/planner/partners.webp") center / contain no-repeat; }
 .activity-tools button:last-child { background:var(--control-sheen),linear-gradient(145deg,#2c1723,#0e0a16 70%,#411322); border-color:#97596b; }
@@ -84,3 +82,20 @@ body[data-view="activities"] { background: #02060e; }
 
 .activity-challenges { align-self:center; min-width:0; max-height:clamp(72px,16svh,148px); overflow:auto; overscroll-behavior:contain; }
 .activity-challenges .ph-planner a { display:flex; align-items:center; justify-content:space-between; padding:.45em 1em; margin:.4em; border:1px solid #3884a8; border-radius:12px; background:#051526; }
+
+@media (orientation:landscape) {
+  .activity-page {
+    --activity-gap:clamp(4px,1.2svh,10px);
+    --letters-top:min(62svh,calc(100svh - var(--primary-inset) - max(114px,24svh)));
+  }
+  .activity-overview { grid-template-rows:auto auto minmax(0,max-content) minmax(max-content,1fr); }
+  .winner-entry { padding-bottom:0; }
+  .activity-letters,.activity-tools { width:min(100%,56svh); justify-self:center; }
+  .activity-tools .icon-button { width:clamp(40px,7svh,64px); height:clamp(36px,5.75svh,52px); }
+}
+@media (orientation:landscape) and (max-height:520px) {
+  .activity-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--activity-gap); }
+  .activity-tile { min-height:44px; padding:3px 5px; font-size:clamp(12px,3.8svh,18px); }
+  .activity-art { width:clamp(28px,8svh,40px); }
+  .activity-tile > svg:last-child {width:clamp(14px,4svh,22px);}
+}

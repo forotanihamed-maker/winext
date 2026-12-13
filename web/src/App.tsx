@@ -100,7 +100,7 @@ export default function App() {
         }
         const entryState = fromActivities ? { winnerParent: true }
           : fromWinner ? { winnerGoal: true }
-          : destination === "progress" && current !== "progress" ? { winextHub: true } : null;
+          : destination === "progress" ? { winextHub: true } : null;
         history.pushState(entryState, "", next);
       }
     }

@@ -3,11 +3,11 @@ import { Icon } from "./Icon";
 import { href } from "../lib/preview";
 import type { Ctx } from "../types";
 
-export function AppHeader({ ctx, onBack, onMenuBack, closingLevels = false, rankRef }: { ctx: Ctx; onBack?: () => void; onMenuBack?: () => void; closingLevels?: boolean; rankRef?:Ref<HTMLButtonElement> }) {
+export function AppHeader({ ctx, levelsHref, onBack, onMenuBack, closingLevels = false, rankRef }: { ctx: Ctx; levelsHref?: string; onBack?: () => void; onMenuBack?: () => void; closingLevels?: boolean; rankRef?:Ref<HTMLButtonElement> }) {
   const { view, openSheet, link } = ctx;
   const isCalm = view === "calm" || view === "mind";
   return (
-    <header className="app-header" dir="ltr">
+    <header className={isCalm ? "app-header" : "app-header primary-header"} dir="ltr">
       {onMenuBack ? <button className="icon-button" type="button" aria-label="بازگشت به وینر" onClick={onMenuBack}><Icon name="left"/></button> :
         <button className="icon-button" type="button" aria-label="منو" aria-haspopup="dialog" onClick={() => openSheet("menu")}><Icon name="menu"/></button>}
       {!isCalm && (
@@ -18,7 +18,7 @@ export function AppHeader({ ctx, onBack, onMenuBack, closingLevels = false, rank
               <Icon name="heart" />
             </button>
           </div>
-          {onBack ? <button ref={rankRef} className="icon-button header-end rank-button" type="button" aria-label="بستن سطح‌ها" aria-expanded={!closingLevels} aria-controls="level-board" onClick={onBack}><Icon name="rank"/></button> : <a className="icon-button header-end rank-button" {...link("?view=progress&screen=levels&section="+view)} aria-label="سطح‌ها" aria-expanded={false}>
+          {onBack ? <button ref={rankRef} className="icon-button header-end rank-button" type="button" aria-label="بستن سطح‌ها" aria-expanded={!closingLevels} aria-controls="level-board" onClick={onBack}><Icon name="rank"/></button> : <a className="icon-button header-end rank-button" {...link(levelsHref ?? "?view=progress&screen=levels&section="+view)} aria-label="سطح‌ها" aria-expanded={false}>
             <Icon name="rank" />
           </a>}
         </>
