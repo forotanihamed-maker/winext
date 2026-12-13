@@ -15,13 +15,14 @@
 .offer-title h2 {display:flex;align-items:center;gap:.45em;direction:ltr;margin:0;padding:.1em .65em .12em;border:1px solid #3487a8;border-radius:2em;background:#020916d9;box-shadow:inset 1px 0 7px #22a8ca55;font-size:clamp(16px,4.7cqi,43px);}
 .offer-title h2 svg {width:1.17em;height:1.17em;color:#ffde40;}
 .membership-hero p {color:#b4cfed;margin:.45em 0 .4em;text-align:center;font-size:clamp(11px,2.9cqi,28px);line-height:1.5;}
+.athlete-offer p {font-size:clamp(12px,3.3cqi,28px);}
 .growth-offer {background:radial-gradient(ellipse at 23% 60%,#0a3a6780,transparent 55%);}
 .growth-offer p {color:#fff;font-size:clamp(20px,5.4cqi,52px);font-weight:850;line-height:1.35;}
 .growth-offer b {color:#d8f74c;}
-.membership-list {display:grid;flex:1;align-content:stretch;grid-template-rows:minmax(min-content,1.22fr) minmax(min-content,1.02fr) minmax(min-content,1fr);gap:2.5cqi;}
+.membership-list {display:grid;flex:1;align-content:stretch;gap:2.5cqi;}
 .membership-tier {
   --edge:#3896e9;position:relative;isolation:isolate;display:grid;align-content:center;direction:ltr;
-  grid-template-columns:59% 41%;border-radius:3.4cqi;padding:2.3cqi 1.8cqi;
+  grid-template-columns:55% 45%;border-radius:3.4cqi;padding:2.3cqi 1.8cqi;
   background:linear-gradient(120deg,#051329,#020b19 53%,#051020);color:#f4f6fb;min-height:32cqi;
 }
 .membership-tier::before {content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit;background:url("../assets/progress/membership-rims.webp") center/100% 300% no-repeat;}

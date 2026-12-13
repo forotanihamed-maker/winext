@@ -1,9 +1,22 @@
+import { useState } from "react";
 import { Icon } from "../components/Icon";
 import { useProgressData } from "./storage";
 import { hubUrl } from "./navigation";
-import { today } from "./model";
+import { mediaKey, today } from "./model";
+import { useLocalFile } from "./useLocalFile";
 
-export function PersonalChallenges({ date = today() }: { date?: string }) {
+function DiscChallengeCard({ item, title, day }: { item: string; title: string; day: number }) {
+  const { url: logo } = useLocalFile(mediaKey(item, "logo"));
+  const [unreadable, setUnreadable] = useState<string>();
+  return (
+    <a className="disc-challenge-card" href={hubUrl({ screen: "day", item, day })} aria-label={title} title={title}>
+      {logo && logo !== unreadable && <img src={logo} alt="" onError={() => setUnreadable(logo)} />}
+      <span className="disc-challenge-play" aria-hidden="true" />
+    </a>
+  );
+}
+
+export function PersonalChallenges({ date = today(), cards = false }: { date?: string; cards?: boolean }) {
   const { rows } = useProgressData();
   const challenges = rows.flatMap((r) => {
     if (r.type === "challenge" && r.status === "personal")
@@ -19,6 +32,11 @@ export function PersonalChallenges({ date = today() }: { date?: string }) {
     }))
     .filter(({ c, day }) => day >= 1 && day <= c.days);
   if (!active.length) return null;
+  if (cards) return (
+    <nav className="disc-challenge-list" aria-label="چالش‌های من">
+      {active.map(({ c, day }) => <DiscChallengeCard key={c.key} item={c.item} title={c.title} day={day} />)}
+    </nav>
+  );
   return (
     <section className="goal-section ph-planner">
       <header className="section-title">

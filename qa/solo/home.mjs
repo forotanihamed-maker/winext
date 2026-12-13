@@ -39,7 +39,10 @@ try {
   await page.getByRole("link",{name:"حساب ویژه",exact:true}).click();
   const offerUrl = page.url();
   await page.locator(".athlete-offer img").waitFor();
-  assert.equal(await page.locator(".membership-tier").count(),3);
+  assert.equal(await page.locator(".membership-hero p").innerText(), "داخل ۲ ماه\nبه اندازه یک سال رشد کن!");
+  assert.deepEqual(await page.locator(".membership-tier h3").allTextContents(), ["اشتراک پرو+", "اشتراک پرو", "اشتراک عادی"]);
+  for (const tier of ["plus", "pro", "free"]) assert.equal(await page.locator(".tier-" + tier + " li").count(), 4);
+  await page.locator(".tier-pro").getByText("ورود به ۴ چالش در ماه", {exact:true}).waitFor();
   await rank.click();
   await fold.waitFor();
   await page.keyboard.press("Escape");

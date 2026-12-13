@@ -58,6 +58,8 @@ try {
   await field("هدف من").fill("کار روزانه من");
   await field("قوانین و شرایط").fill("هر روز یک قدم");
   await page.getByRole("status").filter({ hasText: "پیش‌نویس روی این دستگاه ذخیره شد." }).waitFor();
+  await field("لوگوی چالش (اختیاری)").setInputFiles(fileURLToPath(new URL("../../web/public/assets/mark.svg", import.meta.url)));
+  await page.locator(".ph-file-preview img").waitFor();
   await page.reload();
   assert.equal(await field("هدف من").inputValue(), "کار روزانه من");
   assert.equal(await field("قوانین و شرایط").inputValue(), "هر روز یک قدم");
@@ -74,6 +76,25 @@ try {
   assert.equal(await page.getByRole("checkbox", { name: "نوشیدن آب" }).count(), 0);
   await page.goto(new URL("?view=personal", site.base).href);
   await link("کار روزانه من").click();
+  await button("چک‌لیست ثبت شد").waitFor();
+  const discPosition = () => page.evaluate(async () => {
+    await document.fonts.ready;
+    return [document.querySelector(".activity-challenges").clientHeight, document.querySelector(".activity-letters").offsetTop];
+  });
+  await page.goto(new URL("?view=activities&day=2000-01-01", site.base).href);
+  await page.locator(".activity-challenges").waitFor();
+  assert.equal(await page.locator(".activity-challenges").locator("img, a, button").count(), 0);
+  const emptyPosition = await discPosition();
+  assert.ok(emptyPosition[0] > 80);
+  await page.goto(new URL("?view=activities", site.base).href);
+  const challengeCard = page.getByRole("navigation", {name:"چالش‌های من"}).getByRole("link", {name:"کار روزانه من"});
+  const savedLogo = challengeCard.locator("img");
+  await savedLogo.waitFor();
+  assert.match(await savedLogo.getAttribute("src"), /^blob:/);
+  await savedLogo.evaluate(image => image.decode());
+  assert.deepEqual(await discPosition(), emptyPosition);
+  assert.equal(await page.getByRole("navigation", {name:"کنترل‌های اصلی"}).getByRole("link").count(), 3);
+  await challengeCard.click();
   await button("چک‌لیست ثبت شد").waitFor();
   await go("");
   await link("ایجاد چالش یا دوئل").click();

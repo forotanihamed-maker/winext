@@ -214,7 +214,7 @@ export function ChallengeEditor({ challenge: stored }: { challenge: Challenge })
           {pub ? (
             <>
               انتشار عمومی به <HubLink to={{ screen: "membership" }}>اشتراک ویژه</HubLink> و تأیید مدیر نیاز
-              دارد. ماندگاری یک‌ساله برای اشتراک پلاس است.
+              دارد. ماندگاری یک‌ساله برای اشتراک پرو+ است.
             </>
           ) : (
             "هدف و تمرین‌های این چالش روی همین دستگاه ذخیره می‌شوند."

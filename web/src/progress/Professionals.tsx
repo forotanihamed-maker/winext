@@ -181,11 +181,12 @@ export function Membership({onBack}: {onBack:()=>void}) {
   return <section className="membership-page">
     <header className={"membership-hero " + (home ? "athlete-offer" : "growth-offer")}>
       {home && <img src={membershipArt} alt="" />}
-      <div>{home ? <>
+      <div>{home ?
         <div className="offer-title"><button type="button" aria-label="بازگشت" onClick={onBack}><Icon name="left"/></button>
-          <h2><Icon name="crown" />حساب ویژه</h2></div>
-        <p>با اشتراک ویژه، حرفه‌ای‌تر تمرین کن<br/>و به اهداف بزرگ‌تر نزدیک‌تر شو</p>
-      </> : <><h2 className="sr-only">حساب ویژه</h2><p>در <b>۲ ماه</b> به اندازه <b>۱ سال</b><br/> خودت رشد کن</p></>}</div>
+          <h2><Icon name="crown" />حساب ویژه</h2></div> :
+        <h2 className="sr-only">حساب ویژه</h2>}
+        <p dir="rtl">داخل <b>۲ ماه</b><br/>به اندازه <b>یک سال</b> رشد کن!</p>
+      </div>
     </header>
     <div className="membership-list">{membershipPlans.map(plan =>
       <article key={plan.id} className={"membership-tier tier-" + plan.id}>
@@ -212,12 +213,15 @@ export function Membership({onBack}: {onBack:()=>void}) {
 }
 
 const membershipPlans: {id:string; name:string; term:string; price:string; features:[IconName,string][]}[] = [
-  {id:"plus", name:"اشتراک پلاس", term:"دو ماه دسترسی به چالش و تمرین‌ها", price:"۱٬۳۶۵٬۰۰۰",
-    features:[["crown","دیدن تمامی روزهای چالش"],["shield","ورود به چالش‌های عمومی"],["calendar-check","ساخت چالش بدون سقف ماهانه"],["sprint","ساخت دوئل"]]},
+  {id:"plus", name:"اشتراک پرو+", term:"دو ماه دسترسی به چالش و تمرین‌ها", price:"۱٬۳۶۵٬۰۰۰",
+    features:[["calendar-check","دیدن تمامی روزهای چالش"],["shield","ورود بدون محدودیت در چالش"],
+      ["bell","یادآوری تمامی کارهای روزمره و سالانه"],["crown","تمامی امکانات اشتراک پرو"]]},
   {id:"pro", name:"اشتراک پرو", term:"دو ماه دسترسی به چالش و تمرین‌ها", price:"۳۶۵٬۰۰۰",
-    features:[["calendar-check","ساخت دو چالش عمومی در ماه"],["shield","ورود به چالش‌های عمومی"],["sprint","ساخت دوئل"]]},
+    features:[["duel","ورود بدون محدودیت در دوئل"],["calendar-check","ورود به ۴ چالش در ماه"],
+      ["pencil","طراحی ۲ چالش در ماه"],["user","تمامی امکانات عادی"]]},
   {id:"free", name:"اشتراک عادی", term:"ورود به چالش عمومی با سه دعوت پذیرفته‌شده", price:"رایگان",
-    features:[["target","چالش شخصی"],["people","دعوت از دوستان"]]},
+    features:[["target","ساخت بدون محدودیت چالش خصوصی"],["trophy","توانایی ثبت رکورد"],
+      ["headphones","استفاده از موسیقی و پادکست اپلیکیشن"],["people","ورود به چالش با دعوت ۳ دوست"]]},
 ];
 export function Product() {
   const { route } = useHub(),

@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { useHub } from "./context";
-import { readFile } from "./storage";
+import { readFile, useProgressData } from "./storage";
 import type { Attachment } from "./model";
 
 export function useLocalFile(id: string) {
-  const { rows } = useHub();
+  const { rows } = useProgressData();
   const entry = rows.find((x): x is Attachment => x.type === "file" && x.key === id);
   const stamp = entry?.stamp;
   const [preview, setPreview] = useState<{ stamp: string; url: string }>();

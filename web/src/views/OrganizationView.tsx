@@ -3,6 +3,7 @@ import { Icon } from "../components/Icon";
 import { Dock } from "../components/Dock";
 import { PersonalChallenges } from "../progress/PersonalChallenges";
 import { AppHeader } from "../components/AppHeader";
+import partnersArt from "../assets/planner/partners.jpg";
 import { href } from "../lib/preview";
 import type { ViewProps } from "../types";
 
@@ -43,7 +44,7 @@ export function OrganizationView({ ctx }: ViewProps) {
             return <a key={key} {...tile} {...ctx.link(to)}>{content}</a>;
           })}
         </nav>
-        <div className="activity-challenges" dir="rtl">{ctx.view === "activities" && <PersonalChallenges date={day ?? undefined}/>}</div>
+        <div className="activity-challenges" dir="rtl">{ctx.view === "activities" && <PersonalChallenges date={day ?? undefined} cards/>}</div>
         <div className="winner-entry">
           <a className="icon-button" aria-label="باز کردن وینر" title="وینر" {...ctx.link(href("personal") + suffix)}>
             <Icon name="left" />
@@ -58,7 +59,17 @@ export function OrganizationView({ ctx }: ViewProps) {
         ))}
       </div>
       <div className="activity-tools" dir="ltr">
-        <button className="icon-button" type="button" disabled aria-label="همنورد من"><span className="activity-partners" aria-hidden="true"/></button>
+        <button className="icon-button" type="button" disabled aria-label="همنورد من">
+          <svg className="activity-partners" viewBox="19 8 286 322" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="disc-partners-palette" colorInterpolationFilters="sRGB">
+                {/* Map the two inks of the supplied artwork to the blue and lime DISC palette. */}
+                <feColorMatrix type="matrix" values=".64 0 .12 0 0   .75 0 .65 0 0   -.12 0 1.02 0 0   0 0 0 1 0" />
+              </filter>
+            </defs>
+            <image href={partnersArt} width="334" height="352" filter="url(#disc-partners-palette)" />
+          </svg>
+        </button>
         <button className="icon-button" type="button" disabled aria-label="رکوردها">R</button>
       </div>
       {ctx.view === "activities" && <Dock link={ctx.link} view="activities"/>}
