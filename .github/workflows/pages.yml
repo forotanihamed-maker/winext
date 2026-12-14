@@ -22,7 +22,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build -- --base=/winext/
+      # Keep Vite's relative asset URLs so dist works at both / and /winext/.
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
