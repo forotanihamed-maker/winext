@@ -1,6 +1,8 @@
 import type { Ref } from "react";
 import { Icon } from "./Icon";
 import { href } from "../lib/preview";
+import { nextFocusDay } from "../lib/solo";
+import { hubUrl } from "../progress/navigation";
 import type { Ctx } from "../types";
 
 export function AppHeader({ ctx, levelsHref, onBack, onMenuBack, closingLevels = false, rankRef }: { ctx: Ctx; levelsHref?: string; onBack?: () => void; onMenuBack?: () => void; closingLevels?: boolean; rankRef?:Ref<HTMLButtonElement> }) {
@@ -9,6 +11,7 @@ export function AppHeader({ ctx, levelsHref, onBack, onMenuBack, closingLevels =
   return (
     <header className={isCalm ? "app-header" : "app-header primary-header"} dir="ltr">
       {onMenuBack ? <button className="icon-button" type="button" aria-label="بازگشت به وینر" onClick={onMenuBack}><Icon name="left"/></button> :
+        view === "mind" ? <a className="icon-button" aria-label="۲۱ روز تمرکز ذهن" {...link(hubUrl({ screen: "day", item: "focus", day: nextFocusDay(ctx.solo.journal), section: "mind" }))}><Icon name="menu" /></a> :
         <button className="icon-button" type="button" aria-label="منو" aria-haspopup="dialog" onClick={() => openSheet("menu")}><Icon name="menu"/></button>}
       {!isCalm && (
         <>
