@@ -38,7 +38,12 @@ type RecordRow = {
 };
 type Results = { items: RecordRow[]; own: RecordRow | null; reviewAllowed?: boolean };
 const zero: Results = { items: [], own: null };
-const date = new Intl.DateTimeFormat("fa-IR", { dateStyle: "short", timeZone: "Asia/Tehran" });
+const date = new Intl.DateTimeFormat("fa-IR", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: "Asia/Tehran",
+});
 const displayDate = (value: string) => date.format(new Date(value));
 
 function examples(scope: Scope, event: EventKey): Results {
@@ -70,9 +75,14 @@ function examples(scope: Scope, event: EventKey): Results {
     createdAt:
       scope === "world"
         ? ["2024-07-20", "2024-06-12", "2023-07-29", "2022-08-23", "2024-02-28"][index]
-        : new Date(Date.UTC(2025, 8, 1 - index * 4)).toISOString(),
+        : scope === "iran"
+          ? ["2025-08-09", "2025-07-17", "2025-07-06", "2025-06-18", "2025-06-02"][index]
+          : new Date(Date.UTC(2025, 7, 30 - index * 3)).toISOString(),
   }));
-  return { items, own: scope === "friends" ? items[1] : scope === "mine" ? { ...items[0], rank: 324 } : null };
+  return {
+    items,
+    own: scope === "friends" ? items[1] : scope === "mine" ? { ...items[0], rank: 324 } : null,
+  };
 }
 function amount(row: RecordRow) {
   return row.event === "run"
@@ -127,7 +137,7 @@ export function RecordsView({ ctx }: ViewProps) {
         if (!active) return;
         if (!hasAccountSession()) setLive(false);
         else setResponse({ key: request, error: error.message });
-      }
+      },
     );
     return () => {
       active = false;
@@ -192,8 +202,9 @@ export function RecordsView({ ctx }: ViewProps) {
                   ? faNumber.format(result.own.rank)
                   : "—"
                 : result.items.length
-                  ? "۱"
+                  ? "1"
                   : "—"}
+              {local && !live && <span className="record-trend">↑ +۸</span>}
               {board && <Art name={world ? "tab-world" : "flag-iran"} />}
             </b>
             {local && (
@@ -202,17 +213,22 @@ export function RecordsView({ ctx }: ViewProps) {
                   ? result.own
                     ? "جهانی · " + events[result.own.event].label
                     : "در سطح جهانی"
-                  : "پیش‌نمایش نمونه"}
+                  : "در سطح جهانی · نمونه"}
               </small>
             )}
           </div>
         )}
+        {!local && <Icon name="right" />}
       </header>
       {!local && (
         <>
           {board && <EventPicker event={event} choose={choose} />}
           <EventTabs event={event} choose={choose} board={board} />
           {friends && <EventPicker event={event} choose={choose} friends />}
+        </>
+      )}
+      <div className={board ? "record-board" : "record-results"}>
+        {!local && (
           <section className="record-highlight ach-glass" dir="ltr">
             <div className="record-rank-display">
               {friends ? (
@@ -228,7 +244,8 @@ export function RecordsView({ ctx }: ViewProps) {
                 <Art name="five" />
               )}
             </div>
-            <div>
+            <div className="record-highlight-copy">
+              {friends && <Art name={event} />}
               <strong>{friends ? events[event].title : world ? "۵ نفر برتر جهان" : "۵ نفر برتر کشور"}</strong>
               {friends ? (
                 <>
@@ -246,163 +263,184 @@ export function RecordsView({ ctx }: ViewProps) {
                   {world ? "جهان" : "ایران"}
                 </>
               )}
-              <Art name={event} />
+              <span className={board ? "neon-frame record-event-mark" : "record-event-mark"}>
+                <Art name={event} />
+              </span>
+              {friends && <Icon name="right" />}
             </aside>
           </section>
-        </>
-      )}
-      {board ? (
-        <div className="record-columns" data-live={live} dir="ltr">
-          <span>رتبه</span>
-          <span>نام و نام خانوادگی</span>
-          {(!world || live) && <span>{unit(event)}</span>}
-          <span>{world ? "کشور" : "استان"}</span>
-          <span>تاریخ ثبت رکورد</span>
-        </div>
-      ) : (
-        <div className="record-subhead">
-          <h2>
-            <Icon name={local ? "trophy" : "people"} />
-            {panel === "review" ? "ویدئوهای در انتظار بررسی" : local ? "رکوردهای ثبت شده" : "لیست دوستان"}
-          </h2>
-          {local && panel !== "review" ? (
-            <button
-              type="button"
-              aria-expanded={all}
-              onClick={() => {
-                setExpanded(undefined);
-                setAll(!all);
-              }}
-            >
-              {all ? "نمایش کمتر" : "مشاهده همه"} <Icon name="left" />
-            </button>
-          ) : (
-            <small>{live ? "مرتب‌سازی بر اساس رتبه" : "پیش‌نمایش نمونه"} ↕</small>
-          )}
-        </div>
-      )}
-      {all && local && (
-        <p className="ach-message" role="status">
-          {faNumber.format(result.items.length)} رکورد {live ? "اخیر" : "نمونه"} در فهرست
-        </p>
-      )}
-      {notice && (
-        <p className="ach-message" role="status">
-          {notice}
-        </p>
-      )}
-      {live && !settled && (
-        <p className="ach-message" role="status">
-          در حال دریافت رکوردها…
-        </p>
-      )}
-      {settled?.error && (
-        <p className="ach-message" role="alert">
-          {settled.error}{" "}
-          <button type="button" onClick={() => setRefresh((n) => n + 1)}>
-            تلاش دوباره
-          </button>
-        </p>
-      )}
-      {live && settled?.data && !result.items.length && (
-        <p className="ach-message">هنوز رکوردی در این فهرست ثبت نشده است.</p>
-      )}
-      {result.items.length > 0 && (
-        <ol className="record-list" data-live={live}>
-          {rows.map((row, index) => (
-            <li key={row.id ?? index} data-tier={index} className="ach-glass">
+        )}
+        {board ? (
+          <div className="record-columns" data-live={live} dir="ltr">
+            <span>رتبه</span>
+            {world && <span aria-hidden="true" />}
+            <span>نام و نام خانوادگی</span>
+            {(!world || live) && <span>{event === "run" ? "کیلومتر" : "تعداد تکرار"}</span>}
+            <span>{world ? "کشور" : "استان"}</span>
+            <span>تاریخ ثبت رکورد</span>
+          </div>
+        ) : (
+          <div className="record-subhead">
+            <h2>
+              <Icon name={local ? "trophy" : "people"} />
+              {panel === "review" ? "ویدئوهای در انتظار بررسی" : local ? "رکوردهای ثبت شده" : "لیست دوستان"}
+            </h2>
+            {local && panel !== "review" ? (
               <button
-                className="record-row"
                 type="button"
-                aria-expanded={expanded === index}
-                onClick={() => setExpanded(expanded === index ? undefined : index)}
+                aria-expanded={all}
+                onClick={() => {
+                  setExpanded(undefined);
+                  setAll(!all);
+                }}
               >
-                <span className="record-position">
-                  {local ? (
-                    <Art
-                      name={
-                        ["run", "pushup", "squat", "pullup"].includes(row.event) ? "mine-" + row.event : row.event
-                      }
-                    />
-                  ) : (
+                {all ? "نمایش کمتر" : "مشاهده همه"} <Icon name="left" />
+              </button>
+            ) : (
+              <small>
+                مرتب‌سازی بر اساس رتبه <b aria-hidden="true">↕</b>
+              </small>
+            )}
+          </div>
+        )}
+        {all && local && (
+          <p className="ach-message" role="status">
+            {faNumber.format(result.items.length)} رکورد {live ? "اخیر" : "نمونه"} در فهرست
+          </p>
+        )}
+        {notice && (
+          <p className="ach-message" role="status">
+            {notice}
+          </p>
+        )}
+        {live && !settled && (
+          <p className="ach-message" role="status">
+            در حال دریافت رکوردها…
+          </p>
+        )}
+        {settled?.error && (
+          <p className="ach-message" role="alert">
+            {settled.error}{" "}
+            <button type="button" onClick={() => setRefresh((n) => n + 1)}>
+              تلاش دوباره
+            </button>
+          </p>
+        )}
+        {live && settled?.data && !result.items.length && (
+          <p className="ach-message">هنوز رکوردی در این فهرست ثبت نشده است.</p>
+        )}
+        {result.items.length > 0 && (
+          <ol className="record-list" data-live={live}>
+            {rows.map((row, index) => (
+              <li key={row.id ?? index} data-tier={index} className="ach-glass">
+                <button
+                  className="record-row"
+                  type="button"
+                  aria-expanded={expanded === index}
+                  onClick={() => setExpanded(expanded === index ? undefined : index)}
+                >
+                  <span className="record-position">
+                    {local ? (
+                      <Art
+                        name={
+                          ["run", "pushup", "squat", "pullup"].includes(row.event)
+                            ? "mine-" + row.event
+                            : row.event
+                        }
+                      />
+                    ) : (
+                      <>
+                        {(row.rank ?? 6) < 4 && <Icon name="crown" />}
+                        <b>{row.rank ?? index + 1}</b>
+                      </>
+                    )}
+                  </span>
+                  {!local && scope !== "iran" && (
+                    <span className="record-avatar">
+                      {live ? (
+                        <Icon name="user" />
+                      ) : (
+                        <Art name={"avatar-" + (world ? 56 : 54) + "-" + index} />
+                      )}
+                    </span>
+                  )}
+                  <span className="record-name">
+                    <b dir="auto">
+                      {local && panel !== "review" ? events[row.event].label : row.name || "کاربر وینکست"}
+                    </b>
+                    {!board && <small>{local ? displayDate(row.createdAt) : events[row.event].title}</small>}
+                  </span>
+                  {(!world || live) && (
+                    <span className="record-value">
+                      {local && (
+                        <small>
+                          {panel === "review"
+                            ? events[row.event].label
+                            : live
+                              ? "مقدار رکورد"
+                              : "بهترین رکورد"}
+                        </small>
+                      )}
+                      <strong>{amount(row)}</strong> {local && <small>{unit(row.event)}</small>}
+                      {friends && <small>{event === "run" ? "کیلومتر" : "تعداد تکرار"}</small>}
+                    </span>
+                  )}
+                  {local && (
+                    <span className="record-state" data-state={String(row.decision)}>
+                      <Icon name={row.decision === null ? "clock" : row.decision ? "check" : "close"} />
+                      {row.decision === null ? "در انتظار تأیید" : row.decision ? "تأیید شده" : "رد شده"}
+                    </span>
+                  )}
+                  {board && (
                     <>
-                      {(row.rank ?? 6) < 4 && <Icon name="crown" />}
-                      <b>{faNumber.format(row.rank ?? index + 1)}</b>
+                      <span className="record-region">
+                        {row.region || (row.iran ? "ایران" : "—")}
+                        {row.iran ? <Art name="flag-iran" /> : !live && <Art name={"flag-" + index} />}
+                      </span>
+                      <time>
+                        {world ? row.createdAt.slice(0, 10).replaceAll("-", "/") : displayDate(row.createdAt)}
+                      </time>
                     </>
                   )}
-                </span>
-                {!local && scope !== "iran" && (
-                  <span className="record-avatar">
-                    {live ? <Icon name="user" /> : <Art name={"avatar-" + (world ? 56 : 54) + "-" + index} />}
-                  </span>
-                )}
-                <span className="record-name">
-                  <b dir="auto">
-                    {local && panel !== "review" ? events[row.event].label : row.name || "کاربر وینکست"}
-                  </b>
-                  {!board && <small>{local ? displayDate(row.createdAt) : events[row.event].title}</small>}
-                </span>
-                {(!world || live) && (
-                  <span className="record-value">
-                    {local && (
-                      <small>
-                        {panel === "review" ? events[row.event].label : live ? "مقدار رکورد" : "بهترین رکورد"}
-                      </small>
+                  <Icon name="right" />
+                </button>
+                {expanded === index && (
+                  <div className="record-detail">
+                    <p>
+                      {events[row.event].title} · {amount(row)} {unit(row.event)} ·{" "}
+                      {displayDate(row.createdAt)}
+                      {!live && " · نمونه"}
+                    </p>
+                    {live && row.id && scope === "mine" && (
+                      <video controls playsInline preload="none" src={"/api/media/" + row.id + "/content"} />
                     )}
-                    <strong>{amount(row)}</strong> {local && <small>{unit(row.event)}</small>}
-                    {friends && <small>{event === "run" ? "کیلومتر" : "تعداد تکرار"}</small>}
-                  </span>
+                    {panel === "review" && row.id && (
+                      <div className="record-review-actions">
+                        <button type="button" disabled={reviewing} onClick={() => void review(row.id!, true)}>
+                          تأیید رکورد
+                        </button>
+                        <button
+                          type="button"
+                          disabled={reviewing}
+                          onClick={() => void review(row.id!, false)}
+                        >
+                          رد رکورد
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 )}
-                {local && (
-                  <span className="record-state" data-state={String(row.decision)}>
-                    <Icon name={row.decision === null ? "clock" : row.decision ? "check" : "close"} />
-                    {row.decision === null ? "در انتظار تأیید" : row.decision ? "تأیید شده" : "رد شده"}
-                  </span>
-                )}
-                {board && (
-                  <>
-                    <span className="record-region">
-                      {row.region || (row.iran ? "ایران" : "—")}
-                      {row.iran ? <Art name="flag-iran" /> : !live && <Art name={"flag-" + index} />}
-                    </span>
-                    <time>
-                      {world ? row.createdAt.slice(0, 10).replaceAll("-", "/") : displayDate(row.createdAt)}
-                    </time>
-                  </>
-                )}
-                <Icon name="right" />
-              </button>
-              {expanded === index && (
-                <div className="record-detail">
-                  <p>
-                    {events[row.event].title} · {amount(row)} {unit(row.event)} · {displayDate(row.createdAt)}
-                    {!live && " · نمونه"}
-                  </p>
-                  {live && row.id && scope === "mine" && (
-                    <video controls playsInline preload="none" src={"/api/media/" + row.id + "/content"} />
-                  )}
-                  {panel === "review" && row.id && (
-                    <div className="record-review-actions">
-                      <button type="button" disabled={reviewing} onClick={() => void review(row.id!, true)}>
-                        تأیید رکورد
-                      </button>
-                      <button type="button" disabled={reviewing} onClick={() => void review(row.id!, false)}>
-                        رد رکورد
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
       {scope === "mine" && (
-        <section className="record-submit ach-glass">
+        <section className="record-submit neon-frame">
           <Art name="film" />
           <div>
             <h2>ثبت رکورد جدید</h2>
-            <p>ویدئوی رکورد خود را بفرست تا بررسی شود.</p>
+            <p>ویدئوی رکورد خود را برایمان بفرست تا بررسی و تأیید شود.</p>
           </div>
           <button
             className="ach-action"
@@ -436,7 +474,7 @@ export function RecordsView({ ctx }: ViewProps) {
           )}
         </section>
       )}
-      {board && !live && <small className="ach-sample">پیش‌نمایش نمونه</small>}
+      {!local && !live && <small className="ach-sample">اطلاعات نمونه</small>}
       <ActivityLinks ctx={ctx} />
     </main>
   );
@@ -475,8 +513,16 @@ function EventPicker({
     <label className="record-picker" dir="ltr">
       <Art name={friends ? "tab-friends" : event} />
       <strong>رکورد {events[event].title}</strong>
-      <span>{friends ? "انتخاب رکورد" : "انتخاب عنوان رکورد"} ⌄</span>
-      <select aria-label="انتخاب عنوان رکورد" value={event} onChange={(e) => choose(e.target.value as EventKey)}>
+      <span>
+        {!friends && <Icon name="pin" />}
+        {friends ? "انتخاب رکورد" : "انتخاب عنوان رکورد"}
+        <Icon name="right" />
+      </span>
+      <select
+        aria-label="انتخاب عنوان رکورد"
+        value={event}
+        onChange={(e) => choose(e.target.value as EventKey)}
+      >
         {Object.entries(events).map(([key, info]) => (
           <option key={key} value={key}>
             {info.title}
@@ -554,7 +600,12 @@ function RecordForm({ live, onSaved }: { live: boolean; onSaved: () => void }) {
           <input name="video" aria-label="ویدئوی رکورد" type="file" accept="video/*" required />
         </label>
         <label className="ach-check">
-          <input name="iran" type="checkbox" checked={national} onChange={(e) => setNational(e.target.checked)} />{" "}
+          <input
+            name="iran"
+            type="checkbox"
+            checked={national}
+            onChange={(e) => setNational(e.target.checked)}
+          />{" "}
           شرکت در رتبه‌بندی ایران
         </label>
         <label>

@@ -26,12 +26,25 @@ for (const engine of process.env.WEBKIT ? [webkit] : [chromium]) {
     page.on("pageerror", (error) => errors.push(String(error)));
     page.setDefaultTimeout(remote ? 30000 : 20000);
     async function check(width) {
+      await page.waitForFunction((w) => window.innerWidth === w, width);
       const bad = await page.evaluate(async () => {
         await document.fonts.ready;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const images = Array.from(document.querySelectorAll("main img"));
         await Promise.all(images.map((i) => i.decode().catch(() => {})));
         const broken = images.filter((i) => !i.naturalWidth).map((i) => i.src.slice(0, 120));
         if (document.documentElement.scrollWidth > window.innerWidth + 1) broken.push("horizontal overflow");
+        for (const element of document.querySelectorAll(
+          ".record-highlight-copy, .record-tabs a, .record-events button, .record-name b, .record-region, .record-row time, .companion-tiles span"
+        )) {
+          if (element.scrollWidth > element.clientWidth + 2) broken.push("clipped: " + element.innerText);
+        }
+        const national = document.querySelector('[data-scope="iran"] .record-row');
+        if (national) {
+          const columns = [".record-position", "time", ".record-region", ".record-value", ".record-name"];
+          const x = columns.map((selector) => national.querySelector(selector).getBoundingClientRect().left);
+          if (x.some((position, i) => i && x[i - 1] >= position)) broken.push("national column order");
+        }
         for (const element of document.querySelectorAll("main :is(a,button,select):not([hidden])")) {
           const box = element.getBoundingClientRect();
           if (box.x < -2 || box.right > window.innerWidth + 2) broken.push(element.outerHTML.slice(0, 95));
@@ -49,6 +62,11 @@ for (const engine of process.env.WEBKIT ? [webkit] : [chromium]) {
       await page.getByRole("heading", { level: 1, name: title, exact: true }).waitFor();
       await check(w);
       await page.screenshot({ path: out + "/" + prefix + n + ".png" });
+      if (!remote && engine === chromium) {
+        const detail = page.locator(n === 24 ? ".companion-panel" : n === 53 ? ".record-submit" :
+          n === 54 ? ".record-highlight" : ".record-board");
+        await detail.screenshot({ path: out + "/" + prefix + n + "-detail.png" });
+      }
       for (const [width, height] of remote
         ? [[390, 844]]
         : [
@@ -57,6 +75,7 @@ for (const engine of process.env.WEBKIT ? [webkit] : [chromium]) {
             [768, 1024],
             [844, 390],
             [1440, 900],
+            [1900, 1000],
           ]) {
         await page.setViewportSize({ width, height });
         await check(width);
@@ -67,6 +86,9 @@ for (const engine of process.env.WEBKIT ? [webkit] : [chromium]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(base + "?view=activities", { waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "همنورد من", exact: true }).click();
+    await page.locator(".companion-logo").waitFor();
+    assert.equal(await page.locator(".companion-guide li").count(), 4);
+    assert.equal(await page.locator(".companion-tiles").getByText("ورزش", { exact: true }).count(), 1);
     await page.getByRole("button", { name: "دعوت از همنورد" }).click();
     assert.match(await page.getByText("ورود به حساب", { exact: true }).getAttribute("href"), /next=companions/);
     await page

@@ -182,6 +182,10 @@ export function Browse() {
           <Icon name="heart" />
         </HubLink>
       </div>
+      <nav className="ph-actions" aria-label="اقدامات پیشرفت">
+        <HubLink className="ph-plus" to={{tab,screen:"create"}} aria-label="ایجاد چالش یا دوئل"><Icon name="plus"/></HubLink>
+        <HubLink className="ph-pros-link" to={{tab,screen:"pros"}}><Icon name="people"/>حرفه‌ای‌ها</HubLink>
+      </nav>
       <nav className="ph-tabs" aria-label="بخش‌های پیشرفت">
         {tabs.map(([id, label, icon]) => (
           <HubLink key={id} to={{ tab: id }} aria-current={tab === id && !fav ? "page" : undefined}>
@@ -265,10 +269,6 @@ export function Browse() {
         </div>
       )}
       </div>
-      <nav className="ph-actions" aria-label="اقدامات پیشرفت">
-        <HubLink className="ph-plus" to={{tab,screen:"create"}} aria-label="ایجاد چالش یا دوئل"><Icon name="plus"/></HubLink>
-        <HubLink className="ph-pros-link" to={{tab,screen:"pros"}}><Icon name="people"/>حرفه‌ای‌ها</HubLink>
-      </nav>
     </div>
   );
 }

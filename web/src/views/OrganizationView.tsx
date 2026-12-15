@@ -11,7 +11,7 @@ import type { ViewProps } from "../types";
 
 const activities = {
   D: { label: "نظم شخصی", view: "routines" },
-  I: { label: "دویدن", view: "run" },
+  I: { label: "ورزش", view: "run" },
   S: { label: "آرامش درونی", view: "calm" },
   C: { label: "رشد ذهنی", view: "mind" },
 } as const;
@@ -73,7 +73,6 @@ export function OrganizationView({ ctx }: ViewProps) {
             <image href={partnersArt} width="334" height="352" filter="url(#disc-partners-palette)" />
           </svg>
         </button>
-        <button className="icon-button page-return" type="button" aria-label="بازگشت به صفحهٔ قبل" onClick={()=>ctx.back()}><Icon name="right"/></button>
         <button className="icon-button" type="button" onClick={() => ctx.go(href("records"))} aria-label="رکوردها">R</button>
       </div>
       {ctx.view === "activities" && <Dock link={ctx.link} view="activities"/>}

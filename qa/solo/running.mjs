@@ -113,7 +113,7 @@ try {
   const route = await gps.newPage();
   await route.clock.install({ time: fixedTime });
   await route.goto(new URL("?view=activities", base).href);
-  await link(route, "دویدن").click();
+  await link(route, "ورزش").click();
   await btn(route, "شروع دویدن").click();
   await route.waitForFunction(() => window.watchCount() === 1);
   await route.evaluate(() => window.feedLatitude(35));

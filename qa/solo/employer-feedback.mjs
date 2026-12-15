@@ -58,6 +58,13 @@ try {
   await link("اهداف").waitFor();
   await open("?view=activities");
   await page.locator(".activity-letters button").first().waitFor();
+  assert.equal(await page.locator(".activity-grid a").count(), 4);
+  assert.equal(await link("ورزش").getAttribute("href"), "?view=run");
+  assert.equal(await page.locator(".activity-tools .page-return").count(), 0);
+  assert.equal(await page.locator(".activity-tools button").count(), 2);
+  await link("سطح‌ها").click();
+  await btn("بستن سطح‌ها").click();
+  await page.locator(".activity-letters").waitFor();
   assert.equal(await page.locator(".activity-letters [data-complete=true]").count(), 0);
   await btn("D، نظم شخصی").click();
   assert.equal(await page.locator(".activity-letters [data-complete=true]").count(), 0);
@@ -105,13 +112,18 @@ try {
   await btn("اهداف هفتگی").click();
   assert.equal(await link("گزارش همین هفته").count(), 0);
   await link("نوشتن هدف این هفته").waitFor();
-  await open("?view=mind");
-  await btn("رفتن به پادکست رایگان").click();
-  const podcastAvailable = Boolean(await page.locator(".sound-card audio").getAttribute("src"));
-  assert.equal(await btn("پخش پادکست رشد ذهنی").isEnabled(), podcastAvailable);
-  if (!podcastAvailable) await page.getByText("در انتظار انتشار", { exact: true }).waitFor();
-  await btn("بازگشت به موسیقی").click();
-  assert.equal(await btn("پخش صدای باران").isEnabled(), true);
+  for (const [view, topic] of [["calm","آرامش درونی"],["mind","رشد ذهنی"]]) {
+    await open("?view=" + view);
+    await btn("پخش صدای باران").click();
+    await btn("توقف صدای باران").waitFor();
+    await btn("رفتن به پادکست رایگان").click();
+    const podcastAvailable = Boolean(await page.locator(".sound-card audio").getAttribute("src"));
+    assert.equal(await btn("پخش پادکست " + topic).isEnabled(), podcastAvailable);
+    if (!podcastAvailable) await page.getByText("در انتظار انتشار", { exact: true }).waitFor();
+    await btn("بازگشت به موسیقی").click();
+    assert.equal(await btn("پخش صدای باران").isEnabled(), true);
+    assert.equal(await page.locator(".sound-card audio").evaluate(el=>el.paused),true);
+  }
   await link("۲۱ روز تمرکز ذهن").click();
   await page.waitForURL(/item=focus/);
   await open("?view=progress&tab=duel");
@@ -120,16 +132,31 @@ try {
   await shot("duels-phone");
   for (const [w, h] of [
     [1000, 1500],
+    [320, 640],
     [390, 844],
     [844, 390],
     [1365, 768],
   ]) {
     await page.setViewportSize({ width: w, height: h });
-    await list.evaluate((el) => (el.scrollTop = 0));
+    await list.evaluate(async (el) => {
+      el.scrollTop = 0;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
     const controls = page.locator(".ph-actions,.ph-saved"),
       before = await controls.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
     await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
     assert.deepEqual(await controls.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top)), before);
+    const visible = await page.evaluate(() => {
+      const actions = document.querySelector(".ph-actions").getBoundingClientRect();
+      const search = document.querySelector(".ph-search").getBoundingClientRect();
+      const results = document.querySelector(".ph-results-scroll").getBoundingClientRect();
+      return actions.bottom <= results.top && actions.left >= search.right && results.height > 0 &&
+        Array.from(document.querySelectorAll(".ph-actions a")).every(el => {
+          const style = getComputedStyle(el);
+          return style.backgroundImage === "none" && style.backgroundColor === "rgba(0, 0, 0, 0)";
+        });
+    });
+    assert.ok(visible, "Transparent controls must leave the cards and search unobstructed at " + w);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), w + "x" + h);
     if (w === 1000) {
       await list.evaluate((el) => (el.scrollTop = 0));
@@ -149,7 +176,7 @@ try {
   assert.deepEqual(errors, []);
   await ctx.close();
   console.log(
-    "PASS inbox, navigation, weekly separation, activity completion, audio, static controls across four viewports and both duel occupancy states."
+    "PASS inbox, navigation, weekly separation, activity completion, audio, static controls across five viewports and both duel occupancy states."
   );
 } finally {
   await browser.close();

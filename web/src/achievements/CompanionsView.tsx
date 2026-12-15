@@ -26,14 +26,14 @@ type Pair = {
 const tiles = [
   ["routine", "نظم شخصی", "routines"],
   ["calm", "آرامش درونی", "calm"],
-  ["runner", "دویدن", "run"],
+  ["runner", "ورزش", "run"],
   ["mind", "رشد ذهنی", "mind"],
 ] as const;
 const steps = [
-  ["brain", "یکی از فعالیت‌های رشد ذهنی یا ورزش را انجام بده."],
-  ["partner", "لینک دعوت را برای همنوردت بفرست."],
-  ["camera", "با هم یک عکس یادگاری بگیرید."],
-  ["cup", "پاداش برای هر دو نفر است."],
+  ["brain", "اول یکی از گزینه‌های رشد ذهنی یا ورزش را انجام بده."],
+  ["link", "بعد از انجام آن، لینک دعوت را بفرست."],
+  ["camera", "و یک عکس یادگاری بگیرید."],
+  ["cup", "هر دو نفر امتیاز می‌گیرید."],
 ];
 const invitation = (id: string) => "?view=companions&invite=" + id;
 
@@ -86,7 +86,7 @@ export function CompanionsView({ ctx }: ViewProps) {
     () => () => {
       if (preview) URL.revokeObjectURL(preview);
     },
-    [preview]
+    [preview],
   );
   useEffect(() => {
     if (!live || invalid || pair?.paired || pair?.expired) return;
@@ -184,8 +184,8 @@ export function CompanionsView({ ctx }: ViewProps) {
           </a>
         ))}
       </nav>
-      <section className="companion-panel ach-glass">
-        <header dir="ltr">
+      <section className="companion-panel neon-frame">
+        <header className="neon-frame" dir="ltr">
           <button type="button" aria-label="بازگشت به نظم شخصی" onClick={() => ctx.back("activities")}>
             <Icon name="left" />
           </button>
@@ -193,18 +193,24 @@ export function CompanionsView({ ctx }: ViewProps) {
           <h1>همنورد من</h1>
           <span>رشد دو نفره</span>
         </header>
-        <div className="companion-guide ach-glass">
+        <div className="companion-guide neon-frame">
           <ol dir="ltr">
             {steps.map(([icon, description], i) => (
               <li key={icon}>
                 <b>{i + 1}</b>
-                <Art name={icon} />
+                {icon === "link" ? (
+                  <span className="companion-step-link">
+                    <Icon name="link" />
+                  </span>
+                ) : (
+                  <Art name={icon} />
+                )}
                 <span dir="rtl">{description}</span>
                 {i < 3 && <Icon name="right" />}
               </li>
             ))}
           </ol>
-          <div className="companion-actions ach-glass" dir="ltr">
+          <div className="companion-actions neon-frame" dir="ltr">
             <button
               type="button"
               disabled={busy}
@@ -217,7 +223,11 @@ export function CompanionsView({ ctx }: ViewProps) {
                 else setOpen((v) => !v);
               }}
             >
-              <Art name="partner" />
+              <span className="companion-send" aria-hidden="true">
+                <Icon name="left" />
+                <Icon name="phone" />
+                <Icon name="right" />
+              </span>
               <span dir="rtl">
                 {pair?.paired
                   ? "دعوت جدید"
@@ -233,7 +243,9 @@ export function CompanionsView({ ctx }: ViewProps) {
               type="button"
               disabled={busy}
               onClick={() =>
-                live && !pair?.paired ? setNotice("اول دعوت را با همنوردت تکمیل کن.") : fileInput.current?.click()
+                live && !pair?.paired
+                  ? setNotice("اول دعوت را با همنوردت تکمیل کن.")
+                  : fileInput.current?.click()
               }
             >
               <Art name="photo" />
@@ -305,7 +317,7 @@ export function CompanionsView({ ctx }: ViewProps) {
                   disabled={busy}
                   onClick={() =>
                     void perform(async () =>
-                      setPair(await accountApi<Pair>("/companions/" + pair.id + "/accept", "PUT"))
+                      setPair(await accountApi<Pair>("/companions/" + pair.id + "/accept", "PUT")),
                     )
                   }
                 >
@@ -339,12 +351,14 @@ export function CompanionsView({ ctx }: ViewProps) {
               )}
             </p>
           )}
-          <div className="companion-reward" dir="ltr">
+          <div className="companion-reward neon-frame" dir="ltr">
             <Art name="gift" />
             <b>+۲۰</b>
             <span>امتیاز مشترک</span>
           </div>
-          {pair?.paired && <small className="ach-message">همراهی ثبت شد. امتیازی به حساب اضافه نشده است.</small>}
+          {pair?.paired && (
+            <small className="ach-message">همراهی ثبت شد. امتیازی به حساب اضافه نشده است.</small>
+          )}
         </div>
       </section>
       <AchievementBack ctx={ctx} />

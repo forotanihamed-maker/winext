@@ -1,8 +1,9 @@
 import { href } from "../lib/preview";
 import partnersArt from "../assets/planner/partners.jpg";
+import swimmer from "../assets/achievements/swimmer.svg";
 import type { Ctx } from "../types";
 
-const art = import.meta.glob<string>("../assets/achievements/*.png", {
+const art = import.meta.glob<string>(["../assets/achievements/*.png", "!../assets/achievements/swim.png"], {
   eager: true,
   import: "default",
   query: "?url",
@@ -13,7 +14,7 @@ export function Art({ name }: { name: string }) {
       alt=""
       className="achievement-art"
       data-art={name}
-      src={art["../assets/achievements/" + name + ".png"]}
+      src={name === "swim" ? swimmer : art["../assets/achievements/" + name + ".png"]}
     />
   );
 }
@@ -28,14 +29,14 @@ export function ActivityLinks({ ctx }: { ctx: Ctx }) {
       <a className="al-partners" aria-label="همنورد من" {...ctx.link(href("companions"))}>
         <PartnerIcon />
       </a>
-      <div>
+      <div className="neon-frame">
         {["D", "I", "S", "C"].map((letter, index) => {
           const routes = ["routines", "run", "calm", "mind"] as const;
-          const labels = ["نظم شخصی", "دویدن", "آرامش درونی", "رشد ذهنی"];
+          const labels = ["نظم شخصی", "ورزش", "آرامش درونی", "رشد ذهنی"];
           return (
             <a
               key={letter}
-              style={{ backgroundPositionX: (index * 100) / 3 + "%" }}
+              className="neon-frame"
               aria-label={labels[index]}
               {...ctx.link(href(routes[index]))}
             >
@@ -44,7 +45,7 @@ export function ActivityLinks({ ctx }: { ctx: Ctx }) {
           );
         })}
       </div>
-      <a className="al-records" aria-label="بازگشت به نظم شخصی" {...ctx.link(href("activities"))}>
+      <a className="al-records neon-frame" aria-label="بازگشت به نظم شخصی" {...ctx.link(href("activities"))}>
         R
       </a>
     </nav>
@@ -53,7 +54,7 @@ export function ActivityLinks({ ctx }: { ctx: Ctx }) {
 
 export function AchievementBack({ ctx }: { ctx: Ctx }) {
   return (
-    <button className="achievement-back" type="button" onClick={() => ctx.back("activities")}>
+    <button className="achievement-back neon-frame" type="button" onClick={() => ctx.back("activities")}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path fill="currentColor" d="M2 11 12 2l10 9h-3v10h-5v-6h-4v6H5V11Z" />
       </svg>{" "}
