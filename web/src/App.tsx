@@ -23,6 +23,8 @@ import {
 import type { PreviewState, View } from "./lib/preview";
 import type { Ctx, SheetName } from "./types";
 
+const RecordsView = lazy(async () => ({default:(await import("./achievements/RecordsView")).RecordsView}));
+const CompanionsView = lazy(async () => ({default:(await import("./achievements/CompanionsView")).CompanionsView}));
 const ProgressView = lazy(async () => ({default:(await import("./views/ProgressView")).ProgressView}));
 
 function underlyingPage() {
@@ -186,6 +188,12 @@ export default function App() {
     }
   }, []);
 
+  if (view === "records" || view === "companions") return (
+    <Suspense fallback={<main dir="rtl" role="status">در حال بارگذاری…</main>}>
+      {view === "records" ? <RecordsView ctx={ctx}/> : <CompanionsView ctx={ctx}/>}
+      <Sheet name={sheet} ctx={ctx}/>
+    </Suspense>
+  );
   if (view === "progress") return <Suspense fallback={<main dir="rtl" role="status">در حال باز کردن پیشرفت…</main>}><ProgressView ctx={ctx}/><Sheet name={sheet} ctx={ctx}/></Suspense>;
   if (view === "goals") return <><GoalsView ctx={ctx}/><Sheet name={sheet} ctx={ctx}/></>;
   if (runningView) return <><RunningView ctx={ctx} /><Sheet name={sheet} ctx={ctx} /></>;

@@ -62,7 +62,7 @@ export function OrganizationView({ ctx }: ViewProps) {
         ))}
       </div>
       <div className="activity-tools" dir="ltr">
-        <button className="icon-button" type="button" disabled aria-label="همنورد من">
+        <button className="icon-button" type="button" onClick={() => ctx.go(href("companions"))} aria-label="همنورد من">
           <svg className="activity-partners" viewBox="19 8 286 322" aria-hidden="true" focusable="false">
             <defs>
               <filter id="disc-partners-palette" colorInterpolationFilters="sRGB">
@@ -74,7 +74,7 @@ export function OrganizationView({ ctx }: ViewProps) {
           </svg>
         </button>
         <button className="icon-button page-return" type="button" aria-label="بازگشت به صفحهٔ قبل" onClick={()=>ctx.back()}><Icon name="right"/></button>
-        <button className="icon-button" type="button" disabled aria-label="رکوردها">R</button>
+        <button className="icon-button" type="button" onClick={() => ctx.go(href("records"))} aria-label="رکوردها">R</button>
       </div>
       {ctx.view === "activities" && <Dock link={ctx.link} view="activities"/>}
     </div>

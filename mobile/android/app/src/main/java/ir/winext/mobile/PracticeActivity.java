@@ -81,6 +81,16 @@ public final class PracticeActivity extends Activity {
                             } catch (android.content.ActivityNotFoundException e) { showNotice("ذخیرهٔ فایل در دسترس نیست."); }
                         }
                     }
+                    if ("/online-achievements".equals(uri.getPath())) {
+                        String next = uri.getQueryParameter("view");
+                        if ("records".equals(next) || "companions".equals(next)) {
+                            Uri login = Uri.parse("https://winext.app/").buildUpon()
+                                .appendQueryParameter("view", "account").appendQueryParameter("next", next).build();
+                            try { startActivity(new Intent(Intent.ACTION_VIEW, login)); }
+                            catch (android.content.ActivityNotFoundException e) { showNotice("مرورگر در دسترس نیست."); }
+                        }
+                        return true;
+                    }
                     if ("/native-duels".equals(uri.getPath())) {
                         setResult(RESULT_OK, new Intent().putExtra("progressAction", uri.getEncodedQuery()));
                         finish();

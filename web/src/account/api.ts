@@ -1,5 +1,10 @@
 export type Profile = { displayName: string | null; birthDate: string | null; avatarJpeg?: string | null };
 const messages: Record<string, string> = {
+  companion_unavailable: "این دعوت معتبر نیست، منقضی شده یا پیش‌تر پذیرفته شده است.",
+  invalid_record: "حرکت و مقدار رکورد را بررسی کن.",
+  record_media_unavailable: "ویدئوی رکورد آماده نیست یا قبلاً با مشخصات دیگری ثبت شده است.",
+  record_review_unavailable: "این رکورد دیگر در انتظار بررسی نیست.",
+  achievements_unavailable: "دریافت اطلاعات ممکن نشد. دوباره تلاش کن.",
   duel_creation_not_allowed: "ساخت دوئل در دورهٔ آزمایشی یا با اشتراک ویژه در دسترس است.",
   duel_quota_reached: "سهمیهٔ دوئل امروز شما تمام شده است.",
   opponent_duel_quota_reached: "سهمیهٔ دوئل امروز حریف تمام شده است.",

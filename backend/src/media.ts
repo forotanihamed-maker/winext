@@ -169,7 +169,16 @@ export async function readableMedia(pool: Pool, user: string, id: string) {
       if (!row.readyAt) pending(row);
       return row;
     }
-    if (!row.readyAt || !row.challengeId) throw missing();
+    if (!row.readyAt) throw missing();
+    if (row.purpose === "exercise_report") {
+      const { rowCount } = await db.query(
+        `SELECT 1 FROM winext.sport_records r JOIN winext.users u ON u.id=$2
+         WHERE r.media_id=$1 AND r.decision IS NULL AND u.role IN ('content_admin','admin')`,
+        [id, user],
+      );
+      if (rowCount) return row;
+    }
+    if (!row.challengeId) throw missing();
     const context = await db.query(
       `SELECT r.status, u.role IN ('content_admin','admin') AS reviewer, now() AS at
       FROM winext.public_challenge_reservations r JOIN winext.users u ON u.id=$2
