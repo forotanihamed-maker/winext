@@ -110,7 +110,7 @@ public class MainActivity extends FlutterActivity {
                             result.success(null);
                             break;
                         case "openPractice":
-                            startActivity(new Intent(this, PracticeActivity.class));
+                            startActivity(new Intent(this, PracticeActivity.class).putExtra("exercise",call.arguments instanceof String ? (String)call.arguments : ""));
                             result.success(null);
                             break;
                         case "pickAvatar":

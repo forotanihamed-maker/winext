@@ -12,6 +12,7 @@ import { OnboardingHeader, OtpField, PhotoField } from "./Onboarding";
 import { thumbnail } from "./thumbnail";
 import type { Stage } from "./Onboarding";
 import { hubUrl } from "../progress/navigation";
+import { invitationPattern } from "../progress/challengeAccess";
 import "./account.css";
 
 type Step = "loading" | Stage;
@@ -26,7 +27,10 @@ function localNumber(value: string) {
     .replace(/^(?:\+98|0098|0)(?=9)/, "");
 }
 const query = new URLSearchParams(location.search);
-const afterLogin = query.get("next") === "duels" ? "?view=duels"+duelQuery(query) : "./";
+const inviteItem=query.get("item") ?? "", inviteCode=query.get("inv") ?? "";
+const afterLogin = query.get("next") === "duels" ? "?view=duels"+duelQuery(query)
+  : query.get("next")==="challenge" && ["domino","morning"].includes(inviteItem)
+    ? "?"+new URLSearchParams({view:"progress",screen:"intro",item:inviteItem,...(invitationPattern.test(inviteCode) ? {inv:inviteCode} : {})}) : "./";
 // A bookmarked guide from sign-in opens offline without fetching a private profile.
 export default function AccountEntry({ destination }: { destination: string }) {
   const [ready, setReady] = useState(() => !readHelp() && !profileMenuIsOpen() && !readProfileScreen());

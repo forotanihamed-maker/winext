@@ -24,6 +24,9 @@ jobs:
       - run: npm ci
       # Keep Vite's relative asset URLs so dist works at both / and /winext/.
       - run: npm run build
+        env:
+          VITE_DOMINO_CHALLENGE_ID: ${{ vars.VITE_DOMINO_CHALLENGE_ID }}
+          VITE_MORNING_CHALLENGE_ID: ${{ vars.VITE_MORNING_CHALLENGE_ID }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

@@ -11,7 +11,8 @@ function DiscChallengeCard({ item, title, day }: { item: string; title: string; 
   return (
     <a className="disc-challenge-card" href={hubUrl({ screen: "day", item, day })} aria-label={title} title={title}>
       {logo && logo !== unreadable && <img src={logo} alt="" onError={() => setUnreadable(logo)} />}
-      <span className="disc-challenge-play" aria-hidden="true" />
+      {(!logo || logo===unreadable) && <b dir="auto">{title}</b>}
+      <span className="disc-challenge-play" aria-hidden="true"><Icon name="double-right"/></span>
     </a>
   );
 }

@@ -8,11 +8,10 @@ import sprout from "../assets/mind-sprout.webp";
 import mindOrb from "../assets/mind-orb.webp";
 import mindLake from "../assets/mind-lake.webp";
 import forest from "../assets/forest-lake.webp";
+import { SoundCard } from "../components/SoundCard";
 import type { ViewProps } from "../types";
 
-type CalmProps = ViewProps & { playing: boolean; onToggleSound: () => void };
-
-export function CalmView({ ctx, playing, onToggleSound }: CalmProps) {
+export function CalmView({ ctx }: ViewProps) {
   const { solo, openSheet } = ctx;
   const mind = ctx.view === "mind";
   const stats = summarize(solo.journal, solo.today ?? new Date(0));
@@ -101,33 +100,7 @@ export function CalmView({ ctx, playing, onToggleSound }: CalmProps) {
         </button>
       </div>
 
-      <section className="sound-card" dir="ltr" aria-label="موسیقی آرامش‌بخش">
-        <span className="sound-icon">
-          <Icon name="headphones" />
-        </span>
-        <div className="sound-copy">
-          <strong dir="rtl">{mind ? "موسیقی تمرکز و یادگیری" : "موسیقی آرامش‌بخش"}</strong>
-          <span lang="en">
-            Forest Rain
-          </span>
-        </div>
-        <span className="sound-wave" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
-        <button
-          className="icon-button sound-button"
-          type="button"
-          aria-label={playing ? "توقف صدای باران" : "پخش صدای باران"}
-          aria-pressed={playing}
-          onClick={onToggleSound}
-        >
-          <Icon name={playing ? "pause" : "play"} />
-        </button>
-      </section>
+      <SoundCard mind={mind}/>
 
       <section className="attendance" aria-labelledby="attendance-title">
         <h2 id="attendance-title">حضور هفتگی</h2>

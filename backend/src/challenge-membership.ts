@@ -59,7 +59,7 @@ export async function publicChallengeAccess(db: PoolClient, user: string, id: st
   const { plan, lastPaidEnd } = await readMembership(db, user, at);
   const { joinedAt, acceptedInvites } = rows[0];
   const state = challengeAccess(plan, joinedAt, lastPaidEnd, acceptedInvites);
-  return { challengeId: id, state, acceptedInvites, invitesRequired, joinedAt };
+  return { challengeId: id, viewerId: user, state, acceptedInvites, invitesRequired, joinedAt };
 }
 
 export async function joinPublicChallenge(pool: Pool, user: string, id: string) {

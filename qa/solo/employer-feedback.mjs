@@ -1,0 +1,156 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
+const { chromium, webkit } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE ?? "playwright");
+const base = new URL(process.argv[2] ?? "http://127.0.0.1:4383/");
+assert.ok(["localhost", "127.0.0.1"].includes(base.hostname));
+const out = process.env.QA_SHOTS;
+if (out) await mkdir(out, { recursive: true });
+const browser =
+  process.env.TEST_WEBKIT === "1"
+    ? await webkit.launch()
+    : await chromium.launch(
+        process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" }
+      );
+try {
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    timezoneId: "Asia/Tehran",
+    reducedMotion: "reduce",
+  });
+  const page = await ctx.newPage(),
+    errors = [];
+  page.setDefaultTimeout(20000);
+  page.on("pageerror", (e) => errors.push(e.message));
+  const url = (q) => new URL(q, base).href,
+    open = async (q) => page.goto(url(q));
+  const btn = (n) => page.getByRole("button", { name: n, exact: true });
+  const link = (n) => page.getByRole("link", { name: n, exact: true });
+  const shot = async (n) => {
+    if (out) {
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: join(out, n + ".png") });
+    }
+  };
+  await open("./");
+  await btn("صندوق پیام‌ها").click();
+  await btn("دعوت‌نامه‌ها").click();
+  await link("مشاهدهٔ دعوت").waitFor();
+  await btn("همه موارد").click();
+  await shot("inbox-phone");
+  await page.getByLabel("جست‌وجوی کاربران و چالش‌ها").fill("رضا");
+  await btn("ارسال انرژی به رضا").click();
+  await page.getByText(/در نسخهٔ آنلاین با حساب/).waitFor();
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator(".inbox-button[data-unread]").count(), 0);
+  await link("اهداف").click();
+  await btn("افزودن هدف به اهداف هفتگی").click();
+  assert.equal(await page.locator("input[type=file]").count(), 0);
+  await page.getByLabel("عنوان هدف").fill("گزارش همین هفته");
+  await btn("ذخیرهٔ هدف").click();
+  await btn("افزودن هدف به اهداف ۱ ماهه").click();
+  assert.equal(await page.locator("input[type=file]").count(), 0);
+  await page.keyboard.press("Escape");
+  await btn("بازگشت به صفحهٔ قبل").click();
+  await link("اهداف").waitFor();
+  await open("?view=activities");
+  await page.locator(".activity-letters button").first().waitFor();
+  assert.equal(await page.locator(".activity-letters [data-complete=true]").count(), 0);
+  await btn("D، نظم شخصی").click();
+  assert.equal(await page.locator(".activity-letters [data-complete=true]").count(), 0);
+  await page.locator(".activity-D").click();
+  await page.getByLabel("روتین صبح", { exact: true }).fill("پیاده‌روی");
+  await btn("ذخیرهٔ روتین").click();
+  await btn("انجام دادم").click();
+  await btn("بازگشت به صفحهٔ قبل").click();
+  await page.waitForSelector(".activity-letters button:first-child[data-complete=true]");
+  await link("باز کردن وینر").click();
+  const drawer = btn("اهداف هفتگی");
+  await drawer.scrollIntoViewIfNeeded();
+  async function swipeDrawer(distance) {
+    if (browser.browserType().name() === "chromium") {
+      const box = await drawer.boundingBox();
+      const x = box.x + box.width / 2, y = box.y + box.height / 2;
+      const session = await ctx.newCDPSession(page);
+      try {
+        await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+        await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y + distance }] });
+        await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      } finally {
+        await session.detach();
+      }
+    } else {
+      await drawer.evaluate((el, dy) => {
+        for (const [type, y] of [["touchstart", 120], ["touchend", 120 + dy]]) {
+          const event = new Event(type, { bubbles: true, cancelable: true });
+          Object.defineProperty(event, type === "touchstart" ? "touches" : "changedTouches", { value: [{ clientY: y }] });
+          el.dispatchEvent(event);
+        }
+      }, distance);
+    }
+  }
+  await swipeDrawer(-60);
+  await link("گزارش همین هفته").waitFor();
+  await drawer.scrollIntoViewIfNeeded();
+  await swipeDrawer(60);
+  await link("گزارش همین هفته").waitFor({ state: "hidden" });
+  await drawer.click();
+  await link("گزارش همین هفته").click();
+  await btn("ثبت انجام در این روز").click();
+  await page.locator(".winner-letters").waitFor();
+  await open("?view=personal&day=2000-01-01");
+  await btn("اهداف هفتگی").click();
+  assert.equal(await link("گزارش همین هفته").count(), 0);
+  await link("نوشتن هدف این هفته").waitFor();
+  await open("?view=mind");
+  await btn("رفتن به پادکست رایگان").click();
+  const podcastAvailable = Boolean(await page.locator(".sound-card audio").getAttribute("src"));
+  assert.equal(await btn("پخش پادکست رشد ذهنی").isEnabled(), podcastAvailable);
+  if (!podcastAvailable) await page.getByText("در انتظار انتشار", { exact: true }).waitFor();
+  await btn("بازگشت به موسیقی").click();
+  assert.equal(await btn("پخش صدای باران").isEnabled(), true);
+  await link("۲۱ روز تمرکز ذهن").click();
+  await page.waitForURL(/item=focus/);
+  await open("?view=progress&tab=duel");
+  const list = page.locator(".ph-results-scroll");
+  await link("شنا سوئدی، دوئل فعال").waitFor();
+  await shot("duels-phone");
+  for (const [w, h] of [
+    [1000, 1500],
+    [390, 844],
+    [844, 390],
+    [1365, 768],
+  ]) {
+    await page.setViewportSize({ width: w, height: h });
+    await list.evaluate((el) => (el.scrollTop = 0));
+    const controls = page.locator(".ph-actions,.ph-saved"),
+      before = await controls.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
+    await list.evaluate((el) => (el.scrollTop = el.scrollHeight));
+    assert.deepEqual(await controls.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top)), before);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), w + "x" + h);
+    if (w === 1000) {
+      await list.evaluate((el) => (el.scrollTop = 0));
+      await shot("duels-reference");
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await link("پلانک، مشاهده و آمادگی").click();
+  await page.getByRole("dialog", { name: "آماده‌سازی دوئل" }).waitFor();
+  assert.equal(await link("سوابق دوئل").count(), 0);
+  await btn("بستن").click();
+  await link("شنا سوئدی، دوئل فعال").click();
+  await link("سوابق دوئل").click();
+  await link("نظرات").click();
+  await btn("نوشتن نظر").waitFor();
+  await shot("paired-comments");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+  console.log(
+    "PASS inbox, navigation, weekly separation, activity completion, audio, static controls across four viewports and both duel occupancy states."
+  );
+} finally {
+  await browser.close();
+}

@@ -3,6 +3,10 @@ body:is([data-view="run"], [data-view="run-week"], [data-view="yoyo"]) { backgro
   position: relative; isolation: isolate; min-height: 100svh; container-type: inline-size;
   padding: clamp(14px, 6vw, 72px) 0 8px; color: #f0fff8;
 }
+
+.sport-header-tools {display:flex;align-items:center;justify-content:space-between;width:96%;direction:ltr;}
+.sport-header-tools .page-return {width:max(44px,11.6cqi);}
+@media (orientation:landscape),(min-width:1000px) { .run-header:has(.sport-header-tools) {grid-template-columns:minmax(88px,auto) minmax(0,1fr);} .sport-header-tools {width:auto;gap:4px;} .sport-header-tools .run-menu {width:42px;} }
 .run-scene::before {
   content: ""; pointer-events: none; position: absolute; inset: 0; z-index: -1;
   background: #28564d url("../assets/running/alpine-lake.webp") center 43% / cover no-repeat;

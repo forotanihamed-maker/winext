@@ -62,11 +62,11 @@ export async function handleDuel(req: IncomingMessage, res: ServerResponse, pool
       const exercise = new URLSearchParams(query).get("exercise");
       if (exercise && !["push_up","squat","plank"].includes(exercise)) throw new DuelError("invalid_rules");
       const summary = `SELECT d.id,d.exercise,d.round_count AS "roundCount", d.round_seconds AS "roundSeconds",
-        d.scheduled_at AS "scheduledAt", d.listed, u.display_name AS "hostName",
+        d.scheduled_at AS "scheduledAt", d.listed, u.display_name AS "hostName", g.display_name AS "guestName",
         CASE WHEN d.host_id=$1 THEN 'host' WHEN d.guest_id=$1 THEN 'guest' END AS seat,
         CASE WHEN d.cancelled THEN 'cancelled' WHEN r.duel_id IS NOT NULL THEN 'finished'
           WHEN d.guest_id IS NOT NULL THEN 'paired' WHEN d.scheduled_at<=now() THEN 'expired' ELSE 'waiting' END AS status
-        FROM winext.duels d JOIN winext.users u ON u.id=d.host_id LEFT JOIN winext.duel_results r ON r.duel_id=d.id`;
+        FROM winext.duels d JOIN winext.users u ON u.id=d.host_id LEFT JOIN winext.users g ON g.id=d.guest_id LEFT JOIN winext.duel_results r ON r.duel_id=d.id`;
       if (action === "preview") {
         const {rows} = await pool.query(summary+" WHERE d.id=$2 AND ($1 IN (d.host_id,d.guest_id) OR (d.guest_id IS NULL AND NOT d.cancelled AND (d.scheduled_at IS NULL OR d.scheduled_at>now())))",[actor,id]);
         if (!rows[0]) throw new DuelError("duel_not_found");
@@ -74,7 +74,8 @@ export async function handleDuel(req: IncomingMessage, res: ServerResponse, pool
       }
       const mine = await pool.query(summary+" WHERE $1 IN (d.host_id,d.guest_id) AND NOT d.cancelled AND r.duel_id IS NULL AND (d.guest_id IS NOT NULL OR d.scheduled_at IS NULL OR d.scheduled_at>now()) ORDER BY d.created_at DESC,d.id LIMIT 50",[actor]);
       const open = await pool.query(summary+" WHERE d.listed AND d.guest_id IS NULL AND NOT d.cancelled AND d.host_id<>$1 AND (d.scheduled_at IS NULL OR d.scheduled_at>now()) AND ($2::text IS NULL OR d.exercise=$2) ORDER BY d.created_at DESC,d.id LIMIT 50",[actor,exercise || null]);
-      res.writeHead(200).end(JSON.stringify({mine:mine.rows,open:open.rows})); return;
+      const paired=await pool.query(summary+" WHERE d.listed AND d.guest_id IS NOT NULL AND $1 NOT IN(d.host_id,d.guest_id) AND NOT d.cancelled AND r.duel_id IS NULL AND ($2::text IS NULL OR d.exercise=$2) ORDER BY d.created_at DESC,d.id LIMIT 50",[actor,exercise || null]);
+      res.writeHead(200).end(JSON.stringify({mine:mine.rows,open:open.rows,paired:paired.rows})); return;
     }
     if (req.method === "PUT") await createDuel(pool,id,actor,await readRules(req));
     if (action === "accept") await acceptDuel(pool,id,actor);

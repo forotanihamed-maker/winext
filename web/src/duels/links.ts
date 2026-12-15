@@ -27,3 +27,17 @@ export function duelQuery(params: URLSearchParams) {
   if (params.get("from") === "progress") out.set("from", "progress");
   return out.size ? "&" + out.toString() : "";
 }
+
+export type DuelRoom = {
+  id: string;
+  exercise: DuelMove;
+  hostName: string | null;
+  guestName: string | null;
+  roundCount: number;
+  roundSeconds: number;
+  scheduledAt: string | null;
+  listed: boolean;
+  status: "waiting" | "paired" | "finished" | "cancelled" | "expired";
+  seat: "host" | "guest" | null;
+};
+export type DuelLobby = {mine: DuelRoom[]; open: DuelRoom[]; paired?: DuelRoom[]};

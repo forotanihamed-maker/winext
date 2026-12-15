@@ -26,6 +26,7 @@ class LobbyApi extends AccountApi {
     Map<String, dynamic>? data,
   }) async {
     if (path == '/duels') return {'mine': [], 'open': []};
+    if(path.endsWith('/audience')) return {...room,'guestName':'حریف','finished':false,'comments':[],'history':{'host':[],'guest':[]}};
     if (method == 'PUT') {
       created = path.split('/').last;
       room.addAll(data!);

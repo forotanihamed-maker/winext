@@ -9,7 +9,7 @@ const fa = (n:number) => n.toLocaleString("fa-IR");
 
 export function RoundClock({id,seat}:{id:string;seat:"host"|"guest"}) {
   const [sample,setSample]=useState<Sample|null>(null);
-  const [now,setNow]=useState(performance.now());
+  const [now,setNow]=useState(0);
   const [error,setError]=useState(false);
   const ready=useRef<(() => void) | null>(null);
   useEffect(()=>{

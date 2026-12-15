@@ -7,6 +7,7 @@ import type { ViewProps } from "../types";
 import { Icon } from "../components/Icon";
 import { href } from "../lib/preview";
 import { openProfileMenu } from "../profile/navigation";
+import { getCard } from "../progress/catalog";
 import { Browse, CreateMenu } from "../progress/Browse";
 import { ChallengeEditor, SessionEditor } from "../progress/ChallengeEditor";
 import { ChallengeDay, Coach, Intro } from "../progress/ChallengePages";
@@ -121,7 +122,8 @@ export function ProgressView({ ctx }: ViewProps) {
         <p>{error || "در حال خواندن پیش‌نویس…"}</p>
       </Panel>
     );
-  else if (screen === "prepare")
+  else if (["prepare","match","history","discuss"].includes(screen) && !getCard(item)?.duel) dialog=<Panel title="دوئل"><p>دوئل پیدا نشد.</p></Panel>;
+  else if (screen === "prepare" && route.section==="draft" || ["prepare","match","history","discuss"].includes(screen) && !getCard(item)?.duel?.guest)
     dialog =
       route.section === "draft" && !ready ? (
         <Panel title="آماده‌سازی دوئل">
@@ -130,13 +132,13 @@ export function ProgressView({ ctx }: ViewProps) {
       ) : (
         <DuelPrepare key={item} />
       );
-  else if (screen === "match" || screen === "history" || screen === "discuss")
+  else if (screen === "prepare" || screen === "match" || screen === "history" || screen === "discuss")
     dialog = <DuelSpectator key={item} />;
   else if (screen === "product") dialog = <Product />;
   else if (screen === "souvenir" || screen === "growth-log") dialog = <DayRecords />;
   return (
     <Hub.Provider value={{ route, rows, ready, notice, run }}>
-      <main dir="rtl" className="ph-root" data-primary={screen === "browse" || undefined}>
+      <main dir="rtl" className="ph-root" data-primary={screen === "browse" || screen==="favorites" || undefined}>
         <div className="ph-wrap" data-screen={screen === "souvenir" || screen === "growth-log" ? "day" : screen}>
           {screen === "levels" ? <Levels ctx={ctx} close={fallback}/> : !full ? (
             <AppHeader ctx={ctx} levelsHref={"?view=progress&screen=levels&tab=" + tab}/>
@@ -178,7 +180,7 @@ export function ProgressView({ ctx }: ViewProps) {
               </div>,
               document.querySelector(".ph-dialog[open]") ?? document.body
             )}
-          {(screen === "browse" || screen === "membership") && <Dock view="progress" link={ctx.link}/>}
+          {(screen === "browse" || screen==="favorites" || screen === "membership") && <Dock view="progress" link={ctx.link}/>}
         </div>
       </main>
     </Hub.Provider>

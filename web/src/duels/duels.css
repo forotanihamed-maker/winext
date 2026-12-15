@@ -16,3 +16,15 @@
 .duel-create .duel-primary{display:flex;align-items:center;justify-content:center;gap:.45em;min-height:50px;border-image:url("../assets/profile/duel-glass.webp") 20 31 fill / 12px 20px stretch;font-size:1.28rem;font-weight:800;border-radius:2rem;padding-block:.6rem}
 .duel-card small{display:block;color:#a8e6e1}.duel-card a{border-color:#28b9ff;box-shadow:inset 0 0 .5rem #1269a5}
 @media(max-width:440px){.duel-create .duel-shell nav{inset-inline-end:1.55rem;inset-block-start:1rem}}
+
+.duel-card .duel-card-hit {position:static;display:block;width:100%;height:100%;color:inherit;background:transparent;border:0;text-decoration:none;}
+.duel-card .duel-card-hit::after {content:"";position:absolute;inset:0;}
+.duel-card {position:relative;}
+.live-audience {border-color:#2786cd;box-shadow:inset 0 0 15px #217dba3d;}
+.live-audience nav,.live-versus,.live-history {display:flex;align-items:center;justify-content:space-between;gap:.45rem;}
+.live-audience nav button,.live-audience .duel-options button {flex:1;min-height:44px;}
+.live-audience button[aria-current],.live-audience button[aria-pressed=true] {border-color:#4ac4ff;background:#1156a6;}
+.live-versus {background-size:cover;background-position:center;border:1px solid #347ba1;border-radius:12px;padding:2em .8em;}
+.live-versus b {color:#daf444;font:italic 800 2em Arial;}
+.live-history {align-items:start;} .live-history section {flex:1;min-width:0;}
+.live-audience li {overflow-wrap:anywhere;} .live-audience textarea {width:100%;min-height:64px;color:inherit;background:#051126;}

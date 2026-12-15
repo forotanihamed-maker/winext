@@ -69,6 +69,7 @@ export function PersonalView({ctx}:ViewProps) {
           <a className="icon-button square-button" aria-label="بستن وینر و بازگشت به فعالیت‌ها" {...ctx.link(href("activities")+(picked?"&day="+picked:""))}><Icon name="close"/></a>
         )}
         <div><h1>{routines?"نظم شخصی":"Winext"}</h1>{routines&&<p>ساختن نسخهٔ بهتر خودت</p>}</div>
+        {routines && <button className="icon-button square-button page-return" aria-label="بازگشت به صفحهٔ قبل" onClick={()=>ctx.back("activities")}><Icon name="right"/></button>}
       </header>
       {!routines && <WinnerAge today={today}/>}
       {error&&<p role="alert">{error} <button onClick={()=>void load()}>تلاش دوباره</button></p>}
@@ -77,7 +78,7 @@ export function PersonalView({ctx}:ViewProps) {
         <MonthlyGoals records={records} day={day} link={ctx.link}/>
         <section className="winner-section" aria-label="کارهای WINNER"><div className="winner-letters" dir="ltr">{letters.map((letter,i)=>{
           const task=slotAt(i);
-          return <button key={i} className="letter-tile" style={{backgroundPositionX:i*20+"%"}} aria-label={"کار "+letter+"، خانهٔ "+faNumber.format(i+1)+(task.title?"، "+task.title:"")} onClick={()=>edit(i)}>{task.title&&<small>{task.done?"✓":"•"}</small>}</button>;
+          return <button key={i} className="letter-tile" data-complete={task.done} style={{backgroundPositionX:i*20+"%"}} aria-label={"کار "+letter+"، خانهٔ "+faNumber.format(i+1)+(task.title?"، "+task.title:"")+(task.done?"، انجام شده":"")} onClick={()=>edit(i)}>{task.title&&<small>{task.done?"✓":"•"}</small>}</button>;
         })}</div><h2>۶ کار در روز = وینر شدن</h2>
           {letters.some((_,i)=>slotAt(i).title)&&<ul className="planned-tasks">{letters.map((letter,i)=>{
             const task=slotAt(i);return task.title&&<li key={i}><button onClick={()=>edit(i)}><b>{letter}</b> {task.title} <small>{task.done?"✓ انجام شد":faNumber.format(task.minutes)+" دقیقه"}</small></button></li>;

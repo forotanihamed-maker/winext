@@ -2,16 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { accountApi, RequestError } from "../account/api";
 import { Icon } from "../components/Icon";
 import "./duels.css";
-import { RoundClock } from "./RoundClock";
-import { duelMoves as moves, duelOptions, duelQuery, roomCode as uuid, type DuelMove as Move } from "./links";
+import { RoomAudience, type Audience } from "./RoomAudience";
+import { duelMoves as moves, duelOptions, duelQuery, roomCode as uuid, type DuelMove as Move, type DuelRoom as Room, type DuelLobby as Lobby } from "./links";
 
 const art = import.meta.glob<string>("../../../mobile/assets/duels/*.webp", {eager:true,import:"default",query:"?url"});
 const image = (name:string) => art["../../../mobile/assets/duels/"+name+".webp"];
 const keys = Object.keys(moves) as Move[];
 const fa = (n:number) => n.toLocaleString("fa-IR");
-type Room = {id:string;exercise:Move;hostName?:string;roundCount:number;roundSeconds:number;
-  scheduledAt:string|null;listed:boolean;status:"waiting"|"paired"|"finished"|"cancelled"|"expired";seat:"host"|"guest"|null};
-type Lobby = {mine:Room[];open:Room[]};
 const fromProgress = new URLSearchParams(location.search).get("from")==="progress";
 const lobbyUrl = "?view=duels"+(fromProgress?"&from=progress":"");
 const roomUrl = (id:string) => lobbyUrl+"&room="+encodeURIComponent(id);
@@ -22,6 +19,7 @@ export default function DuelView() {
   const params = new URLSearchParams(location.search);
   const roomId = params.get("room"), creating = !roomId && params.get("new")==="1";
   const [rooms,setRooms]=useState<Lobby>(), [room,setRoom]=useState<Room>();
+  const [audience,setAudience]=useState<Audience>();
   const initial=duelOptions(params);
   const [filter,setFilter]=useState(""), [move,setMove]=useState<Move>(initial.move), [rounds,setRounds]=useState(initial.rounds);
   const [time,setTime]=useState(initial.time), [listed,setListed]=useState(true), [invite,setInvite]=useState("");
@@ -40,8 +38,14 @@ export default function DuelView() {
         if(roomId && !uuid.test(roomId)) throw Error("کد دعوت معتبر نیست.");
         if(creating) await accountApi("/me");
         else if(roomId) {
-          const value=await accountApi<Room>("/duels/"+roomId+"/preview");
-          if(active) setRoom(value);
+          let value:Room | undefined;
+          try {value=await accountApi<Room>("/duels/"+roomId+"/preview");}
+          catch(e){if(!(e instanceof RequestError) || e.status!==404)throw e;}
+          if(!value || value.status==="paired" || value.status==="finished"){
+            const summary=await accountApi<Audience>("/duels/"+roomId+"/audience");
+            if(active) {setAudience(summary);setRoom(value);setError("");setNeedsLogin(false);}return;
+          }
+          if(active){setAudience(undefined);setRoom(value);}
         } else {
           const value=await accountApi<Lobby>("/duels"+(filter ? "?exercise="+filter : ""));
           if(active) setRooms(value);
@@ -75,8 +79,8 @@ export default function DuelView() {
     location.replace(roomUrl(id));
   }
   const card=(r:Room)=><article key={r.id} className="duel-card" style={{backgroundImage:'linear-gradient(90deg,#020b19 4%,#00101cbc 48%,transparent),url('+image(r.exercise==="push_up"?"push-card":r.exercise==="plank"?"plank-card":"squat")+')'}}>
-    <h2>{moves[r.exercise]}</h2><p>{r.hostName || "ورزشکار وینکست"} · {fa(r.roundCount)} راند</p>
-    <p>زمان شروع · {startTime(r)}</p>{r.seat && <small>{statuses[r.status]}</small>}<a href={roomUrl(r.id)}>{r.seat?"ورود به اتاق": "مشاهده و پذیرش"}</a></article>;
+    <a className="duel-card-hit" aria-label={moves[r.exercise]+"، "+statuses[r.status]} href={roomUrl(r.id)}><h2>{moves[r.exercise]}</h2><p>{r.hostName || "ورزشکار وینکست"} · {fa(r.roundCount)} راند</p>
+    <p>زمان شروع · {startTime(r)}</p>{r.seat && <small>{statuses[r.status]}</small>}<span>{r.status==="paired"?"مشاهدهٔ رقابت": "آماده‌سازی دوئل"}</span></a></article>;
   return <main className={creating ? "duel-page duel-create" : "duel-page"} dir="rtl"><div className="duel-shell">
     <nav><a href={roomId||creating?lobbyUrl:fromProgress?"?view=progress&tab=duel":"./"}>بازگشت</a><b lang="en" dir="ltr">WIN<span>EXT</span>.app</b></nav>
     {error && <div role="alert">{error} {needsLogin?<a href={"?view=account&next=duels"+duelQuery(params)}>ورود به حساب</a>:<button onClick={()=>setRefresh(v=>v+1)}>تلاش دوباره</button>}</div>}
@@ -88,10 +92,10 @@ export default function DuelView() {
       <small>{time?"نزدیک‌ترین نوبت این ساعت به وقت دستگاه":"بدون ساعت مشخص · شروع پس از پیوستن حریف"} · هر راند ۶۰ ثانیه</small>
       <label className="duel-check"><input type="checkbox" checked={listed} onChange={e=>setListed(e.target.checked)}/> نمایش در فهرست حریفان</label>
       <button className="duel-primary" disabled={busy||needsLogin}><Icon name="bolt"/> ثبت دوئل</button>
-    </form> : roomId ? <section className="duel-form"><h1>{room?.seat?"اتاق انتظار دوئل":"دعوت به دوئل"}</h1>
+    </form> : roomId && audience ? <RoomAudience key={roomId} id={roomId} initial={audience}/> : roomId ? <section className="duel-form"><h1>آماده‌سازی دوئل</h1>
       {room ? <><img className="duel-hero" src={image("arena")} alt=""/><h2>{moves[room.exercise]}</h2>
       <p>{fa(room.roundCount)} راند · هر راند {fa(room.roundSeconds)} ثانیه</p><p>{startTime(room)}</p><p role="status">{statuses[room.status]}</p>
-      {room.status==="paired" && room.seat && <RoundClock key={room.id} id={room.id} seat={room.seat}/>}
+      {room.status==="waiting" && <a className="duel-primary" href={"./practice.html?exercise="+(room.exercise==="push_up"?"pushup":room.exercise)}>تمرین با دوربین</a>}
       {!room.seat && room.status==="waiting" && <button className="duel-primary" disabled={busy} onClick={()=>void act(()=>accept(room.id))}>پذیرفتن</button>}
       {room.seat==="host" && room.status==="waiting" && <><label>کد دعوت<input readOnly dir="ltr" value={room.id} onFocus={e=>e.target.select()}/></label><button onClick={()=>void act(async()=>{await navigator.clipboard.writeText(location.href);setCopied(true);})}>{copied?"لینک کپی شد":"کپی لینک دعوت"}</button>
       <button disabled={busy} onClick={()=>void act(async()=>{await accountApi("/duels/"+room.id+"/cancel","POST");location.replace(lobbyUrl);})}>لغو دوئل</button></>}
@@ -100,6 +104,7 @@ export default function DuelView() {
       <input aria-label="کد دعوت" placeholder="جست‌وجو با کد دعوت" value={invite} onChange={e=>setInvite(e.target.value)}/><button><Icon name="search"/> جست‌وجو</button></form>
       <div className="duel-bar"><a className="duel-primary" href={lobbyUrl+"&new=1"}><Icon name="plus"/> ایجاد دوئل</a><select aria-label="فیلتر حرکت" value={filter} onChange={e=>setFilter(e.target.value)}><option value="">همهٔ حرکت‌ها</option>{keys.map(k=><option key={k} value={k}>{moves[k]}</option>)}</select></div>
       {(rooms?.mine.length??0)>0 && <section><h2>اتاق‌های من</h2>{rooms?.mine.map(card)}</section>}
+      {!!rooms?.paired?.length && <section><h2>دوئل‌های فعال</h2>{rooms.paired.map(card)}</section>}
       <section><h2>در انتظار حریف</h2>{rooms ? rooms.open.length?rooms.open.map(card):<p>دوئل بازی برای این انتخاب وجود ندارد.</p>:!error&&<p>در حال دریافت دوئل‌ها…</p>}</section></>}
     </div></main>;
 }

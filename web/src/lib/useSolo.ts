@@ -31,6 +31,11 @@ async function update(activity: Activity, command?: Command) {
   });
 }
 
+export async function completedPractice(activity: Activity, day: string) {
+  const { journal } = await update(activity);
+  return journal.history.some(session => session.day === day);
+}
+
 export function useSolo(activity: Activity | null) {
   const [snapshots, setSnapshots] = useState<Partial<Record<Activity,{journal:Journal; today:Date}>>>({});
   const [failure,setFailure] = useState<Activity | null>(null);

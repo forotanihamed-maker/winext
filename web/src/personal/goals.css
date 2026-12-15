@@ -36,3 +36,6 @@ body[data-view="goals"] {background:#020610;}
 .goal-day-mark {margin:.3em 0 .65em;min-height:44px;width:100%;}
 @media (orientation:landscape) { .my-goals {max-width:min(95vw,56rem);} }
 @media (max-width:350px) { .horizon-heading {grid-template-columns:8% minmax(0,1fr) auto;} .horizon-heading button {gap:3px;} }
+
+.goals-hero .page-return { position:absolute;right:2%;top:12%;width:clamp(36px,8cqi,54px);height:clamp(36px,8cqi,54px); }
+#weekly-goals {scroll-margin-block:12px;}

@@ -5,7 +5,7 @@ import { Icon } from "../components/Icon";
 import { faNumber } from "../lib/preview";
 import type { ViewProps } from "../types";
 import { Dialog } from "./Dialog";
-import { commit, dayKey, entries, goalPhoto, goalsFor, horizonGoals, horizonLimit, monthKey, newGoal, requestedDay, saveHorizonGoal, type Entry, type Horizon, type HorizonGoal } from "./planner";
+import { commit, dayKey, entries, goalPhoto, goalsFor, horizonGoals, horizonLimit, monthKey, newGoal, requestedDay, saveHorizonGoal, weeklyPrefix, type Entry, type Horizon, type HorizonGoal } from "./planner";
 import "./goals.css";
 
 const categories = [
@@ -17,9 +17,14 @@ const periods = {
   year: ["اهداف سالانه", "هدف‌های بزرگ خود را برای سال آینده انتخاب کنید.", ""],
   half: ["اهداف ۶ ماهه", "اهداف مهم خود را برای ۶ ماه آینده بنویسید.", "مثلاً: کاهش ۵ کیلو وزن، یادگیری زبان، افزایش درآمد و …"],
   month: ["اهداف ۱ ماهه", "اهداف کوتاه‌مدت خود را برای ماه آینده بنویسید.", "مثلاً: تکمیل دوره، انجام پروژه، شروع عادت جدید و …"],
+  week: ["اهداف هفتگی", "برای همین هفته چه هدفی داری؟", "هدف این هفته‌ات را بنویس…"],
 } as const;
 const presetKey = (name: string) => "horizon:year:preset:" + name;
-const fresh = (horizon: Horizon, day: string): HorizonGoal => ({kind:"horizonGoal", horizon, key:horizon === "month" ? newGoal(monthKey(day)).key : "horizon:" + horizon + ":" + crypto.randomUUID(), title:"", image:""});
+function fresh(horizon: Horizon, day: string): HorizonGoal {
+  const prefix = horizon === "week" ? weeklyPrefix(day) : "horizon:" + horizon + ":";
+  return {kind:"horizonGoal", horizon, key:horizon === "month" ? newGoal(monthKey(day)).key : prefix+crypto.randomUUID(), title:"", image:""};
+}
+const allowsPhoto = (period: Horizon) => period === "year" || period === "half";
 
 function GoalForm({ goal, close, save, remove }: {goal:HorizonGoal; close:()=>void; save:(g:HorizonGoal)=>Promise<boolean>; remove?:()=>Promise<boolean>}) {
   const [title, setTitle] = useState(goal.title);
@@ -36,11 +41,11 @@ function GoalForm({ goal, close, save, remove }: {goal:HorizonGoal; close:()=>vo
     }}>
       <label>عنوان هدف<input autoFocus required maxLength={140} value={title} onChange={e=>setTitle(e.target.value)}/></label>
       {goal.horizon === "month" && <label>تعداد روز در ماه<input type="number" dir="ltr" required min={1} max={31} value={target || ""} onChange={e=>setTarget(Number(e.target.value))}/></label>}
-      <label>عکس هدف (اختیاری)<input type="file" accept="image/*" disabled={busy} onChange={async e=>{
+      {allowsPhoto(goal.horizon) && <label>عکس هدف (اختیاری)<input type="file" accept="image/*" disabled={busy} onChange={async e=>{
         const file=e.target.files?.[0]; if (!file) return;
         setBusy(true); setError(""); try {setPhoto(await goalPhoto(file));} catch {setError("تصویر خوانده نشد. یک عکس تا ۱۰ مگابایت انتخاب کنید.");} finally {setBusy(false);}
-      }}/></label>
-      {photo && <img className="goal-thumb" src={photo} alt="عکس هدف"/>}
+      }}/></label>}
+      {allowsPhoto(goal.horizon) && photo && <img className="goal-thumb" src={photo} alt="عکس هدف"/>}
       {error && <p role="alert">{error}</p>}
       <button className="planner-primary" disabled={busy || !title.trim()}>ذخیرهٔ هدف</button>
       {remove && <button type="button" disabled={busy} onClick={async()=>{setBusy(true);if(await remove()) close();else {setBusy(false);setError("حذف هدف انجام نشد.");}}}>حذف هدف</button>}
@@ -59,8 +64,8 @@ export function GoalsView({ctx}:ViewProps) {
   const fromWinner = params.get("from") === "winner";
   const [today,setToday] = useState(()=>dayKey(new Date()));
   const day = fromWinner ? requestedDay() ?? today : today;
-  const selected = fromWinner ? goalsFor(records,monthKey(day)).find(g=>g.key === params.get("goal")) : undefined;
   const goals = horizonGoals(records, day);
+  const selected = fromWinner ? [...goalsFor(records,monthKey(day)), ...goals.filter(g=>g.horizon==="week")].find(g=>g.key === params.get("goal")) : undefined;
   const markKey = selected && "mark:" + selected.key + ":" + day;
   const marked = records.some(entry=>entry.key === markKey);
   function backToWinner() {
@@ -68,6 +73,7 @@ export function GoalsView({ctx}:ViewProps) {
     else ctx.go("?view=personal&day=" + day, true);
   }
   useEffect(()=>{
+    if (ready && location.hash === "#weekly-goals" && !selectedRow.current) document.getElementById("weekly-goals")?.scrollIntoView({block:"center"});
     if (ready && selectedRow.current) {
       selectedRow.current.focus({preventScroll:true});
       selectedRow.current.scrollIntoView({block:"center"});
@@ -101,16 +107,18 @@ export function GoalsView({ctx}:ViewProps) {
   }
   return <main className="my-goals" dir="rtl">
     <AppHeader ctx={ctx} onMenuBack={fromWinner ? backToWinner : undefined}/>
-    <header className="goals-hero"><h1>اهداف من</h1><p>موفقیت با برنامه‌ریزی شروع می‌شود</p></header>
+    <header className="goals-hero"><h1>اهداف من</h1><p>موفقیت با برنامه‌ریزی شروع می‌شود</p>
+      {!fromWinner && <button className="icon-button page-return" aria-label="بازگشت به صفحهٔ قبل" onClick={()=>ctx.back()}><Icon name="right"/></button>}
+    </header>
     {(Object.keys(periods) as Horizon[]).map(horizon => {
       const [heading, description, example] = periods[horizon];
       const saved = goals.filter(g => g.horizon === horizon);
       const add = () => saved.length < horizonLimit ? setEdit(fresh(horizon,day)) : setError("در هر بخش تا شش هدف می‌توانید انتخاب کنید.");
       const rows = saved.filter(g=>!g.key.startsWith("horizon:year:preset:"));
-      if (horizon === "month" && selected && !rows.some(g=>g.key===selected.key)) {
+      if (horizon === "month" && selected?.kind === "goal" && !rows.some(g=>g.key===selected.key)) {
         rows.unshift({...selected,kind:"horizonGoal",horizon});
       }
-      return <section className="horizon-panel" key={horizon}>
+      return <section className="horizon-panel" key={horizon} id={horizon==="week"?"weekly-goals":undefined}>
         <header className="horizon-heading"><Icon name="calendar-check"/><div><h2>{heading}</h2><b>تا ۶ مورد</b><p>{description}</p></div>
           <button type="button" onClick={add} disabled={!ready} aria-label={"افزودن هدف به " + heading}><i>＋</i><span>افزودن هدف</span><Icon name="right"/></button></header>
         {horizon === "year" && <div className="annual-options">{categories.map(([id,title])=>{
@@ -120,7 +128,7 @@ export function GoalsView({ctx}:ViewProps) {
           </button>;
         })}</div>}
         {rows.map(g=><Fragment key={g.key}><button className="goal-item" type="button" ref={g.key===selected?.key ? selectedRow : undefined} aria-current={g.key===selected?.key || undefined} onClick={()=>setEdit(g)}>
-          {g.image ? <img src={g.image} alt=""/> : <Icon name="document"/>}<span>{g.title}</span></button>
+          {allowsPhoto(horizon) && g.image ? <img src={g.image} alt=""/> : <Icon name="document"/>}<span>{g.title}</span></button>
         {g.key === selected?.key && <button className="planner-done goal-day-mark" type="button" disabled={!ready || marking || day>today} onClick={()=>void markDay()}>
           {marked ? "لغو ثبت این روز" : "ثبت انجام در این روز"}
         </button>}</Fragment>)}

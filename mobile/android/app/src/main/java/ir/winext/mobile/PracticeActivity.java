@@ -215,6 +215,9 @@ public final class PracticeActivity extends Activity {
         if (path.endsWith(".wasm")) return "application/wasm";
         if (path.endsWith(".svg")) return "image/svg+xml";
         if (path.endsWith(".mp4")) return "video/mp4";
+        if (path.endsWith(".mp3")) return "audio/mpeg";
+        if (path.endsWith(".m4a")) return "audio/mp4";
+        if (path.endsWith(".ogg")) return "audio/ogg";
         if (path.endsWith(".webp")) return "image/webp";
         if (path.endsWith(".woff2")) return "font/woff2";
         return "application/octet-stream";

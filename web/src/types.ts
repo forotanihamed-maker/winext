@@ -21,9 +21,11 @@ export type SheetName =
 export type Ctx = {
   view: View;
   state: PreviewState;
+  inbox: ReturnType<typeof import("./lib/useInbox").useInbox>;
   solo: ReturnType<typeof import("./lib/useSolo").useSolo>;
   save: <K extends keyof PreviewState>(key: K, value: PreviewState[K]) => void;
   go: (to: string, replace?: boolean) => void;
+  back: (fallback?: View) => void;
   link: (to: string) => {
     href: string;
     onClick: (event: MouseEvent<HTMLAnchorElement>) => void;

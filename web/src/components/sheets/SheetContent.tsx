@@ -1,13 +1,16 @@
 import { faNumber } from "../../lib/preview";
 import type { Ctx, SheetName } from "../../types";
+import { lazy, Suspense } from "react";
 import { TimerSheet } from "./TimerSheet";
+
+const Inbox = lazy(async () => ({default: (await import("./Inbox")).Inbox}));
 
 export function SheetContent({ name, ctx }: { name: Exclude<SheetName, "menu">; ctx: Ctx }) {
   const { state, solo, view } = ctx;
 
   switch (name) {
     case "notifications":
-      return <p>هنوز پیامی برای نمایش وجود ندارد.</p>;
+      return <Suspense fallback={<p role="status">در حال باز کردن صندوق…</p>}><Inbox ctx={ctx}/></Suspense>;
     case "history":
       return <>
         {solo.journal.history.length ? <ol className="sheet-list">{solo.journal.history.slice().reverse().map(entry =>

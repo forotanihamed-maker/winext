@@ -1,3 +1,4 @@
+import { invitationPattern, isLinkedChallenge, useChallengeAccess } from "./challengeAccess";
 import { DayStrip } from "./DayStrip";
 import { GrowthCard } from "./GrowthCard";
 import { useState } from "react";
@@ -85,13 +86,24 @@ export function Intro() {
   const { route, run } = useHub(),
     card = getCard(route.item),
     [reading, setReading] = useState(false);
+  const gate=useChallengeAccess(route.item);
+  const received=new URLSearchParams(location.search).get("inv") ?? "";
   if (!card || card.type !== "challenge")
     return (
       <Panel title="معرفی چالش">
         <p>چالش پیدا نشد.</p>
       </Panel>
     );
-  const sample = card.id === "morning";
+  const club = card.id === "morning";
+  const required=gate.access?.invitesRequired ?? 3, accepted=gate.access?.acceptedInvites ?? 0;
+  const canStart = gate.bound
+    ? gate.live && (gate.access?.state === "can_join" || gate.access?.state === "member")
+    : gate.paid === true;
+  const login = new URLSearchParams({view:"account",next:"challenge",item:card.id});
+  if (invitationPattern.test(received)) login.set("inv", received);
+  const inviteAction=(title:string)=>gate.live && gate.bound
+    ? <button className="ph-secondary" disabled={gate.busy} onClick={()=>void gate.invite()}>{title}<Icon name="plus"/></button>
+    : <ProfileLink section="invite" className="ph-secondary">{title}<Icon name="right"/></ProfileLink>;
   return (
     <Panel title="معرفی چالش" close={embedded() && route.section === "sport" ? () => location.assign("/") : undefined}>
       <button
@@ -110,26 +122,26 @@ export function Intro() {
         <div className="ph-copy">
           <h3>{card.title}</h3>
           <p>
-            {sample
+            {club
               ? "هر روز یک تمرین ورزشی و یک کار برای رشد ذهنی دارد. با انتخاب روز، آموزش و فهرست گزارش‌ها را می‌بینید."
               : "یک کار کوچک انتخاب کنید و آن را هر روز تکرار کنید. مراحل و فعالیت‌های هر روز از داخل چالش باز می‌شوند."}
           </p>
         </div>
       )}
-      <p className="ph-note">
-        {sample
-          ? "نمونهٔ ورود با اشتراک پرو. با شروع، این چالش در وینر همین دستگاه می‌ماند."
-          : "پیش‌نمایش ورود با حساب عادی"}
-      </p>
-      {sample ? (
+      {gate.error && <p role="alert">{gate.error} <button onClick={()=>void gate.refresh()}>تلاش دوباره</button></p>}
+      {gate.bound && !gate.live && <a className="ph-secondary" href={"?" + login}>ورود برای {invitationPattern.test(received) ? "پذیرش دعوت چالش" : "شرکت در چالش"}</a>}
+      <p className="ph-note">{gate.bound ? (gate.live ? "وضعیت عضویت حساب شما" : "برای بررسی عضویت وارد حساب شوید.") : gate.paid ? "نمونهٔ ورود با اشتراک پرو روی این دستگاه" : "پیش‌نمایش ورود با حساب عادی"}</p>
+      {invitationPattern.test(received) && gate.bound && gate.live && <div className="ph-box">
+        <button disabled={gate.busy} onClick={()=>void gate.accept(received)}>پذیرش دعوت چالش</button>
+      </div>}
+      {(!gate.bound || gate.live && gate.paid !== undefined) && (gate.paid ? (
         <div className="ph-box">
           <h3>
             <Icon name="people" />
             دعوت از دوستان (اختیاری)
           </h3>
-          <ProfileLink section="invite" className="ph-secondary">
-            دعوت از یک دوست <Icon name="plus" />
-          </ProfileLink>
+          <p>با دعوت از دوستت، تجربهٔ چالش جذاب‌تر می‌شود.</p>
+          {inviteAction("دعوت از یک دوست")}
         </div>
       ) : (
         <>
@@ -138,20 +150,23 @@ export function Intro() {
               <li key={n}>
                 <b>{fa(i + 1)}</b>
                 <span>دعوت از دوست {n}</span>
-                <ProfileLink section="invite">
-                  دعوت کردن <Icon name="right" />
-                </ProfileLink>
+                {i<accepted ? <b>پذیرفته شد</b> : inviteAction("دعوت کردن")}
               </li>
             ))}
           </ol>
-          <p className="ph-note">پذیرش سه دعوت در حساب کاربری، ورود به چالش عمومی را باز می‌کند.</p>
+          <p className="ph-note">{accepted>=required ? "دعوت‌ها تکمیل شد. آمادهٔ شروعی!" : "برای شروع این چالش، "+fa(required)+" دوست خود را دعوت کنید."}<br/>{fa(Math.min(accepted,required))} از {fa(required)} دعوت پذیرفته شده</p>
         </>
-      )}
-      {sample ? (
+      ))}
+      {gate.link && <label className="ph-box">لینک دعوت این چالش<input dir="ltr" readOnly value={gate.link} onFocus={e=>e.target.select()}/></label>}
+      {gate.paid && <p className="challenge-motto"><Icon name="bolt"/> تو نسخهٔ قوی‌تری از دیروز خودتی <small>هر چالش یک قدم دیگر به سمت اهدافت است.</small></p>}
+      {canStart ? (
         <button
           type="button"
           className="ph-primary"
+          disabled={gate.busy}
           onClick={async () => {
+            if (!(await gate.join())) return;
+            if (gate.bound) { visit({screen:"day",item:card.id}); return; }
             const item = card.id,
               key = "participation:" + item;
             if (
@@ -170,13 +185,14 @@ export function Intro() {
         </button>
       ) : (
         <>
+          {gate.access?.state==="history_only" && <p>برای ادامهٔ این چالش، اشتراک خود را تمدید کنید.</p>}
           <button disabled className="ph-primary">
             <Icon name="lock" />
             بزن بریم
           </button>
-          <HubLink className="ph-preview-link" to={{ screen: "day", item: card.id }}>
+          {!gate.bound && <HubLink className="ph-preview-link" to={{ screen: "day", item: card.id }}>
             مشاهدهٔ نمونهٔ روز اول
-          </HubLink>
+          </HubLink>}
         </>
       )}
     </Panel>
@@ -184,12 +200,30 @@ export function Intro() {
 }
 
 export function ChallengeDay({ challenge }: { challenge?: Challenge }) {
+  const { route } = useHub();
+  return !challenge && isLinkedChallenge(route.item)
+    ? <MemberDay key={route.item} item={route.item} />
+    : <DayContent challenge={challenge} />;
+}
+function MemberDay({ item }: {item: string}) {
+  const gate = useChallengeAccess(item);
+  if (gate.live && gate.access?.state === "member" && roomCode.test(gate.access.viewerId) && roomCode.test(gate.access.challengeId))
+    return <DayContent reportScope={gate.access.viewerId + ":" + gate.access.challengeId} />;
+  return <section className="ph-box">
+    <h2>{getCard(item)?.title}</h2>
+    <p role="status">{gate.error || (!gate.live ? "برای دیدن روزهای چالش وارد حساب شوید."
+      : gate.access?.state === "history_only" ? "برای ادامهٔ این چالش، اشتراک خود را تمدید کنید."
+      : gate.access ? "ابتدا از معرفی چالش به آن بپیوندید." : "در حال بررسی عضویت…")}</p>
+    <HubLink className="ph-secondary" to={{screen:"intro",item}}>معرفی و ورود به چالش</HubLink>
+  </section>;
+}
+function DayContent({ challenge, reportScope }: { challenge?: Challenge; reportScope?: string }) {
   const { route, rows, run } = useHub(),
     card = getCard(route.item),
     item = challenge?.key ?? card?.id ?? "",
     days = challenge?.days ?? 5;
   const day = Math.min(route.day, days),
-    key = checklistKey(item, day),
+    key = checklistKey(reportScope ?? item, day),
     list = rows.find((x): x is Checklist => x.type === "checklist" && x.key === key) ?? blankList(key);
   const title = challenge?.title || card?.title || "چالش شخصی من",
     personal = challenge?.mode === "private";
@@ -225,7 +259,7 @@ export function ChallengeDay({ challenge }: { challenge?: Challenge }) {
     Array.from({ length: "count" in r ? Number(r.count) : 1 }, (_, n) => ({
       name: r.title + ("count" in r && Number(r.count) > 1 ? " " + fa(n + 1) : ""),
       format: r.format,
-      id: mediaKey(item, "report-" + day + "-" + ("id" in r ? r.id : i) + "-" + n),
+      id: mediaKey(reportScope ?? item, "report-" + day + "-" + ("id" in r ? r.id : i) + "-" + n),
     }))
   );
   return (
@@ -235,7 +269,7 @@ export function ChallengeDay({ challenge }: { challenge?: Challenge }) {
           {item === "morning" && route.section === "mind" ? <GrowthCard /> :
             <img src={logo.url ?? (personal ? training : card?.art ?? clubArt)} alt="لوگوی چالش" />}
           <div className="ph-day-heading">
-            <small>{personal ? "خصوصی" : challenge ? "پیش‌نویس این دستگاه" : "چالش نمونه"}</small>
+            <small>{personal ? "خصوصی" : challenge ? "پیش‌نویس این دستگاه" : reportScope ? "چالش عمومی" : "چالش نمونه"}</small>
             <h2>{title}</h2>
             <p>{personal ? challenge?.rules : "هر روز برای ساختن نسخهٔ بهتر خودت"}</p>
           </div>

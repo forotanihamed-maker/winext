@@ -38,6 +38,7 @@ val practiceAssets = layout.buildDirectory.dir("generated/practice-assets")
 val bundlePractice by tasks.registering(Sync::class) {
     dependsOn(buildPractice)
     from(practiceDist) { into("practice") }
+    from(webRoot.resolve("web/public/assets/forest-rain.mp3")) { into("practice/assets") }
     from(webRoot.resolve("web/public/pose")) { into("practice/pose") }
     into(practiceAssets)
 }

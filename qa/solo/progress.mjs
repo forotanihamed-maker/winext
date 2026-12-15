@@ -153,7 +153,12 @@ try {
     /exercise=plank&rounds=2&time=10%3A30/
   );
   assert.match(await link("تمرین با دوربین").getAttribute("href"), /exercise=plank/);
-  await link("مشاهدهٔ نمونهٔ دوئل فعال").click();
+  await go("&tab=duel");
+  await link("پلانک، مشاهده و آمادگی").click();
+  await page.getByRole("dialog",{name:"آماده‌سازی دوئل"}).waitFor();
+  assert.equal(await link("نظرات").count(),0);
+  await button("بستن").click();
+  await link("شنا سوئدی، دوئل فعال").click();
   await link("سوابق دوئل").click();
   await link("نظرات").click();
   await button("آرش").click();

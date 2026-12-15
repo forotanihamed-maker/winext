@@ -13,7 +13,7 @@ import "./running.css";
 
 const speedNumber = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });
 
-type SportNavigation = Pick<Ctx, "view" | "openSheet"> & { link: (to: string) => AnchorHTMLAttributes<HTMLAnchorElement> };
+type SportNavigation = Pick<Ctx, "view" | "openSheet" | "back"> & { link: (to: string) => AnchorHTMLAttributes<HTMLAnchorElement> };
 
 export function RunningView({ ctx, embedded = false }: { ctx: SportNavigation; embedded?: boolean }) {
   const running = useRun(ctx.view !== "yoyo");
@@ -29,7 +29,8 @@ export function RunningView({ ctx, embedded = false }: { ctx: SportNavigation; e
     <h1 className="sr-only">{weekly ? "سابقه و برنامهٔ هفتگی دویدن" : yoyo ? "آزمون یویو" : "دویدن"}</h1>
     <div className="run-glass">
       <header className="run-header">
-        <button type="button" className="run-menu icon-button" aria-label="منوی ورزش" popoverTarget="sport-menu"><Icon name="menu" /></button>
+        <div className="sport-header-tools"><button type="button" className="run-menu icon-button" aria-label="منوی ورزش" popoverTarget="sport-menu"><Icon name="menu" /></button>
+          <button type="button" className="run-menu icon-button page-return" aria-label="بازگشت به صفحهٔ قبل" onClick={()=>ctx.back("activities")}><Icon name="right"/></button></div>
         <nav id="sport-menu" className="sport-menu-panel" popover="auto" aria-label="پیوندهای ورزش" dir="rtl"
           onClick={e => { if ((e.target as Element).closest("a,button")) e.currentTarget.hidePopover(); }}>
           <a {...ctx.link(href("run-week"))}><Icon name="calendar-check" />سابقهٔ دویدن</a>

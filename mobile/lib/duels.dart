@@ -54,7 +54,10 @@ class DuelLobby extends StatefulWidget {
 }
 
 class _DuelLobbyState extends State<DuelLobby> {
-  final code = TextEditingController();
+  final code = TextEditingController(), opinion = TextEditingController();
+  int audienceTab = 0;
+  String commentId = '', submittedText = '';
+  bool writing = false;
   String filter = '', move = 'push_up';
   int rounds = 1, revision = 0;
   bool form = false, busy = false, listed = true;
@@ -94,6 +97,7 @@ class _DuelLobbyState extends State<DuelLobby> {
   void dispose() {
     timer?.cancel();
     code.dispose();
+    opinion.dispose();
     super.dispose();
   }
 
@@ -102,11 +106,21 @@ class _DuelLobbyState extends State<DuelLobby> {
     final version = ++revision;
     if (form) return;
     try {
-      final value = await api(
-        roomId == null
-            ? '/duels${filter.isEmpty ? '' : '?exercise=$filter'}'
-            : '/duels/$roomId/preview',
-      );
+      Map<String,dynamic> value;
+      if (roomId == null) {
+        value = await api('/duels${filter.isEmpty ? '' : '?exercise=$filter'}');
+      } else {
+        try {
+          value = await api('/duels/$roomId/preview');
+        } on AccountError catch (e) {
+          if (e.code != 'duel_not_found') rethrow;
+          value = {'status':'paired'};
+        }
+        if (value['status'] == 'paired' || value['status'] == 'finished') {
+          final audience = await api('/duels/$roomId/audience');
+          value = {...value,...audience,'status':audience['finished']==true?'finished':'paired'};
+        }
+      }
       if (!mounted || version != revision) return;
       setState(() {
         if (roomId == null) {
@@ -129,6 +143,7 @@ class _DuelLobbyState extends State<DuelLobby> {
       roomId = id;
       form = create;
       room = null;
+      audienceTab=0; writing=false; opinion.clear(); submittedText='';
       error = null;
       signature = null;
       if (create) {
@@ -280,6 +295,8 @@ class _DuelLobbyState extends State<DuelLobby> {
     if (lobby == null && error == null) const LinearProgressIndicator(),
     if ((lobby?['mine'] as List? ?? []).isNotEmpty) const Text('اتاق‌های من'),
     for (final r in lobby?['mine'] ?? []) card(r),
+    if ((lobby?['paired'] as List? ?? []).isNotEmpty) const Text('دوئل‌های فعال'),
+    for (final r in lobby?['paired'] ?? []) card(r),
     const Text('در انتظار حریف'),
     if (lobby != null && (lobby!['open'] as List).isEmpty)
       const Text('دوئل بازی برای این انتخاب وجود ندارد.'),
@@ -358,9 +375,46 @@ class _DuelLobbyState extends State<DuelLobby> {
       label: const Text('ثبت دوئل'),
     ),
   ];
+  List<Widget> pairedView(Map<String, dynamic> r) {
+    final names = {'host':(r['hostName'] ?? 'سازندهٔ دوئل').toString(), 'guest':(r['guestName'] ?? 'حریف').toString()};
+    final path='/duels/$roomId/audience';
+    return [
+      Wrap(alignment:WrapAlignment.center, children:[
+        for (final (i,title) in ['دوئل فعال','سوابق دوئل','نظرات'].indexed)
+          ChoiceChip(label:Text(title),selected:audienceTab==i,onSelected:(_)=>setState(()=>audienceTab=i))]),
+      Stack(alignment:Alignment.center,children:[hero(), ColoredBox(color:const Color(0xb0031225),child:Padding(padding:const EdgeInsets.all(10),
+        child:Text("${names['host']}   VS   ${names['guest']}",style:Theme.of(context).textTheme.titleLarge)))]),
+      if(audienceTab==0) ...[
+        Text(moves[r['exercise']]!),Text(states[r['status']]!),
+        if(r['status']=='paired' && r['seat']!=null) RoundClock(key:ValueKey(roomId),api:widget.api,id:roomId!,seat:r['seat'],token:widget.token)
+      ] else if(audienceTab==1)
+        for(final seat in ['host','guest']) ...[
+          Text(names[seat]!,style:Theme.of(context).textTheme.titleMedium),
+          if((r['history']?[seat] as List? ?? []).isEmpty) const Text('سابقه‌ای برای نمایش وجود ندارد.'),
+          for(final row in r['history']?[seat] ?? []) Text("${moves[row['exercise']]} · ${{'win':'برد','loss':'باخت','draw':'مساوی'}[row['result']]}")
+        ]
+      else ...[
+        const Text('پیش‌بینی برنده'),
+        Wrap(children:[for(final choice in ['host','close','guest']) ChoiceChip(label:Text(names[choice] ?? 'نزدیک به هم'),
+          selected:r['prediction']==choice,onSelected:busy || r['finished']==true ? null : (_)=>act(()async{
+            await api('$path/prediction',method:'PUT',data:{'choice':choice});await load();}))]),
+        const Text('نظرات'),if((r['comments'] as List? ?? []).isEmpty)const Text('اولین نظر این رقابت را بنویسید.'),
+        for(final row in r['comments'] ?? []) ListTile(title:Text(row['name'] ?? 'ورزشکار'),subtitle:Text(row['text'])),
+        if(writing) TextField(controller:opinion,maxLength:500,decoration:const InputDecoration(labelText:'متن نظر')),
+        OutlinedButton(onPressed:busy?null:()=>act(()async{
+          if(!writing){setState(()=>writing=true);return;}
+          final text=opinion.text.trim();if(text.isEmpty)return;
+          if(text!=submittedText){commentId=newId();submittedText=text;}
+          await api('$path/comments/$commentId',method:'PUT',data:{'text':text});
+          if(!mounted)return;opinion.clear();submittedText='';setState(()=>writing=false);await load();
+        }),child:Text(writing?'ارسال نظر':'نوشتن نظر'))
+      ]
+    ];
+  }
   List<Widget> roomView() {
     final r = room;
     if (r == null) return [if (error == null) const LinearProgressIndicator()];
+    if (r['status']=='paired' || r['status']=='finished') return pairedView(r);
     return [
       hero(),
       Text(moves[r['exercise']]!),
@@ -369,14 +423,7 @@ class _DuelLobbyState extends State<DuelLobby> {
       ),
       Text(timeLabel(context, r['scheduledAt'])),
       Text(states[r['status']]!),
-      if (r['status'] == 'paired' && r['seat'] != null)
-        RoundClock(
-          key: ValueKey(roomId),
-          api: widget.api,
-          id: roomId!,
-          seat: r['seat'],
-          token: widget.token,
-        ),
+      if(r['status']=='waiting') OutlinedButton(onPressed:()=>const MethodChannel('ir.winext/account').invokeMethod<void>('openPractice',r['exercise']=='push_up'?'pushup':r['exercise']),child:const Text('تمرین با دوربین')),
       if (r['status'] == 'waiting' && r['seat'] == null)
         FilledButton(
           onPressed: busy
@@ -427,7 +474,7 @@ class _DuelLobbyState extends State<DuelLobby> {
             form
                 ? '⚔ دوئل'
                 : roomId != null
-                ? 'اتاق انتظار دوئل'
+                ? (room?['status']=='paired'||room?['status']=='finished'?'دوئل فعال':'آماده‌سازی دوئل')
                 : 'دوئل‌ها',
           ),
           leading: BackButton(

@@ -10,5 +10,8 @@ const view = requested === "yoyo" || requested === "run-week" ? requested : "run
 document.body.dataset.view = view;
 document.title = VIEW_TITLES[view] + " | وینکست";
 createRoot(document.getElementById("root")!).render(<><IconSymbols /><RunningView embedded ctx={{
-  view, link: href => ({ href }), openSheet: () => location.assign("/"),
+  view, back: () => {
+    if (document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname === location.pathname) history.back();
+    else location.assign("/");
+  }, link: href => ({ href }), openSheet: () => location.assign("/"),
 }} /></>);

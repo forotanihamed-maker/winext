@@ -1,13 +1,13 @@
 import { jalaliDate } from "../account/calendar";
 
 export const letters = "WINNER".split("");
-export type Slot = {kind:"slot"; key:string; title:string; minutes:number; time:string; done:boolean};
+export type Slot = {kind:"slot"; key:string; title:string; minutes:number; time:string; done:boolean; photo?:string};
 export type Goal = {kind:"goal"; key:string; title:string; target:number; image:string};
 export type Routine = {kind:"routine"; key:string; text:string; done:boolean};
 export type SleepTime = {kind:"sleepTime"; key:string; time:string};
 export type Reminder = {kind:"reminder"; key:string; title:string; due:string; done:boolean};
 export type Mark = {kind:"mark"; key:string};
-export type Horizon = "year" | "half" | "month";
+export type Horizon = "year" | "half" | "month" | "week";
 export type HorizonGoal = {kind:"horizonGoal"; key:string; horizon:Horizon; title:string; image:string; target?:number};
 export type Entry = Slot | Goal | Routine | SleepTime | Reminder | Mark | HorizonGoal;
 export const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -23,6 +23,10 @@ export function shiftDay(day:string, by:number) {
   const d=localDate(day); d.setDate(d.getDate()+by); return dayKey(d);
 }
 export function monthKey(day:string) { return jalaliDate(new Date(day+"T12:00:00Z")).slice(0,7); }
+export function weeklyPrefix(day:string) {
+  const saturday = shiftDay(day, -(localDate(day).getDay() + 1) % 7);
+  return "horizon:week:" + saturday + ":";
+}
 export function sleepMinutes(bed:string,wake:string) {
   const minutes=(s:string)=>Number(s.slice(0,2))*60+Number(s.slice(3));
   return (minutes(wake)-minutes(bed)+1440)%1440;
@@ -67,7 +71,7 @@ export async function commit(value:Entry | string) {
     const table=tx.objectStore("entries");
     if (typeof value === "string") {
       table.delete(value);
-      if (value.startsWith("goal:")) {
+      if (value.startsWith("goal:") || value.startsWith("horizon:week:")) {
         const marks = "mark:" + value + ":";
         table.delete(IDBKeyRange.bound(marks, marks + "\uffff"));
       }
@@ -98,7 +102,7 @@ export function horizonGoals(rows: Entry[], day: string) {
   const goals: HorizonGoal[] = [];
   const prefix = monthlyPrefix(day);
   for (const row of rows) {
-    if (row.kind === "horizonGoal") goals.push(row);
+    if (row.kind === "horizonGoal" && (row.horizon !== "week" || row.key.startsWith(weeklyPrefix(day)))) goals.push(row);
     else if (row.kind === "goal" && isCustomMonthly(row.key, prefix))
       goals.push({kind:"horizonGoal", horizon:"month", key:row.key, title:row.title, image:row.image, target:row.target});
   }
@@ -108,7 +112,7 @@ export function horizonGoals(rows: Entry[], day: string) {
 export async function saveHorizonGoal(goal: HorizonGoal) {
   const db = await database();
   const monthly = goal.horizon === "month";
-  const prefix = monthly ? goal.key.slice(0, goal.key.lastIndexOf(":") + 1) : "horizon:" + goal.horizon + ":";
+  const prefix = monthly || goal.horizon === "week" ? goal.key.slice(0, goal.key.lastIndexOf(":") + 1) : "horizon:" + goal.horizon + ":";
   // A monthly goal shares its record with WINNER. Count and write under the same lock across tabs.
   return new Promise<"saved" | "full">((resolve, reject) => {
     const tx = db.transaction("entries", "readwrite");

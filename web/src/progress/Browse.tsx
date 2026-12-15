@@ -1,4 +1,6 @@
 import { useRef } from "react";
+import { hasAccountSession } from "../account/api";
+import { DuelCard, LiveDuelCards } from "./DuelCards";
 import { Icon, type IconName } from "../components/Icon";
 import { ProfileLink } from "../profile/ProfileLink";
 import { useSample } from "../profile/useSample";
@@ -83,28 +85,9 @@ function CardView({ card }: { card: Card }) {
         </figure>
       </article>
     );
-  if (card.type === "duel")
-    return (
-      <article
-        className="ph-duel-card"
-        style={{
-          backgroundImage:
-            "linear-gradient(90deg, #02091b 4%,#001027c9 47%,transparent),url(" + card.art + ")",
-        }}
-      >
-        <FavoriteButton item={card.id} title={card.title} />
-        <div dir="rtl">
-          <h2>{card.title}</h2>
-          <p>رقابت نمونه · ۲ شرکت‌کننده</p>
-          <HubLink className="ph-primary" to={{ tab: "duel", screen: "prepare", item: card.id }}>
-            مشاهده و آمادگی
-          </HubLink>
-          <HubLink className="ph-preview-link" to={{ tab: "duel", screen: "match", item: card.id }}>
-            دوئل فعال
-          </HubLink>
-        </div>
-      </article>
-    );
+  if (card.duel) {
+    return <DuelCard card={card} />;
+  }
   const domino = card.id === "domino";
   return (
     <article className={"ph-challenge-card " + (domino ? "ph-domino" : "ph-club")}>
@@ -156,10 +139,12 @@ export function Browse() {
     profile = useSample(),
     fav = route.screen === "favorites",
     q = route.q;
+  const liveDuels = hasAccountSession();
+  const showLiveDuels = liveDuels && (route.tab === "duel" || fav || !!q);
   const liked = new Set(rows.filter((x) => x.type === "favorite").map((x) => x.item));
   const results = catalogue.filter(
     (c) =>
-      (!fav || liked.has(c.id)) &&
+      !(liveDuels && c.type === "duel") && (!fav || liked.has(c.id)) &&
       (q
         ? matches(q, c.title, c.keywords, c.id)
         : fav || c.type === ({ duel: "duel", store: "product", challenges: "challenge" } as const)[route.tab])
@@ -205,6 +190,7 @@ export function Browse() {
           </HubLink>
         ))}
       </nav>
+      <div className="ph-results-scroll" key={tab+":"+fav} role="region" aria-label="فهرست نتایج" tabIndex={0}>
       {fav && (
         <h2 className="ph-section-title">
           <Icon name="heart" />
@@ -212,19 +198,11 @@ export function Browse() {
         </h2>
       )}
       {q && <h2 className="ph-section-title">نتایج جست‌وجو</h2>}
+      {showLiveDuels && <LiveDuelCards query={q} favorites={fav ? liked : undefined} showEmpty={route.tab === "duel" || (fav && !results.length)} />}
       {catalogMode ? (
         <>
           {results[0] && <CardView card={results[0]} />}
           {tab === "duel" && results[1] && <CardView card={results[1]} />}
-          <div className="ph-actions">
-            <HubLink className="ph-plus" to={{ tab, screen: "create" }} aria-label="ایجاد چالش یا دوئل">
-              <Icon name="plus" />
-            </HubLink>
-            <HubLink className="ph-pros-link" to={{ tab, screen: "pros" }}>
-              <Icon name="people" />
-              حرفه‌ای‌ها
-            </HubLink>
-          </div>
           {tab === "challenges" && (
             <section className="ph-more">
               {drafts.map((c) => (
@@ -279,13 +257,18 @@ export function Browse() {
               بازکردن دعوت دوئل با این شناسه
             </a>
           )}
-          {ready && !results.length && !drafts.length && !people.length && !localPerson && !code && (
+          {ready && !showLiveDuels && !results.length && !drafts.length && !people.length && !localPerson && !code && (
             <p className="ph-empty">
               {fav && !q ? "هنوز چالش یا دوئلی به علاقه‌مندی‌ها اضافه نکرده‌اید." : "نتیجه‌ای پیدا نشد."}
             </p>
           )}
         </div>
       )}
+      </div>
+      <nav className="ph-actions" aria-label="اقدامات پیشرفت">
+        <HubLink className="ph-plus" to={{tab,screen:"create"}} aria-label="ایجاد چالش یا دوئل"><Icon name="plus"/></HubLink>
+        <HubLink className="ph-pros-link" to={{tab,screen:"pros"}}><Icon name="people"/>حرفه‌ای‌ها</HubLink>
+      </nav>
     </div>
   );
 }

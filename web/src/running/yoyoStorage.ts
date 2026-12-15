@@ -6,6 +6,22 @@ export type Snapshot = { active: Attempt | null; last: Result | null };
 const stateKey = "yoyo:session";
 const resultKey = (id: string) => "yoyo:finished:" + id;
 
+export async function completedShuttlesBetween(start: number, end: number) {
+  const db = await database();
+  return new Promise<boolean>((resolve,reject)=>{
+    const table=db.transaction("session").objectStore("session");
+    const cursor=table.openCursor(IDBKeyRange.bound(resultKey(""),resultKey("\uffff")));
+    cursor.onerror=()=>reject(cursor.error);
+    cursor.onsuccess=()=>{
+      const row=cursor.result;
+      if (!row) { resolve(false); return; }
+      const result:Result=row.value;
+      if (result.completed>0 && result.finishedAt>=start && result.finishedAt<end) resolve(true);
+      else row.continue();
+    };
+  });
+}
+
 // A single read/write transaction serializes phones' tabs, score confirmations, and a retried finish.
 export async function updateYoyo(event: Event): Promise<Snapshot> {
   const db = await database();

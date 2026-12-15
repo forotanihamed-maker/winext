@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { MouseEvent } from "react";
 import { openProfileMenu } from "./profile/navigation";
 import { AppHeader } from "./components/AppHeader";
+import { useInbox } from "./lib/useInbox";
 import { useSolo } from "./lib/useSolo";
 import { Dock } from "./components/Dock";
 import { Sheet } from "./components/Sheet";
@@ -14,7 +15,7 @@ import { HomeView } from "./views/HomeView";
 import { RunningView } from "./running/RunningView";
 import {
   VIEW_TITLES,
-  asset,
+  href,
   loadState,
   persist,
   readView,
@@ -44,13 +45,13 @@ export default function App() {
   const [state, setState] = useState<PreviewState>(loadState);
   const [sheet, setSheet] = useState<Exclude<SheetName, "menu"> | null>(null);
   const [toast, setToast] = useState("");
-  const [playing, setPlaying] = useState(false);
   const toastTimer = useRef<number | undefined>(undefined);
-  const audioRef = useRef<HTMLAudioElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const winnerReturnUrl = useRef<string | null>(null);
   const pageUrl = useRef(underlyingPage());
 
+  const inbox = useInbox();
+  const refreshInbox = inbox.refresh;
   const solo = useSolo(view === "calm" || view === "mind" ? view : null);
 
   const save = useCallback(function save<K extends keyof PreviewState>(
@@ -101,7 +102,7 @@ export default function App() {
         const entryState = fromActivities ? { winnerParent: true }
           : fromWinner ? { winnerGoal: true }
           : destination === "progress" ? { winextHub: true } : null;
-        history.pushState(entryState, "", next);
+        history.pushState({ ...entryState, winextPage:true }, "", next);
       }
     }
     pageUrl.current = underlyingPage();
@@ -110,6 +111,11 @@ export default function App() {
     if (target === "progress") window.dispatchEvent(new Event("winext-progress-route"));
     setSheet(null);
   }, []);
+
+  const back = useCallback((fallback: View = "home") => {
+    if (history.state?.winextPage || history.state?.winextHub) history.back();
+    else go(href(fallback), true);
+  }, [go]);
 
   const link = useCallback(
     (to: string) => ({
@@ -129,9 +135,9 @@ export default function App() {
     (name: SheetName) => {
       if (name === "menu") { openProfileMenu(); return; }
       setSheet(name);
-      if (name === "notifications") save("notificationsRead", true);
+      if (name === "notifications") void refreshInbox();
     },
-    [save],
+    [refreshInbox],
   );
 
   const closeSheet = useCallback(() => setSheet(null), []);
@@ -164,29 +170,12 @@ export default function App() {
     );
     frameRef.current?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
-    audioRef.current?.pause();
     scrollToFocusCard();
   }, [view]);
 
-  async function toggleSound() {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (!audio.paused) {
-      audio.pause();
-      return;
-    }
-    try {
-      await audio.play();
-    } catch (error) {
-      if ((error as DOMException).name !== "AbortError") {
-        announce("پخش صدا ممکن نشد. دوباره امتحان کنید.");
-      }
-    }
-  }
-
   const ctx: Ctx = useMemo(
-    () => ({ view, state, solo, save, go, link, openSheet, closeSheet, announce }),
-    [view, state, solo, save, go, link, openSheet, closeSheet, announce],
+    () => ({ view, state, solo, inbox, save, go, back, link, openSheet, closeSheet, announce }),
+    [view, state, solo, inbox, save, go, back, link, openSheet, closeSheet, announce],
   );
 
   const guestPlanner = view === "activities" || view === "personal" || view === "routines";
@@ -220,7 +209,7 @@ export default function App() {
           <AppHeader ctx={ctx} />
           <main id="main" tabIndex={-1}>
             {view === "home" && <HomeView ctx={ctx} />}
-            {view !== "home" && <CalmView ctx={ctx} playing={playing} onToggleSound={toggleSound} />}
+            {view !== "home" && <CalmView key={view} ctx={ctx} />}
           </main>
           {view === "home" && <Dock link={link} view={view} />}
         </div>
@@ -229,14 +218,6 @@ export default function App() {
       <div className="toast" role="status" aria-live="polite" data-show={toast ? "true" : undefined}>
         {toast}
       </div>
-      <audio
-        ref={audioRef}
-        src={asset("forest-rain.mp3")}
-        preload="none"
-        loop
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-      />
     </div>
   );
 }

@@ -92,7 +92,8 @@ export function GrowthPath({ en }: { en: boolean }) {
           if (entry.kind === "routine" && entry.done && entry.key.startsWith("routine:" + day + ":"))
             titles.push(entry.key.endsWith(":morning") ? (en ? "Morning routine" : "روتین صبح") : (en ? "Night routine" : "روتین شب"));
         }
-        const photo = goals.find(goal => goal.image)?.image;
+        const completedSlot=records.find(entry=>entry.kind==="slot" && entry.done && entry.photo && entry.key.startsWith("slot:"+day+":"));
+        const photo = completedSlot?.kind==="slot" ? completedSlot.photo : goals.find(goal => goal.image)?.image;
         const done = titles.length > 0;
         const dayLabel = (en ? "Day " : "روز ") + (7 - index).toLocaleString(locale);
         const dateLabel = dateFormat.format(localDate(day));

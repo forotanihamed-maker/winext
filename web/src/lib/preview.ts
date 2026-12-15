@@ -3,7 +3,6 @@ export type View = "home" | "goals" | "calm" | "mind" | "activities" | "personal
 export type PreviewState = {
   levelPercent: 70 | 50 | 13 | 1;
   favorite: boolean;
-  notificationsRead: boolean;
   meditationMinutes: number;
   focusJoined: boolean;
   dominoJoined: boolean;
@@ -31,7 +30,6 @@ export const STORAGE_KEY = "winext-preview";
 const DEFAULTS: PreviewState = {
   levelPercent: 50,
   favorite: false,
-  notificationsRead: false,
   meditationMinutes: 0,
   focusJoined: false,
   dominoJoined: false,

@@ -1,0 +1,109 @@
+.sheet[data-panel="notifications"] {
+  --inbox-inset: clamp(4px, env(safe-area-inset-bottom), 20px);
+  width: min(calc(100vw - 18px), 540px);
+  max-width: 97vw;
+  height: min(850px, calc(100dvh - var(--inbox-top, 70px) - var(--inbox-inset) - 8px));
+  max-height: 94dvh;
+  inset: clamp(0px, var(--inbox-top, 70px), 20dvh) 0 auto;
+  margin: 0 auto;
+  border: 1px solid #289fe1;
+  border-right-color: #9bd840;
+  border-radius: 20px;
+  color: #ebf9ff;
+  background: #020916 url("../../assets/progress/level-stars.webp") center / cover;
+  box-shadow: inset 2px 0 7px #1975c6, inset -2px 0 6px #65a831, 0 0 9px #2569ad80;
+}
+.sheet[data-panel="notifications"]::backdrop {
+  background: linear-gradient(transparent 0 6%, #01061125 20%, #010611db);
+  backdrop-filter: none;
+}
+.sheet[data-panel="notifications"] .sheet-inner {
+  min-height: 100%;
+  padding: clamp(8px,2.4vw,16px);
+  background: linear-gradient(115deg,#05162770,#02061720 57%,#0d240d45);
+  border-radius: inherit;
+}
+.sheet[data-panel="notifications"] .sheet-header {
+  display: grid;
+  direction: ltr;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  margin-block: 0 10px;
+}
+.sheet[data-panel="notifications"] .sheet-header form { grid-area: 1 / 1; }
+.sheet[data-panel="notifications"] .sheet-header .icon-button {
+  color: #ccfb66;
+  border: 1px solid #65984c;
+  border-radius: 13px;
+  background: linear-gradient(140deg,#183a31,#061312 72%);
+}
+.sheet[data-panel="notifications"] .sheet-header h2 {
+  grid-area: 1 / 2;
+  justify-self: center;
+  margin: 0;
+  padding: 5px 17px;
+  white-space: nowrap;
+  font-size: clamp(14px,3.8vw,22px);
+  color: #e0ffab;
+  border: 1px solid #779b37;
+  border-radius: 13px;
+  background: linear-gradient(#1b3523,#091715 56%,#152913);
+  box-shadow: inset 0 0 8px #65983180;
+}
+.winext-inbox nav, .inbox-search, .inbox-row, .inbox-person, .inbox-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.winext-inbox nav button, .inbox-search, .inbox-row, .inbox-person, .inbox-buttons > * {
+  border: 1px solid #3073a1;
+  border-radius: 12px;
+  background: linear-gradient(160deg,#102337e8,#030b18e8 70%);
+  box-shadow: inset 0 0 5px #448ec477;
+}
+.winext-inbox nav { gap: 3px; }
+.winext-inbox nav button {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25em;
+  padding: 3px 1px;
+  line-height: 1.3;
+  color: #e2ecf6;
+  font-size: clamp(10px,2.8vw,15px);
+}
+.winext-inbox nav button[aria-pressed=true] {
+  border-color: #9adb4b;
+  color: #ddff9b;
+  box-shadow: inset 0 0 7px #739b38;
+}
+.winext-inbox svg { width: 1.3em; height: 1.3em; vertical-align: middle; }
+.inbox-search { padding: 4px 10px; margin: 10px 0; color: #a6c5dc; }
+.inbox-search input { width: 100%; min-height: 34px; background: transparent; border: 0; color: white; }
+.inbox-row, .inbox-person { margin-block: 8px; min-height: 58px; padding: 7px 10px; direction: ltr; text-align: right; }
+.inbox-row > svg, .inbox-person > svg, .inbox-mark {
+  flex: none;
+  width: clamp(34px,10vw,48px);
+  height: clamp(34px,10vw,48px);
+  padding: 6px;
+  color: #c5ee53;
+  border: 1px solid #315d82;
+  border-radius: 13px;
+  background: linear-gradient(140deg,#0b3042,#05111e 72%);
+}
+.inbox-mark { display: grid; place-items: center; padding: 0; font: bold 24px/1 Arial,sans-serif; }
+.inbox-row > div { flex: 1; direction: rtl; }
+.inbox-row h4, .inbox-row p { margin: 0; }
+.inbox-row h4 { font-size: 1em; }
+.inbox-row p, .inbox-row time, .inbox-sample { color: #bed0dc; font-size: .81em; }
+.inbox-buttons { margin-top: 5px; }
+.inbox-buttons > * { color: #dbf5ff; padding: 4px 11px; }
+.inbox-buttons a { border-color: #659952; color: #dcffaf; }
+.inbox-person img { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #87b74c; object-fit: cover; }
+.inbox-person button { margin-left: auto; color: #c2f644; background: #163617; border: 1px solid #8fc94e; border-radius: 50%; width: 44px; height: 44px; }
+@media (orientation: landscape) and (max-height: 490px) {
+  .sheet[data-panel="notifications"] { inset: 4px 0 auto; height: calc(100dvh - 8px); max-height: none; }
+}

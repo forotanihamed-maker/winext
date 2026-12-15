@@ -13,11 +13,12 @@ export function AppHeader({ ctx, levelsHref, onBack, onMenuBack, closingLevels =
       {onMenuBack ? <button className="icon-button" type="button" aria-label="بازگشت به وینر" onClick={onMenuBack}><Icon name="left"/></button> :
         view === "mind" ? <a className="icon-button" aria-label="۲۱ روز تمرکز ذهن" {...link(hubUrl({ screen: "day", item: "focus", day: nextFocusDay(ctx.solo.journal), section: "mind" }))}><Icon name="menu" /></a> :
         <button className="icon-button" type="button" aria-label="منو" aria-haspopup="dialog" onClick={() => openSheet("menu")}><Icon name="menu"/></button>}
+      {isCalm && <button className="icon-button header-end page-return" type="button" aria-label="بازگشت به صفحهٔ قبل" onClick={()=>ctx.back()}><Icon name="right"/></button>}
       {!isCalm && (
         <>
           <div className="header-brand">
             <a className="wordmark" lang="en" {...link(href("home"))}>WIN<span>EXT</span><small>.app</small></a>
-            <button className="icon-button inbox-button" type="button" aria-label="صندوق پیام‌ها" aria-haspopup="dialog" data-unread={!ctx.state.notificationsRead || undefined} onClick={() => openSheet("notifications")}>
+            <button className="icon-button inbox-button" type="button" aria-label="صندوق پیام‌ها" aria-haspopup="dialog" data-unread={ctx.inbox.live && ctx.inbox.items.some(item=>!item.seen) || undefined} onClick={() => openSheet("notifications")}>
               <Icon name="heart" />
             </button>
           </div>

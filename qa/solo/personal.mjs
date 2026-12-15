@@ -34,7 +34,10 @@ try {
   await shot("17");
   await btn("✓ ثبت").click();
   await page.getByRole("dialog").waitFor({state:"hidden"});
-  await w().click();await btn("✓ انجام شد").click();
+  await w().click();
+  await page.locator('input[type=file]').setInputFiles({name:"goal.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==","base64")});
+  await page.getByAltText("عکس انجام کار").waitFor();
+  await btn("✓ انجام شد").click();
   await page.getByRole("dialog").waitFor({state:"hidden"});
   const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
   const day=tomorrow.toLocaleDateString("en-CA",{timeZone:"Asia/Tehran"});
@@ -49,8 +52,7 @@ try {
   await page.getByRole("link",{name:"اهداف",exact:true}).click();
   await btn("افزودن هدف به اهداف ۱ ماهه").click();
   await page.getByLabel("عنوان هدف").fill("هدف آزمایشی");
-  await page.locator('input[type=file]').setInputFiles({name:"goal.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==","base64")});
-  await page.getByAltText("عکس هدف").waitFor();
+  assert.equal(await page.locator('input[type=file]').count(),0);
   await btn("ذخیرهٔ هدف").click();
   await page.locator(".primary-dock").getByRole("link",{name:"نظم شخصی"}).click();
   await page.getByRole("link",{name:"باز کردن وینر"}).click();
@@ -116,5 +118,5 @@ try {
   assert.ok(await page.locator(".mind-sprout").evaluate(i=>i.complete&&i.naturalWidth>0));
   await page.locator(".calm-start").click();await btn("شروع تمرین").waitFor();
   assert.deepEqual(errors,[]);
-  console.log("Passed guest planner, daily slots, goal photo, reminders, routines, overnight sleep, offline reload and sprout CTA.");
+  console.log("Passed guest planner, daily slots and evidence photo, reminders, routines, overnight sleep, offline reload and sprout CTA.");
 } finally {await browser.close()}

@@ -13,6 +13,7 @@ export type Card = {
   subtitle: string;
   art: string;
   keywords: string;
+  duel?: { host:string; guest?:string; level:number; rounds:number; time:string; points:number };
 };
 export const catalogue: Card[] = [
   {
@@ -38,6 +39,7 @@ export const catalogue: Card[] = [
     subtitle: "تمرین شمارش شنا",
     art: push,
     keywords: "شنا سوئدی دوئل رقابت pushup",
+    duel: {host:"هلیا", guest:"آرش", level:1, rounds:3, time:"19:20", points:10},
   },
   {
     id: "plank",
@@ -46,6 +48,7 @@ export const catalogue: Card[] = [
     subtitle: "تمرین حفظ وضعیت",
     art: plank,
     keywords: "پلانک دوئل رقابت plank",
+    duel: {host:"آرش", level:50, rounds:2, time:"16:45", points:5},
   },
   {
     id: "squat",
@@ -54,6 +57,7 @@ export const catalogue: Card[] = [
     subtitle: "تمرین شمارش اسکات",
     art: squat,
     keywords: "اسکوات اسکات دوئل squat",
+    duel: {host:"پارسا", level:13, rounds:1, time:"18:00", points:5},
   },
   {
     id: "skin",

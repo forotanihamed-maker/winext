@@ -12,6 +12,13 @@ body[data-view="calm"] {
     linear-gradient(165deg, #00142165, #0b1c2c15 50%, #00151adb),
     url("../assets/forest-lake.webp") center / cover fixed, #092126;
 }
+
+body[data-view="calm"] .app-header .page-return { margin-left:auto; }
+.sound-next { flex:0 0 auto; width:clamp(32px,8cqi,42px); height:clamp(32px,8cqi,42px); }
+.sound-next svg { width:65%;height:65%; }
+.sound-card .sound-copy { min-width:0; }
+.sound-card .sound-copy span[dir="rtl"] { white-space:normal; }
+.sound-card .sound-button:disabled {opacity:.45;}
 body[data-view="calm"] .frame {
   width: min(calc(100% - 18px), 34rem);
   margin: max(10px, env(safe-area-inset-top)) auto max(12px, env(safe-area-inset-bottom));

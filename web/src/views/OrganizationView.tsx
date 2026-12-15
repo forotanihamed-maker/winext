@@ -3,6 +3,8 @@ import { Icon } from "../components/Icon";
 import { Dock } from "../components/Dock";
 import { PersonalChallenges } from "../progress/PersonalChallenges";
 import { AppHeader } from "../components/AppHeader";
+import { requestedDay } from "../personal/planner";
+import { useDiscActivity } from "../personal/useDiscActivity";
 import partnersArt from "../assets/planner/partners.jpg";
 import { href } from "../lib/preview";
 import type { ViewProps } from "../types";
@@ -21,7 +23,8 @@ export function OrganizationView({ ctx }: ViewProps) {
   const [lit, setLit] = useState<Shortcut | null>(null);
   const timeout = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timeout.current), []);
-  const day = new URLSearchParams(location.search).get("day");
+  const day = requestedDay();
+  const completed = useDiscActivity(day, ctx.view==="activities");
   const suffix = day ? "&day=" + encodeURIComponent(day) : "";
 
   function highlight(key: Shortcut) {
@@ -54,7 +57,7 @@ export function OrganizationView({ ctx }: ViewProps) {
       <div className="activity-letters" dir="ltr" role="group" aria-label="روشن کردن کادر فعالیت">
         {letterOrder.map((key, index) => (
           <button key={key} type="button" aria-label={key + "، " + activities[key].label}
-            aria-pressed={lit === key} style={{ backgroundPositionX: index * 100 / 3 + "%" }}
+            data-complete={completed[key]} aria-description={completed[key]?"فعالیت این روز انجام شد":"فعالیت این روز ثبت نشده"} aria-pressed={lit === key} style={{ backgroundPositionX: index * 100 / 3 + "%" }}
             onClick={() => highlight(key)} />
         ))}
       </div>
@@ -70,6 +73,7 @@ export function OrganizationView({ ctx }: ViewProps) {
             <image href={partnersArt} width="334" height="352" filter="url(#disc-partners-palette)" />
           </svg>
         </button>
+        <button className="icon-button page-return" type="button" aria-label="بازگشت به صفحهٔ قبل" onClick={()=>ctx.back()}><Icon name="right"/></button>
         <button className="icon-button" type="button" disabled aria-label="رکوردها">R</button>
       </div>
       {ctx.view === "activities" && <Dock link={ctx.link} view="activities"/>}

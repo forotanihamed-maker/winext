@@ -10,15 +10,25 @@ export function Sheet({ name, ctx }: { name: Exclude<SheetName, "menu"> | null; 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    const updateTop = () => {
+      const header = document.querySelector(".primary-header");
+      if (header) dialog.style.setProperty("--inbox-top", Math.round(header.getBoundingClientRect().bottom + 4) + "px");
+    };
+    if (name === "notifications") {
+      updateTop();
+      window.addEventListener("resize", updateTop);
+    }
     if (name && !dialog.open) dialog.showModal();
     else if (!name && dialog.open) dialog.close();
+    return () => window.removeEventListener("resize", updateTop);
   }, [name]);
 
   return (
     <dialog
       ref={dialogRef}
       className="sheet" data-panel={name ?? undefined}
-      aria-labelledby="sheet-title"
+      aria-label={name === "notifications" ? "صندوق پیام‌ها" : undefined}
+      aria-labelledby={name === "notifications" ? undefined : "sheet-title"}
       onClose={() => {
         if (name) ctx.closeSheet();
       }}
@@ -28,10 +38,10 @@ export function Sheet({ name, ctx }: { name: Exclude<SheetName, "menu"> | null; 
     >
       <div className="sheet-inner">
         <header className="sheet-header">
-          <h2 id="sheet-title">{name === "timer" && ctx.view === "mind" ? "تمرین رشد ذهنی" : name ? SHEET_TITLES[name] : ""}</h2>
+          <h2 id="sheet-title">{name === "timer" && ctx.view === "mind" ? "تمرین رشد ذهنی" : name === "notifications" ? "برو سراغ برد بعدی" : name ? SHEET_TITLES[name] : ""}</h2>
           <form method="dialog">
-            <button className="icon-button" type="submit" aria-label="بستن">
-              <Icon name="close" />
+            <button className="icon-button" type="submit" aria-label={name === "notifications" ? "بازگشت" : "بستن"}>
+              <Icon name={name === "notifications" ? "left" : "close"} />
             </button>
           </form>
         </header>

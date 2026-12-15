@@ -50,6 +50,8 @@ body[data-view="home"] #main { min-height: 0; min-width: 0; }
   margin-left: calc(2.2 * var(--header-unit));
 }
 .primary-header .wordmark {
+  inline-size: 5.65em;
+  white-space: nowrap;
   font-size: calc(7.35 * var(--header-unit));
   font-weight: 900;
   letter-spacing: -.025em;

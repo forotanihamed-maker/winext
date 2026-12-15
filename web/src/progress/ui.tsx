@@ -28,7 +28,7 @@ export function HubLink({
     </a>
   );
 }
-export function FavoriteButton({ item, title }: { item: string; title: string }) {
+export function FavoriteButton({ item, title, icon="heart" }: { item: string; title: string; icon?:"heart"|"bell" }) {
   const { rows, run } = useHub(),
     key = "favorite:" + item,
     selected = rows.some((e) => e.key === key);
@@ -42,7 +42,7 @@ export function FavoriteButton({ item, title }: { item: string; title: string })
         void run(() => editEntry<Favorite>(key, (prev) => (prev ? null : { key, type: "favorite", item })))
       }
     >
-      <Icon name="heart" />
+      <Icon name={icon} />
     </button>
   );
 }

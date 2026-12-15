@@ -130,19 +130,17 @@ export function DuelPrepare() {
         <a className="ph-primary" href={liveDuelUrl(own ? params : undefined)}>
           {own ? "ادامه و ثبت با حساب" : "مشاهدهٔ اتاق‌های آنلاین"}
         </a>
-        <HubLink className="ph-preview-link" to={{ tab: "duel", screen: "match", item: move }}>
-          مشاهدهٔ نمونهٔ دوئل فعال
-        </HubLink>
       </div>
     </Panel>
   );
 }
-const participantNames = ["هلیا", "آرش"] as const;
 export function DuelSpectator() {
   const { route, rows, run } = useHub(),
     move = getMove(route.item),
     card = getCard(move)!,
     key = "prediction:sample:" + move;
+  const participantNames = [card.duel!.host,card.duel!.guest!];
+  const screen = route.screen==="prepare" ? "match" : route.screen;
   const [text, setText] = useState(""),
     [edit, setEdit] = useState(false);
   const choice = rows.find((x): x is Choice => x.type === "choice" && x.key === key)?.value;
@@ -155,13 +153,13 @@ export function DuelSpectator() {
     ["discuss", "نظرات"],
   ] as const;
   return (
-    <Panel title={route.screen === "match" ? "دوئل چالشی" : "سوابق دوئل"} fallback={{ tab: "duel" }} wide>
+    <Panel title={screen === "match" ? "دوئل چالشی" : "سوابق دوئل"} fallback={{ tab: "duel" }} wide>
       <nav className="ph-four" aria-label="جزئیات رقابت">
-        {pages.map(([screen, label]) => (
+        {pages.map(([page, label]) => (
           <HubLink
-            key={screen}
-            to={{ ...route, screen }}
-            aria-current={route.screen === screen ? "page" : undefined}
+            key={page}
+            to={{ ...route, screen:page }}
+            aria-current={page === screen ? "page" : undefined}
           >
             {label}
           </HubLink>
@@ -180,7 +178,7 @@ export function DuelSpectator() {
         ))}
         <strong lang="en">VS</strong>
       </div>
-      {route.screen === "match" ? (
+      {screen === "match" ? (
         <>
           <div className="ph-box">
             <h3>
@@ -197,7 +195,7 @@ export function DuelSpectator() {
             ورود به اتاق‌های آنلاین
           </a>
         </>
-      ) : route.screen === "history" ? (
+      ) : screen === "history" ? (
         <section className="ph-box">
           <h3>سوابق دوئل‌های قبلی</h3>
           <div className="ph-grid2">
