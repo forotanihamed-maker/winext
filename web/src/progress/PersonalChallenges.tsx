@@ -5,11 +5,11 @@ import { hubUrl } from "./navigation";
 import { mediaKey, today } from "./model";
 import { useLocalFile } from "./useLocalFile";
 
-function DiscChallengeCard({ item, title, day }: { item: string; title: string; day: number }) {
+function DiscChallengeCard({ item, title, day, owner }: { item: string; title: string; day: number; owner:boolean }) {
   const { url: logo } = useLocalFile(mediaKey(item, "logo"));
   const [unreadable, setUnreadable] = useState<string>();
   return (
-    <a className="disc-challenge-card" href={hubUrl({ screen: "day", item, day })} aria-label={title} title={title}>
+    <a className="disc-challenge-card" href={hubUrl({ screen: owner ? "coach" : "day", item, day })} aria-label={title} title={title}>
       {logo && logo !== unreadable && <img src={logo} alt="" onError={() => setUnreadable(logo)} />}
       {(!logo || logo===unreadable) && <b dir="auto">{title}</b>}
       <span className="disc-challenge-play" aria-hidden="true"><Icon name="double-right"/></span>
@@ -20,10 +20,10 @@ function DiscChallengeCard({ item, title, day }: { item: string; title: string; 
 export function PersonalChallenges({ date = today(), cards = false }: { date?: string; cards?: boolean }) {
   const { rows } = useProgressData();
   const challenges = rows.flatMap((r) => {
-    if (r.type === "challenge" && r.status === "personal")
-      return [{ key: r.key, item: r.key, title: r.title, start: r.start, days: r.days }];
+    if (r.type === "challenge" && (r.status === "personal" || r.status === "prepared"))
+      return [{ key: r.key, item: r.key, title: r.title, start: r.start, days: r.days, owner:r.status === "prepared" }];
     if (r.type === "participation")
-      return [{ key: r.key, item: r.item, title: r.title, start: r.start, days: r.days }];
+      return [{ key: r.key, item: r.item, title: r.title, start: r.start, days: r.days, owner:false }];
     return [];
   });
   const active = challenges
@@ -35,7 +35,7 @@ export function PersonalChallenges({ date = today(), cards = false }: { date?: s
   if (!active.length) return null;
   if (cards) return (
     <nav className="disc-challenge-list" aria-label="چالش‌های من">
-      {active.map(({ c, day }) => <DiscChallengeCard key={c.key} item={c.item} title={c.title} day={day} />)}
+      {active.map(({ c, day }) => <DiscChallengeCard key={c.key} item={c.item} title={c.title} day={day} owner={c.owner} />)}
     </nav>
   );
   return (
@@ -48,7 +48,7 @@ export function PersonalChallenges({ date = today(), cards = false }: { date?: s
         <span />
       </header>
       {active.map(({ c, day }) => (
-        <a key={c.key} href={hubUrl({ screen: "day", item: c.item, day })}>
+        <a key={c.key} href={hubUrl({ screen: c.owner ? "coach" : "day", item: c.item, day })}>
           {c.title}
           <Icon name="left" />
         </a>

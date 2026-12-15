@@ -6,21 +6,29 @@ import type { Snapshot } from "./yoyoStorage";
 
 const id = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, "0")).join("");
 
-function scheduleBeeps(ctx: AudioContext, start: number) {
+function scheduleBeeps(ctx: AudioContext, start: number, index: number, firstSchedule: boolean) {
+  const shuttle = shuttles[index];
   const origin = ctx.currentTime + (start - Date.now()) / 1000;
-  function tone(offset: number, hz: number) {
+  const tones: OscillatorNode[] = [];
+  function tone(offset: number, hz: number, duration: number) {
     const when = origin + offset / 1000;
-    if (when < ctx.currentTime - .3) return;
+    if (when < ctx.currentTime - (firstSchedule ? 1 : 0)) return;
     const at = Math.max(when, ctx.currentTime);
     const oscillator = ctx.createOscillator(), gain = ctx.createGain();
     oscillator.frequency.value = hz;
-    gain.gain.setValueAtTime(.0001, at);
-    gain.gain.exponentialRampToValueAtTime(.14, at + .015);
-    gain.gain.exponentialRampToValueAtTime(.0001, at + .17);
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(.22, at + .012);
+    gain.gain.setValueAtTime(.22, at + duration - .045);
+    gain.gain.linearRampToValueAtTime(0, at + duration);
     oscillator.connect(gain); gain.connect(ctx.destination);
-    oscillator.start(at); oscillator.stop(at + .18);
+    oscillator.start(at); oscillator.stop(at + duration);
+    tones.push(oscillator);
   }
-  for (const shuttle of shuttles) { tone(shuttle.start, 850); tone(shuttle.turn, 1050); tone(shuttle.back, 650); }
+  // Only queue the current shuttle. A missed or stopped test must not signal another start.
+  tone(shuttle.start, 850, .32);
+  tone(shuttle.turn, 1050, .28);
+  tone(shuttle.back, 650, .42);
+  return () => { for (const oscillator of tones) oscillator.disconnect(); };
 }
 
 export function useYoyo() {
@@ -82,6 +90,34 @@ export function useYoyo() {
   const active = snapshot?.active;
   const activeId = active?.id, activeOwner = active?.owner, index = active?.index, started = active?.startedAt;
   useEffect(() => {
+    const ctx = audio.current;
+    if (!ctx || activeOwner !== owner || index === undefined || started === undefined) return;
+    let cancel: (() => void) | undefined;
+    let firstSchedule = true;
+    const syncAudio = () => {
+      if (ctx !== audio.current) return;
+      if (ctx.state !== "running") {
+        cancel?.();
+        cancel = undefined;
+        setSilent(true);
+        return;
+      }
+      if (cancel) return;
+      try {
+        cancel = scheduleBeeps(ctx, started, index, firstSchedule);
+        firstSchedule = false;
+        setSilent(false);
+      } catch {
+        closeAudio();
+        setSilent(true);
+      }
+    };
+    ctx.onstatechange = syncAudio;
+    syncAudio();
+    return () => { ctx.onstatechange = null; cancel?.(); };
+  }, [activeId, activeOwner, owner, index, started, closeAudio]);
+
+  useEffect(() => {
     if (!activeId || index === undefined || started === undefined) return;
     const own = activeOwner === owner;
     const pulse = () => {
@@ -97,18 +133,13 @@ export function useYoyo() {
     if (!snapshot || snapshot.active || owned.current || starting.current) return;
     const attemptId = id();
     starting.current = attemptId;
-    let ctx: AudioContext | null = null;
     try {
-      ctx = new AudioContext();
+      const ctx = new AudioContext();
       audio.current = ctx;
-      void ctx.resume().catch(() => { if (mounted.current && audio.current === ctx) setSilent(true); });
-      setSilent(false);
-    } catch { setSilent(true); }
+      void ctx.resume().catch(() => { if (audio.current === ctx) setSilent(true); });
+    } catch { closeAudio(); setSilent(true); }
     const state = await dispatch({ kind: "start", owner, id: attemptId });
     starting.current = null;
-    if (state?.active?.id === attemptId && audio.current && ctx === audio.current) {
-      try { scheduleBeeps(ctx, state.active.startedAt); } catch { closeAudio(); setSilent(true); }
-    }
     if (!state?.active || state.active.id !== attemptId) { owned.current = null; closeAudio(); }
   }
   const confirm = () => active && dispatch({ kind: "confirm", owner, id: active.id, index: active.index });

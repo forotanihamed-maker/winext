@@ -1,92 +1,31 @@
 import { invitationPattern, isLinkedChallenge, useChallengeAccess } from "./challengeAccess";
 import { DayStrip } from "./DayStrip";
 import { GrowthCard } from "./GrowthCard";
-import { useState } from "react";
+import { ChallengeHonors } from "./ChallengeHonors";
+import { useEffect, useState } from "react";
 import { Icon } from "../components/Icon";
 import { ProfileLink } from "../profile/ProfileLink";
 import { getCard } from "./catalog";
 import { blankList, checklistKey, fa, mediaKey, today } from "./model";
-import type { Challenge, Checklist, Choice, Participation } from "./model";
+import type { Challenge, Checklist, Participation } from "./model";
 import { editEntry } from "./storage";
 import { HubLink, Panel, SavedFile } from "./ui";
 import { useHub } from "./context";
 import introArt from "../assets/progress/intro-film.webp";
 import training from "../assets/progress/training.webp";
-import coachArt from "../assets/progress/coach.webp";
 import clubArt from "../../../mobile/assets/challenge/morning-club.webp";
-import { accountApi, RequestError } from "../account/api";
 import { roomCode } from "../duels/links";
 import { embedded, visit } from "./navigation";
 import { useLocalFile } from "./useLocalFile";
-
-function CoachSearch() {
-  const [id, setId] = useState(""),
-    [status, setStatus] = useState(""),
-    [busy, setBusy] = useState(false);
-  async function lookup() {
-    const key = id.trim();
-    if (!roomCode.test(key)) {
-      setStatus("شناسهٔ کامل عضو را وارد کنید.");
-      return;
-    }
-    if (embedded()) {
-      location.assign("/native-coach?member=" + encodeURIComponent(key));
-      return;
-    }
-    setStatus("");
-    setBusy(true);
-    try {
-      const member = await accountApi<{ id: string; displayName: string | null }>("/coach/users/" + key);
-      setStatus(member.displayName ?? member.id);
-    } catch (e) {
-      setStatus(
-        e instanceof RequestError && e.status === 403
-          ? "این جست‌وجو به حساب مربی نیاز دارد."
-          : e instanceof RequestError && e.status === 404
-          ? "عضوی با این شناسه در فهرست شما پیدا نشد."
-          : e instanceof Error
-          ? e.message
-          : "ارتباط با سرویس برقرار نشد."
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <form
-      className="ph-box"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!busy) void lookup();
-      }}
-    >
-      <label>
-        جست‌وجوی عضو با شناسه
-        <input
-          value={id}
-          dir="ltr"
-          maxLength={36}
-          required
-          onChange={(e) => {
-            setId(e.target.value);
-            setStatus("");
-          }}
-        />
-      </label>
-      <button className="ph-secondary" disabled={busy}>
-        <Icon name="search" />
-        {busy ? "در حال جست‌وجو…" : "جست‌وجوی عضو"}
-      </button>
-      {status && <p role="status">{status}</p>}
-    </form>
-  );
-}
 
 export function Intro() {
   const { route, run } = useHub(),
     card = getCard(route.item),
     [reading, setReading] = useState(false);
   const gate=useChallengeAccess(route.item);
+  useEffect(() => {
+    if (gate.live && gate.access?.coach) visit({ screen:"coach", item:route.item }, true);
+  }, [gate.live, gate.access, route.item]);
   const received=new URLSearchParams(location.search).get("inv") ?? "";
   if (!card || card.type !== "challenge")
     return (
@@ -201,14 +140,20 @@ export function Intro() {
 
 export function ChallengeDay({ challenge }: { challenge?: Challenge }) {
   const { route } = useHub();
-  return !challenge && isLinkedChallenge(route.item)
-    ? <MemberDay key={route.item} item={route.item} />
-    : <DayContent challenge={challenge} />;
+  if (!challenge && isLinkedChallenge(route.item)) return <MemberDay key={route.item} item={route.item} />;
+  if (route.screen === "honors") return <ChallengeHonors scope={route.item}/>;
+  return <DayContent challenge={challenge} />;
 }
 function MemberDay({ item }: {item: string}) {
   const gate = useChallengeAccess(item);
-  if (gate.live && gate.access?.state === "member" && roomCode.test(gate.access.viewerId) && roomCode.test(gate.access.challengeId))
-    return <DayContent reportScope={gate.access.viewerId + ":" + gate.access.challengeId} />;
+  const { route } = useHub();
+  useEffect(() => {
+    if (gate.live && gate.access?.coach) visit({ screen:"coach", item }, true);
+  }, [gate.live, gate.access, item]);
+  if (gate.live && gate.access?.state === "member" && roomCode.test(gate.access.viewerId) && roomCode.test(gate.access.challengeId)) {
+    const scope = gate.access.viewerId + ":" + gate.access.challengeId;
+    return route.screen === "honors" ? <ChallengeHonors scope={scope}/> : <DayContent reportScope={scope}/>;
+  }
   return <section className="ph-box">
     <h2>{getCard(item)?.title}</h2>
     <p role="status">{gate.error || (!gate.live ? "برای دیدن روزهای چالش وارد حساب شوید."
@@ -360,7 +305,7 @@ function DayContent({ challenge, reportScope }: { challenge?: Challenge; reportS
                 disabled={list.confirmed || !list.tasks.every((x) => x.done)}
                 onClick={() =>
                   void modify(
-                    (l) => ({ ...l, confirmed: l.tasks.length > 0 && l.tasks.every((t) => t.done) }),
+                    (l) => ({ ...l, confirmed: l.tasks.length > 0 && l.tasks.every((t) => t.done), confirmedAt: Date.now() }),
                     "چک‌لیست امروز ذخیره شد."
                   )
                 }
@@ -451,94 +396,11 @@ function DayContent({ challenge, reportScope }: { challenge?: Challenge; reportS
             {item === "morning" && route.section !== "mind" && (
               <HubLink to={{ ...route, section: "mind" }}>رشد ذهنی</HubLink>
             )}
-            <HubLink to={{ screen: "honors", item, section: "performance" }}>عکس یادگاری و عملکرد</HubLink>
-            <HubLink to={{ screen: "coach", item }}>معرفی مربی چالش</HubLink>
+            <HubLink to={{ ...route, screen: "honors" }}>عکس یادگاری و عملکرد</HubLink>
+            {challenge?.status === "prepared" && <HubLink to={{ screen: "coach", item }}>مدیریت چالش</HubLink>}
           </div>
         )}
       </section>
-    </div>
-  );
-}
-export function Coach({ challenge }: { challenge?: Challenge }) {
-  const { route, rows, run } = useHub();
-  const id = challenge?.key ?? route.item,
-    key = "announcement:" + id;
-  const [edit, setEdit] = useState(false),
-    [text, setText] = useState(
-      () => rows.find((x): x is Choice => x.key === key && x.type === "choice")?.value ?? ""
-    );
-  return (
-    <div className="ph-coach">
-      <h2>{challenge?.title || "باشگاه ۵ صبحی‌ها"}</h2>
-      <p>{challenge ? "پیش‌نویس برگزارکننده در این دستگاه" : "پیش‌نمایش داشبورد مربی"}</p>
-      <div
-        className="ph-coach-banner"
-        style={{ backgroundImage: "linear-gradient(90deg,#031226,transparent),url(" + coachArt + ")" }}
-      >
-        <strong>
-          قدرت نظم،
-          <br />
-          آغاز یک زندگی بهتر!
-        </strong>
-      </div>
-      <section className="ph-stat-grid">
-        {["شرکت‌کنندگان", "اعضای فعال", "گزارش‌های امروز", "علاقه‌مندی‌ها"].map((s) => (
-          <div key={s}>
-            <Icon name="people" />
-            <b>—</b>
-            {s}
-          </div>
-        ))}
-      </section>
-      <div className="ph-box">
-        <h3>
-          <Icon name="trophy" />
-          نفرات برتر چالش
-        </h3>
-        <p>آمار شرکت‌کنندگان پس از انتشار و اتصال حساب مربی نمایش داده می‌شود.</p>
-        <HubLink className="ph-secondary" to={{ screen: "pros", section: "organizers" }}>
-          مشاهدهٔ برگزارکنندگان
-        </HubLink>
-      </div>
-      {challenge && (
-        <div className="ph-box">
-          <h3>مدیریت چالش</h3>
-          <HubLink className="ph-secondary" to={{ screen: "public", item: id }}>
-            به‌روزرسانی ویدئو و جلسه‌ها
-          </HubLink>
-          <button onClick={() => setEdit(!edit)} className="ph-secondary">
-            پیام به اعضای چالش
-          </button>
-          {edit && (
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (
-                  text.trim() &&
-                  (await run(
-                    () => editEntry<Choice>(key, () => ({ key, type: "choice", value: text.trim() })),
-                    "پیش‌نویس پیام روی دستگاه ذخیره شد."
-                  ))
-                )
-                  setEdit(false);
-              }}
-            >
-              <label>
-                پیش‌نویس پیام
-                <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} required />
-              </label>
-              <button className="ph-primary">ذخیرهٔ پیش‌نویس</button>
-            </form>
-          )}
-        </div>
-      )}
-      <CoachSearch />
-      <HubLink className="ph-secondary" to={{ screen: "day", item: id || "morning" }}>
-        مشاهدهٔ صفحهٔ روز اول
-      </HubLink>
-      <ProfileLink className="ph-preview-link" section="developers">
-        توسعه‌دهندگان
-      </ProfileLink>
     </div>
   );
 }

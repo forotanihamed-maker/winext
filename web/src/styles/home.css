@@ -403,7 +403,7 @@ body[data-view="home"] .dock-link svg {
 
 /* Shared lens for the fifth action and the three controls below the globe. */
 @media (prefers-reduced-motion: no-preference) {
-  .dock .home-bubble::after {
+  .dock .dock-main.home-bubble::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -465,8 +465,8 @@ body[data-view="home"] .dock-link svg {
 
 @media (any-hover: hover) {
   .primary-header .icon-button:enabled:hover,
-  body[data-view="home"] :is(.dock-link, .dock-main, .pathway):enabled:hover,
-  body[data-view="home"] a:is(.dock-link, .dock-main, .pathway):hover {
+  body[data-view="home"] :is(.dock-main, .pathway):enabled:hover,
+  body[data-view="home"] a:is(.dock-main, .pathway):hover {
     border-color: #98e3ff;
     box-shadow: var(--rim), 0 0 .45em #49bdf64d;
   }

@@ -24,6 +24,7 @@ export function RunningView({ ctx, embedded = false }: { ctx: SportNavigation; e
   const speed = !paused && !signal && fresh ? active?.speedKmh : null;
   const distance = active?.trail.length ? kilometres(active.distanceM) : "--";
   const gpsText = signal || (active && !paused && !fresh ? "در انتظار موقعیت تازه…" : "");
+  const challenge = ctx.link(embedded ? "./progress.html?screen=intro&item=domino" : hubUrl({ screen: "intro", item: "domino" }));
 
   return <main className={yoyo ? "run-scene yoyo-scene" : "run-scene"} dir="rtl">
     <h1 className="sr-only">{weekly ? "سابقه و برنامهٔ هفتگی دویدن" : yoyo ? "آزمون یویو" : "دویدن"}</h1>
@@ -74,8 +75,11 @@ export function RunningView({ ctx, embedded = false }: { ctx: SportNavigation; e
       {running.error && <p className="run-feedback" role="alert">{running.error} <button onClick={() => void running.refresh()}>تلاش دوباره</button></p>}
       <aside className="run-promo" aria-label="دومینوی موفقیت">
         <span className="run-premium" lang="en" dir="ltr"><Icon name="crown" /> PREMIUM</span>
-        <div><h2>دومینوی موفقیت!</h2><p>{weekly ? "با گام‌های کوچک، هر روز بهتر از دیروز" : "با گام‌های کوچک، شخصیت حرفه‌ای بساز"}</p></div>
-        <a className="run-challenge-entry" {...ctx.link(embedded ? "./progress.html?screen=intro&item=domino" : hubUrl({ screen: "intro", item: "domino" }))}>ورود به چالش <Icon name="double-right" /></a>
+        <div>
+          <h2>{yoyo ? <a {...challenge} aria-label="ورود به چالش دومینوی موفقیت">دومینوی موفقیت!</a> : "دومینوی موفقیت!"}</h2>
+          <p>{weekly ? "با گام‌های کوچک، هر روز بهتر از دیروز" : "با گام‌های کوچک، شخصیت حرفه‌ای بساز"}</p>
+        </div>
+        {!yoyo && <a className="run-challenge-entry" {...challenge}>ورود به چالش <Icon name="double-right" /></a>}
       </aside>
     </div>
   </main>;

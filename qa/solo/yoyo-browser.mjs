@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { offlineOrigin } from "../offline-origin.mjs";
 const require = createRequire(import.meta.url);
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE ?? "playwright");
-const base = new URL(process.argv[2] ?? "http://127.0.0.1:4371/");
-if (!["localhost","127.0.0.1"].includes(base.hostname)) throw Error("Use a local build.");
+const site = await offlineOrigin(process.argv[2]);
+const { base } = site;
 const browser = process.env.TEST_WEBKIT === "1" ? await webkit.launch() :
   await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
 const btn = (p,name) => p.getByRole("button",{name,exact:true});
@@ -39,13 +40,15 @@ try {
   await page.goto(new URL("?view=run",base).href);
   await page.evaluate(()=>navigator.serviceWorker.ready);
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
-  await context.setOffline(true);
+  site.disconnect(true);
   await page.getByRole("link",{name:"آزمون یویو",exact:true}).click();
   await page.reload();
   await btn(page,"شروع آزمون").waitFor();
   await page.locator(".yoyo-launch:enabled").waitFor();
   await page.evaluate(()=>document.fonts.ready);
-  assert.ok(await page.locator(".run-menu use").evaluate(use=>use.getBBox().width>0), "offline menu icon must render");
+  assert.ok(await btn(page,"منوی ورزش").locator("use").evaluate(use=>use.getBBox().width>0), "offline menu icon must render");
+  assert.equal(await page.locator(".yoyo-stats dd").first().innerText(),"0:00");
+  assert.ok(await page.getByRole("link",{name:"ورود به چالش دومینوی موفقیت"}).isVisible());
   assert.ok(await page.locator(".yoyo-stats .yoyo-glyph").first().evaluate(async icon => {
     const url = getComputedStyle(icon).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
     if (!url || !icon.getBoundingClientRect().height) return false;
@@ -61,7 +64,9 @@ try {
       const dial=document.querySelector(".yoyo-dial").getBoundingClientRect();
       const p=document.querySelector(".yoyo-panel").getBoundingClientRect();
       const start=document.querySelector(".yoyo-launch").getBoundingClientRect();
-      return document.documentElement.scrollWidth<=innerWidth && stats.length===3 && stats[0].right<=stats[1].left+1 &&
+      const menu=document.querySelector(".run-menu").getBoundingClientRect();
+      const menuCentered=innerWidth>innerHeight || Math.abs(menu.x+menu.width/2-innerWidth/2)<2;
+      return menuCentered && document.documentElement.scrollWidth<=innerWidth && stats.length===3 && stats[0].right<=stats[1].left+1 &&
         stats[1].right<=stats[2].left+1 && dial.bottom<=stats[0].top+1 && dial.x>=p.x && start.right<=dial.right+1;
     }),"Sports panel geometry "+w);
     await capture(page,"yoyo-"+w+"x"+h);
@@ -106,4 +111,4 @@ try {
   assert.equal(end.results,2); assert.equal(end.last.completed,0); assert.equal(end.active,null);
   assert.deepEqual(errors,[]);
   console.log("Passed offline guest entry, reference-size and narrow/landscape geometry, timed confirmation, cross-tab ownership, history and interruption.");
-} finally { await browser.close(); }
+} finally { site.close(); await browser.close(); }

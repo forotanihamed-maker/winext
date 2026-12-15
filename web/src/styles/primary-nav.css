@@ -16,11 +16,13 @@
   --primary-inset:calc(var(--dock-height) + var(--dock-bottom));
 }
 
-body[data-view] .primary-dock a:is(:active,:focus-visible), body[data-view] .primary-dock .dock-link[aria-current="page"] {
+body[data-view] .primary-dock a:focus-visible, body[data-view] .primary-dock .dock-main:active {
   outline:2px solid #b7ee65; outline-offset:-2px; box-shadow:inset 0 1px 5px #d6ffe4,0 0 15px #8cd755a6;
 }
 @media (prefers-reduced-motion:no-preference) {
-  .primary-dock .dock-link[aria-current="page"],body[data-view="goals"] .primary-dock .dock-main {animation:dock-feedback 1s ease-out;}
+  .primary-dock .dock-link { transition:transform 90ms ease-out; }
+  .primary-dock .dock-link:active { transform:scale(.98); }
+  body[data-view="goals"] .primary-dock .dock-main {animation:dock-feedback 1s ease-out;}
   @keyframes dock-feedback {0%,30% {filter:brightness(1.7);box-shadow:0 0 20px #c5ff57,inset 0 0 16px #a5ed6c;}100% {filter:brightness(1);}}
 }
 .activity-page, .my-goals, .ph-root .ph-wrap:has(> .primary-header) {
@@ -51,7 +53,7 @@ body[data-view] .primary-dock .dock-link svg { width:6.5cqi; height:6.5cqi; max-
 .primary-bar .primary-dock .dock-link {
   background:linear-gradient(180deg,#abbeca59,transparent 58%,#1524331f 75%,#578bb34d),var(--control-night);
 }
-.primary-dock .dock-link[aria-current="page"] { outline:1px solid #96be536b; outline-offset:-2px; }
+.primary-dock .dock-link[aria-current="page"] { outline:1px solid #b1db7285; outline-offset:-2px; }
 .ph-root[data-primary] .ph-wrap, .my-goals { padding-bottom:calc(var(--primary-inset) + 10px); }
 @media (orientation:landscape) {
   :root {

@@ -144,6 +144,8 @@ test("three distinct accepted invitations unlock only their challenge, including
   const code = await issue(sender, first);
   const accept = (actor,inviteCode) => api(actor,"/membership/invitations/accept","POST",{inviteCode});
   const access = async id => (await api(sender,pathFor(id,"access"))).body;
+  assert.deepEqual((await api(owner,pathFor(first,"access"))).body.coach, {participantCount:0});
+  assert.equal((await access(first)).coach, undefined);
   assert.equal(await issue(sender, first), code);
   assert.equal((await api(sender,"/membership/invitations/accept","POST",{inviteCode:code,inviteeId:friend1.id})).status, 400);
   assert.equal((await accept(null,code)).status, 401);
@@ -171,6 +173,8 @@ test("three distinct accepted invitations unlock only their challenge, including
   const joined = await Promise.all([1,2].map(()=>api(sender,pathFor(first,"join"),"PUT")));
   assert.equal(joined[0].body.state, "member");
   assert.deepEqual(joined[0],joined[1]);
+  assert.deepEqual((await api(owner,pathFor(first,"access"))).body.coach, {participantCount:1});
+  assert.equal((await access(first)).coach, undefined);
   assert.equal((await api(friend2,pathFor(first,"access"))).body.state, "locked");
   const period = await grant(sender);
   await pool.query("UPDATE winext.subscription_periods SET ends_at=clock_timestamp() WHERE id=$1",[period.id]);

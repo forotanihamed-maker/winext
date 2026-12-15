@@ -18,7 +18,7 @@ export type Challenge = {
   lessons: Record<string, Lesson>;
 };
 export type DayTask = { id: string; title: string; done: boolean };
-export type Checklist = { type: "checklist"; key: string; tasks: DayTask[]; confirmed: boolean };
+export type Checklist = { type: "checklist"; key: string; tasks: DayTask[]; confirmed: boolean; confirmedAt?: number };
 export type Favorite = { type: "favorite"; key: string; item: string };
 export type Attachment = { type: "file"; key: string; name: string; mime: string; stamp: string; savedAt?: number };
 export type Opinion = { type: "opinion"; key: string; item: string; text: string; at: number };

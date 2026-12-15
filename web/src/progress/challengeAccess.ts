@@ -7,6 +7,7 @@ type Access = {
   state: "locked" | "member" | "can_join" | "history_only";
   challengeId: string;
   viewerId: string;
+  coach?: { participantCount: number };
   acceptedInvites: number;
   invitesRequired: number;
 };

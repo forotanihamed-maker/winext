@@ -120,7 +120,29 @@ try {
   await page.reload();
   await start().click();
   await page.getByRole("heading", { name: "ارسال تمرینات" }).waitFor();
-  const paid = await pageFor(owner);
+  await page.getByRole("button", { name: "افتخارات و عملکرد" }).click();
+  await page.getByRole("list", { name: "هفت روز اخیر شما" }).waitFor();
+  await page.getByRole("button", {name: "بستن", exact:true}).click();
+  await page.getByRole("heading", { name: "ارسال تمرینات" }).waitFor();
+  await page.goto(base + "?view=progress&screen=coach&item=domino");
+  await page.getByText("این بخش مختص برگزارکنندهٔ چالش است.").waitFor();
+  assert.equal(await page.locator(".coach-dash").count(), 0);
+  const coach = await pageFor(owner);
+  await coach.goto(base + "?view=progress");
+  await coach.getByRole("link", {name:"شروع چالش دومینوی موفقیت!"}).click();
+  await coach.locator(".coach-dash").waitFor();
+  assert.deepEqual(await coach.locator(".coach-stats dd").allTextContents(), ["—","۱","—","—"]);
+  await coach.getByRole("button", {name:"بازگشت"}).click();
+  await coach.locator(".ph-actions").waitFor();
+  await coach.goto(base + "?view=progress&screen=day&item=domino");
+  await coach.locator(".coach-dash").waitFor();
+  await coach.close();
+  await transaction(pool, (db) =>
+    recordPaidPeriod(db, randomUUID(), host.id, {
+      plan: "pro", startsAt: new Date(Date.now() - 60000), endsAt: new Date(Date.now() + 86400000),
+    })
+  );
+  const paid = await pageFor(host);
   await paid.goto(base + "?view=progress&screen=intro&item=domino");
   await paid.getByRole("heading", { name: /اختیاری/ }).waitFor();
   assert.equal(await paid.getByRole("button", { name: "دعوت از یک دوست" }).count(), 1);

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Icon, type IconName } from "../components/Icon";
-import { GrowthPath } from "../profile/GrowthPath";
 import { ProfileLink } from "../profile/ProfileLink";
 import { PublicCard } from "../profile/PublicCard";
 import { toPublicProfile } from "../profile/sample";
@@ -10,10 +9,9 @@ import earth from "../assets/progress/rank-earth.webp";
 import membershipArt from "../assets/progress/membership.webp";
 import productResults from "../assets/progress/store-results.webp";
 import { getCard, medalArt, medals } from "./catalog";
-import { fa, mediaKey } from "./model";
-import { HubLink, Panel, SavedFile } from "./ui";
+import { fa } from "./model";
+import { HubLink, Panel } from "./ui";
 import { useHub } from "./context";
-import { embedded } from "./navigation";
 
 import { leaderboard, organizers, samplePeople } from "./catalog";
 const sections: [string, string, IconName][] = [
@@ -129,49 +127,6 @@ function MedalGallery() {
         </Panel>
       )}
     </>
-  );
-}
-export function Honors() {
-  const { route } = useHub(),
-    [week, setWeek] = useState(false);
-  return (
-    <div className="ph-performance">
-      <h2>
-        <Icon name="star" /> افتخارات و عملکرد
-      </h2>
-      <section className="ph-box">
-        <h3>عکس یادگاری</h3>
-        <p>عکس این چالش را روی دستگاه نگه دارید.</p>
-        <SavedFile id={mediaKey(route.item || "personal", "souvenir")} accept="image" label="انتخاب عکس" />
-      </section>
-      <section className="ph-box">
-        <img className="ph-award-art" src={medalArt[1]} alt="" />
-        <h3>مدال افتخار</h3>
-        <p>نمونهٔ فایل مدال باشگاه پنج‌صبحی‌ها</p>
-        <a
-          className="ph-secondary"
-          href={
-            embedded()
-              ? "/save-medal?asset=" + encodeURIComponent(new URL(medalArt[1], location.href).pathname)
-              : medalArt[1]
-          }
-          download={embedded() ? undefined : "winext-medal.webp"}
-        >
-          <Icon name="download" />
-          دریافت نمونهٔ مدال
-        </a>
-      </section>
-      <section className="ph-box">
-        <button type="button" className="ph-secondary" aria-expanded={week} onClick={() => setWeek(!week)}>
-          <Icon name="growth" />
-          عملکرد ۷ روز گذشته
-        </button>
-        {week && <GrowthPath en={false} />}
-      </section>
-      <HubLink className="ph-preview-link" to={{ screen: "pros", section: "hall" }}>
-        تالار افتخار
-      </HubLink>
-    </div>
   );
 }
 export function Membership({onBack}: {onBack:()=>void}) {

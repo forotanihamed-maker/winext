@@ -48,8 +48,11 @@ export async function reviewReservation(pool: Pool, reviewer: string, id: string
 }
 
 export async function publicChallengeAccess(db: PoolClient, user: string, id: string, at: Date) {
-  const { rows } = await db.query<{joinedAt: Date | null; acceptedInvites: number}>(`
+  const { rows } = await db.query<{joinedAt: Date | null; acceptedInvites: number; participantCount: number | null}>(`
     SELECT m.joined_at AS "joinedAt",
+      CASE WHEN r.owner_id=$2 THEN
+        (SELECT count(*)::int FROM winext.public_challenge_members WHERE challenge_id=r.challenge_id)
+      END AS "participantCount",
       (SELECT count(*)::int FROM winext.challenge_invite_acceptances WHERE challenge_id=r.challenge_id
         AND inviter_id=$2) AS "acceptedInvites"
     FROM winext.public_challenge_reservations r
@@ -57,9 +60,10 @@ export async function publicChallengeAccess(db: PoolClient, user: string, id: st
     WHERE r.challenge_id=$1 AND r.status='approved'`, [id, user]);
   if (!rows.length) throw new AuthError(404, "challenge_not_found");
   const { plan, lastPaidEnd } = await readMembership(db, user, at);
-  const { joinedAt, acceptedInvites } = rows[0];
+  const { joinedAt, acceptedInvites, participantCount } = rows[0];
   const state = challengeAccess(plan, joinedAt, lastPaidEnd, acceptedInvites);
-  return { challengeId: id, viewerId: user, state, acceptedInvites, invitesRequired, joinedAt };
+  return { challengeId: id, viewerId: user, state, acceptedInvites, invitesRequired, joinedAt,
+    ...(participantCount === null ? {} : { coach: { participantCount } }) };
 }
 
 export async function joinPublicChallenge(pool: Pool, user: string, id: string) {
@@ -72,6 +76,7 @@ export async function joinPublicChallenge(pool: Pool, user: string, id: string) 
     if (access.state === "locked") throw new AuthError(403, "challenge_invitations_required");
     await db.query("INSERT INTO winext.public_challenge_members (challenge_id,user_id,joined_at) VALUES ($1,$2,$3)",
       [id, user, at]);
+    if (access.coach) access.coach.participantCount++;
     return { ...access, state: "member" as const, joinedAt: at };
   });
 }

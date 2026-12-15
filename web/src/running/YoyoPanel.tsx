@@ -32,7 +32,7 @@ export function YoyoPanel() {
       </div>
     </div>
     <dl className="yoyo-stats" dir="ltr">
-      <div><dt><i className="yoyo-glyph" aria-hidden="true"/><span>زمان سپری‌شده</span></dt><dd>{mmss(elapsed)}</dd></div>
+      <div><dt><i className="yoyo-glyph" aria-hidden="true"/><span>زمان سپری‌شده</span></dt><dd>{mmss(elapsed).replace(/^0(?=\d:)/, "")}</dd></div>
       <div><dt><i className="yoyo-glyph" aria-hidden="true"/><span>سطح فعلی</span></dt><dd lang="en">Level {stage}</dd></div>
       <div><dt><i className="yoyo-glyph" aria-hidden="true"/><span>رفت‌وبرگشت</span></dt><dd data-yoyo-count>{completed}</dd></div>
     </dl>
@@ -44,10 +44,10 @@ export function YoyoPanel() {
         <button type="button" className="yoyo-confirm" disabled={!canConfirm} onClick={() => void confirm()}>
           {active.confirmed ? "رفت‌وبرگشت ثبت شد" : "تأیید رسیدن به خط"}</button>
         {active.misses > 0 && <small>یک رفت‌وبرگشت تأیید نشده است.</small>}
-        {silent && <small>نشانهٔ رفت و برگشت را روی صفحه دنبال کنید.</small>}
+        {silent && <small>صدای بوق در دسترس نیست. نشانه‌های روی صفحه را دنبال کنید.</small>}
       </> : <p>آزمون در پنجرهٔ دیگری در حال اجراست.</p>}
     </div>}
-    <button className="yoyo-stop" disabled={!active || !own} onClick={() => void stop()} aria-label="پایان آزمون"><span aria-hidden="true">■</span> STOP</button>
+    <button className="yoyo-stop" disabled={!active || !own} onClick={() => void stop()} aria-label="پایان آزمون"><span aria-hidden="true"/> STOP</button>
     {!active && result && <p className="yoyo-result" role="status">{reasons[result.reason]} · {faNumber.format(result.completed)} رفت‌وبرگشت · {faNumber.format(result.completed * 40)} متر</p>}
     {error && <p role="alert">{error} <button onClick={() => void retry()}>تلاش دوباره</button></p>}
     <dialog ref={help} className="yoyo-dialog" aria-labelledby="yoyo-how">

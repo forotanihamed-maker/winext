@@ -73,7 +73,7 @@ public final class PracticeActivity extends Activity {
                     }
                     if ("/save-medal".equals(uri.getPath())) {
                         String file = uri.getQueryParameter("asset");
-                        if (file != null && file.matches("/assets/medal-1-[A-Za-z0-9_-]+[.]webp") && medalAsset == null) {
+                        if (file != null && file.matches("/assets/medal-(?:1|10)-[A-Za-z0-9_-]+[.]webp") && medalAsset == null) {
                             try {
                                 startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("image/webp")
                                     .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE, "WINEXT-medal.webp"), EXPORT_MEDAL);

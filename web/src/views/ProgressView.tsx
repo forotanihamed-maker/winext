@@ -10,12 +10,14 @@ import { openProfileMenu } from "../profile/navigation";
 import { getCard } from "../progress/catalog";
 import { Browse, CreateMenu } from "../progress/Browse";
 import { ChallengeEditor, SessionEditor } from "../progress/ChallengeEditor";
-import { ChallengeDay, Coach, Intro } from "../progress/ChallengePages";
+import { ChallengeDay, Intro } from "../progress/ChallengePages";
+import { Coach } from "../progress/Coach";
 import { FocusDay } from "../progress/FocusDay";
 import { DayRecords } from "../progress/GrowthCard";
 import { DuelNew, DuelPrepare, DuelSpectator } from "../progress/DuelPages";
-import { Honors, Membership, Professionals, Product } from "../progress/Professionals";
-import { backTo, embedded, useHubRoute } from "../progress/navigation";
+import { Membership, Professionals, Product } from "../progress/Professionals";
+import { ChallengeHonors } from "../progress/ChallengeHonors";
+import { backTo, embedded, useHubRoute, visit } from "../progress/navigation";
 import { Hub } from "../progress/context";
 import { HubLink, Panel } from "../progress/ui";
 import { useProgressData } from "../progress/storage";
@@ -82,10 +84,10 @@ export function ProgressView({ ctx }: ViewProps) {
   let body;
   if (screen === "pros") body = <Professionals />;
   else if (screen === "levels") body = null;
-  else if (screen === "honors") body = <Honors />;
+  else if (screen === "honors" && !item) body = <ChallengeHonors scope="personal" />;
   else if (screen === "membership") body = <Membership onBack={fallback} />;
   else if (item === "focus" && ["day","souvenir","growth-log"].includes(screen)) body = <FocusDay key={route.section + ":" + route.day} />;
-  else if (["day","coach","souvenir","growth-log"].includes(screen)) {
+  else if (["day","coach","honors","souvenir","growth-log"].includes(screen)) {
     const knownSample = item === "morning" || item === "domino";
     if (!knownSample && !ready) body = <p role="status">{error || "در حال خواندن چالش…"}</p>;
     else if (!knownSample && !challenge) body = <p className="ph-empty">این چالش روی این دستگاه پیدا نشد.</p>;
@@ -140,14 +142,14 @@ export function ProgressView({ ctx }: ViewProps) {
     <Hub.Provider value={{ route, rows, ready, notice, run }}>
       <main dir="rtl" className="ph-root" data-primary={screen === "browse" || screen==="favorites" || undefined}>
         <div className="ph-wrap" data-screen={screen === "souvenir" || screen === "growth-log" ? "day" : screen}>
-          {screen === "levels" ? <Levels ctx={ctx} close={fallback}/> : !full ? (
+          {screen === "levels" ? <Levels ctx={ctx} close={fallback}/> : screen === "honors" || screen === "coach" ? null : !full ? (
             <AppHeader ctx={ctx} levelsHref={"?view=progress&screen=levels&tab=" + tab}/>
           ) : <header className="ph-head" dir="ltr">
             <button
               type="button"
               className="ph-head-icon"
-              aria-label="منوی پروفایل"
-              onClick={openProfileMenu}
+              aria-label={screen === "day" && item !== "focus" ? "افتخارات و عملکرد" : "منوی پروفایل"}
+              onClick={screen === "day" && item !== "focus" ? () => visit({ ...route, screen: "honors" }) : openProfileMenu}
             >
               <Icon name="menu" />
             </button>

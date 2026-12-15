@@ -3,10 +3,16 @@ import { Icon } from "./Icon";
 import { href } from "../lib/preview";
 import type { Ctx } from "../types";
 
+// Start fetching the lazy view during the press, without delaying navigation.
+function prepareProgress() {
+  void import("../views/ProgressView").catch(() => {});
+}
+
 export function Dock({ link, view }: Pick<Ctx,"link"|"view">) {
   return createPortal(<div className="primary-bar">
     <nav className="dock primary-dock" dir="ltr" aria-label="کنترل‌های اصلی">
-      <a className="dock-link home-bubble" aria-current={view === "progress" ? "page" : undefined} {...link(href("progress"))}>
+      <a className="dock-link home-bubble" aria-current={view === "progress" ? "page" : undefined}
+        onPointerDown={prepareProgress} onFocus={prepareProgress} {...link(href("progress"))}>
         <Icon name="growth" /><span dir="rtl">پیشرفت</span>
       </a>
       <a className="dock-main home-bubble" {...link(href("home"))} aria-label="خانهٔ وینکست" aria-current={view === "home" ? "page" : undefined}>

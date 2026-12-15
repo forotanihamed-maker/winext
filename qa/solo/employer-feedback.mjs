@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 const { chromium, webkit } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE ?? "playwright");
 const base = new URL(process.argv[2] ?? "http://127.0.0.1:4383/");
 assert.ok(["localhost", "127.0.0.1"].includes(base.hostname));
@@ -35,7 +36,22 @@ try {
       await page.screenshot({ path: join(out, n + ".png") });
     }
   };
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await open("./");
+  for (const view of ["progress", "activities"]) {
+    await page.locator(`.primary-dock .dock-link[href*="${view}"]`).tap();
+    const active = page.locator(`body[data-view="${view}"] .dock-link[aria-current="page"]`);
+    await active.waitFor();
+    assert.ok(await active.evaluate(el => {
+      const style = getComputedStyle(el);
+      return style.filter === "none" && style.animationName === "none" &&
+        getComputedStyle(el, "::after").animationName === "none" &&
+        parseFloat(style.transitionDuration) <= .12;
+    }), "Side links should not flash or keep animating after navigation to " + view);
+    await page.locator(".dock-main").tap();
+    await page.locator('body[data-view="home"]').waitFor();
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await btn("صندوق پیام‌ها").click();
   await btn("دعوت‌نامه‌ها").click();
   await link("مشاهدهٔ دعوت").waitFor();
@@ -150,10 +166,19 @@ try {
       const actions = document.querySelector(".ph-actions").getBoundingClientRect();
       const search = document.querySelector(".ph-search").getBoundingClientRect();
       const results = document.querySelector(".ph-results-scroll").getBoundingClientRect();
-      return actions.bottom <= results.top && actions.left >= search.right && results.height > 0 &&
+      const dock = document.querySelector(".primary-dock").getBoundingClientRect();
+      const plus = document.querySelector(".ph-plus").getBoundingClientRect();
+      const row = getComputedStyle(document.querySelector(".ph-actions"));
+      const behind = document.elementFromPoint(results.left + 15, plus.top + plus.height / 2);
+      return search.bottom <= results.top + 1 && results.height > 0 && Math.abs(results.bottom-actions.bottom) <= 1 &&
+        behind?.closest(".ph-results-scroll") && actions.width < results.width && row.pointerEvents === "none" &&
+        actions.bottom <= dock.top + 1 && Math.abs(results.right - plus.right) < 6 &&
+        row.backgroundImage === "none" && row.backgroundColor === "rgba(0, 0, 0, 0)" &&
         Array.from(document.querySelectorAll(".ph-actions a")).every(el => {
           const style = getComputedStyle(el);
-          return style.backgroundImage === "none" && style.backgroundColor === "rgba(0, 0, 0, 0)";
+          const r = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2)) &&
+            style.backgroundImage === "none" && style.backgroundColor === "rgba(0, 0, 0, 0)";
         });
     });
     assert.ok(visible, "Transparent controls must leave the cards and search unobstructed at " + w);
@@ -173,10 +198,43 @@ try {
   await link("نظرات").click();
   await btn("نوشتن نظر").waitFor();
   await shot("paired-comments");
+  await open("?view=progress&screen=day&item=morning&day=2");
+  await btn("افتخارات و عملکرد").tap();
+  await page.locator(".honors-week li").nth(6).waitFor();
+  await shot("honors");
+  const photo = page.locator('.honors-art[data-photo="true"]');
+  await page.getByLabel("انتخاب عکس", { exact:true }).setInputFiles(
+    fileURLToPath(new URL("../../web/src/assets/progress/coach-winner.png", import.meta.url))
+  );
+  await photo.waitFor();
+  await page.reload();
+  await photo.evaluate(image => image.decode());
+  await btn("بستن").tap();
+  await page.locator(".ph-day-head").waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("day"), "2");
+  await open("?view=progress&screen=coach&item=morning");
+  await page.locator(".coach-top li").nth(4).waitFor();
+  await shot("coach");
+  await btn("مشاهده همه").tap();
+  await page.locator("dialog[open] .coach-people").waitFor();
+  await btn("بستن").click();
+  await page.locator("dialog[open]").waitFor({ state:"hidden" });
+  await page.locator(".coach-dash img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+  for (const [width,height] of [[320,568],[390,844],[844,390],[641,960],[1366,768]]) {
+    await page.setViewportSize({width,height});
+    const layout = await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const last = document.querySelector(".coach-top li:last-child").getBoundingClientRect();
+      const more = document.querySelector(".coach-top button").getBoundingClientRect();
+      return { overflow: document.documentElement.scrollWidth - innerWidth, gap: more.left - last.right };
+    });
+    assert.ok(layout.overflow <= 1 && layout.gap >= 0, "Coach layout at " + width + " " + JSON.stringify(layout));
+  }
   assert.deepEqual(errors, []);
   await ctx.close();
   console.log(
-    "PASS inbox, navigation, weekly separation, activity completion, audio, static controls across five viewports and both duel occupancy states."
+    "PASS inbox, navigation, weekly separation, activity completion, audio, floating controls, duels, challenge photos and coach layout."
   );
 } finally {
   await browser.close();

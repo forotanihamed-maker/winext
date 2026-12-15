@@ -44,9 +44,19 @@ try {
   await page.getByRole("dialog", { name: /دعوت/ }).waitFor();
   await page.goBack();
   await link("مشاهدهٔ نمونهٔ روز اول").click();
-  await link("عکس یادگاری و عملکرد").click();
-  await button("عملکرد ۷ روز گذشته").click();
-  await page.getByRole("list", { name: "هفت روز اخیر شما" }).waitFor();
+  const firstDay = page.url();
+  await button("افتخارات و عملکرد").click();
+  const week = page.getByRole("list", { name: "هفت روز اخیر شما" });
+  await week.waitFor();
+  assert.equal(await week.locator("li").count(), 7);
+  await button("دریافت فایل").click();
+  await page.getByText(/پس از ۷ روز متوالی/).waitFor();
+  await field("انتخاب عکس").setInputFiles(fileURLToPath(new URL("../../web/public/assets/mark.svg", import.meta.url)));
+  await page.locator('.honors-art[data-photo="true"]').waitFor();
+  await page.reload();
+  await page.locator('.honors-art[data-photo="true"]').waitFor();
+  await button("بستن").click();
+  await page.waitForURL(firstDay);
   await go("");
   await field("جست‌وجو در پیشرفت").fill("@parsa");
   await link("@parsa پروفایل نمونه").click();
@@ -69,6 +79,12 @@ try {
   await button("ثبت کار").click();
   await page.getByRole("checkbox", { name: "نوشیدن آب" }).check();
   await button("ثبت چک‌لیست").click();
+  await button("چک‌لیست ثبت شد").waitFor();
+  await button("افتخارات و عملکرد").click();
+  await page.locator('.honors-art[data-photo="false"]').waitFor();
+  await week.locator('li:last-child[data-done="true"]').waitFor();
+  assert.equal(await week.locator('li[data-done="true"]').count(), 1);
+  await page.keyboard.press("Escape");
   await button("چک‌لیست ثبت شد").waitFor();
   await page.reload();
   assert.ok(await page.getByRole("checkbox", { name: "نوشیدن آب" }).isChecked());
@@ -124,13 +140,35 @@ try {
   await button("تأیید و ادامه").click();
   await button("آماده‌سازی برای ارسال به پشتیبانی").click();
   await page.getByRole("heading", { name: "تمرین عمومی" }).waitFor();
+  const dashboardUrl = page.url();
+  assert.deepEqual(await page.locator(".coach-stats dd").allTextContents(), ["—","—","—","—"]);
+  await button("مشاهده همه").click();
   await field("جست‌وجوی عضو با شناسه").fill("invalid");
   await button("جست‌وجوی عضو").click();
   await page.getByText("شناسهٔ کامل عضو را وارد کنید.").waitFor();
+  await button("بستن").click();
+  const manage = page.locator(".coach-manage button");
+  await manage.first().click();
+  await field("پیش‌نویس پیام").fill("برنامهٔ امروز");
+  await button("ذخیرهٔ پیش‌نویس").click();
+  await page.getByRole("dialog").waitFor({state:"hidden"});
+  await page.reload();
+  await manage.first().click();
+  assert.equal(await field("پیش‌نویس پیام").inputValue(), "برنامهٔ امروز");
+  await button("بستن").click();
+  await manage.nth(1).click();
   await link("مشاهدهٔ صفحهٔ روز اول").click();
   await button("تمرین صبح ۱").click();
   await field("انتخاب ویدئوی تمرین").setInputFiles(clip);
   await page.locator(".ph-file-preview video").waitFor();
+  await button("افتخارات و عملکرد").click();
+  await week.locator('li:last-child[data-done="true"]').waitFor();
+  await button("بستن").click();
+  await button("تمرین صبح ۱").waitFor();
+  await page.goto(new URL("?view=activities", site.base).href);
+  await page.getByRole("navigation", {name:"چالش‌های من"}).getByRole("link", {name:"تمرین عمومی"}).click();
+  await page.waitForURL(dashboardUrl);
+  await page.locator(".coach-dash").waitFor();
   await go("&screen=intro&item=morning");
   await button("بزن بریم").click();
   await page.getByRole("heading", { name: "آموزش روز ۱" }).waitFor();
@@ -230,6 +268,37 @@ try {
   await link("مشاهدهٔ روز بعد").click();
   await page.getByRole("heading", { name: "آموزش روز ۲" }).waitFor();
   assert.ok(await page.locator(".ph-day-head img").evaluate((img) => img.complete && img.naturalWidth > 0));
+  const secondDay = page.url();
+  await button("افتخارات و عملکرد").click();
+  await week.waitFor();
+  const markDays = async (count) => {
+    await page.evaluate(async (n) => {
+      const dates = Array.from(document.querySelectorAll(".honors-week time"), el => el.dateTime);
+      await new Promise((resolve, reject) => {
+        const request = indexedDB.open("winext-personal", 1);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const tx = db.transaction("entries", "readwrite");
+          for (const date of dates.slice(0, n)) {
+            tx.objectStore("entries").put({ kind:"routine", key:"routine:" + date + ":morning", text:"صبح", done:true });
+          }
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onabort = () => reject(tx.error);
+        };
+      });
+    }, count);
+    await page.reload();
+    await page.waitForFunction(n => document.querySelectorAll('.honors-week [data-done="true"]').length === n, count);
+  };
+  await markDays(6);
+  assert.equal(await link("دریافت فایل").count(), 0);
+  await markDays(7);
+  const [medal] = await Promise.all([page.waitForEvent("download"), link("دریافت فایل").click()]);
+  assert.equal(medal.suggestedFilename(), "winext-medal.webp");
+  assert.equal(await medal.failure(), null);
+  await button("بستن").click();
+  await page.waitForURL(secondDay);
   assert.deepEqual(errors, []);
   assert.deepEqual(api, []);
   site.disconnect(false);
@@ -238,6 +307,7 @@ try {
     route.fulfill({ json: { id: memberId, displayName: "عضو آزمون" } })
   );
   await go("&screen=coach&item=morning");
+  await button("مشاهده همه").click();
   await field("جست‌وجوی عضو با شناسه").fill(memberId);
   await button("جست‌وجوی عضو").click();
   await page.getByText("عضو آزمون", { exact: true }).waitFor();

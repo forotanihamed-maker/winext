@@ -31,10 +31,11 @@ function updates() {
   if (!channel && typeof BroadcastChannel === "function") channel = new BroadcastChannel(changed);
   return channel;
 }
+type StoredImage = { bytes: ArrayBuffer; type: string };
 async function write<T extends Entry>(
   key: string,
   transform: (previous: T | undefined) => T | null,
-  media?: File | null
+  media?: File | StoredImage | null
 ) {
   const database = await db();
   await new Promise<void>((resolve, reject) => {
@@ -64,17 +65,25 @@ async function write<T extends Entry>(
 }
 export const editEntry = write;
 export async function saveFile(key: string, file: File) {
+  // Some WebKit stores stall on File writes. Buffer small photos before opening the transaction.
+  const media = file.type.startsWith("image/") && file.size <= 10 * 1024 * 1024
+    ? { bytes: await file.arrayBuffer(), type: file.type }
+    : file;
   await write<Attachment>(
     key,
     () => ({ type: "file", key, name: file.name, mime: file.type, stamp: crypto.randomUUID(), savedAt: Date.now() }),
-    file
+    media
   );
 }
 export async function readFile(key: string): Promise<Blob | undefined> {
   const database = await db();
   return new Promise((ok, no) => {
     const req = database.transaction("media").objectStore("media").get(key);
-    req.onsuccess = () => ok(req.result);
+    req.onsuccess = () => {
+      const media: Blob | StoredImage | undefined = req.result;
+      if (!media || media instanceof Blob) ok(media);
+      else ok(new Blob([media.bytes], { type: media.type }));
+    };
     req.onerror = () => no(req.error);
   });
 }
