@@ -32,7 +32,7 @@ const companionInvite = query.get("invite") ?? "";
 const afterLogin = query.get("next") === "records" ? "?view=records"
   : query.get("next") === "companions" ? "?view=companions" + (/^[a-f0-9-]{36}$/i.test(companionInvite) ? "&invite=" + companionInvite : "")
   : query.get("next") === "duels" ? "?view=duels"+duelQuery(query)
-  : query.get("next")==="challenge" && ["domino","morning"].includes(inviteItem)
+  : query.get("next")==="challenge" && (["domino","morning"].includes(inviteItem) || /^published:[a-f0-9-]{36}$/i.test(inviteItem))
     ? "?"+new URLSearchParams({view:"progress",screen:"intro",item:inviteItem,...(invitationPattern.test(inviteCode) ? {inv:inviteCode} : {})}) : "./";
 // A bookmarked guide from sign-in opens offline without fetching a private profile.
 export default function AccountEntry({ destination }: { destination: string }) {

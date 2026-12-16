@@ -4,9 +4,9 @@ type UploadTarget =
   | { method: "PUT"; path: string }
   | { method: "POST"; url: string; fields: Record<string, string> };
 
-export async function uploadEvidence(id: string, file: File, purpose: "exercise_report" | "performance_photo") {
+export async function uploadEvidence(id: string, file: File, purpose: "exercise_report" | "performance_photo" | "souvenir" | "challenge_logo" | "challenge_intro" | "challenge_lesson") {
   const contentType = file.type;
-  const isVideo = purpose === "exercise_report";
+  const isVideo = purpose !== "performance_photo" && purpose !== "challenge_logo";
   const types = isVideo
     ? ["video/mp4", "video/quicktime", "video/webm"]
     : ["image/jpeg", "image/png", "image/webp"];
@@ -38,7 +38,8 @@ export async function uploadEvidence(id: string, file: File, purpose: "exercise_
     signal: AbortSignal.timeout(10 * 60 * 1000),
   });
   if (!response.ok) throw new Error("بارگذاری فایل کامل نشد. دوباره تلاش کنید.");
-  await accountApi(route + "/complete", "POST");
+  // Inspecting a large video and moving it into private storage may exceed a normal API timeout.
+  await accountApi(route + "/complete", "POST", undefined, 10 * 60 * 1000);
 }
 
 export const activityUuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;

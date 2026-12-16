@@ -25,7 +25,8 @@ export function DayStrip({ days, lessons }: { days: number; lessons?: Record<str
             aria-current={!lessons && selected === day ? "step" : undefined}
             data-active={lessons ? !!lessons[day]?.title : undefined}
           >
-            {lessons ? <Icon name="calendar-check" /> : <b>{fa(day)}</b>}روز {fa(day)}
+            {lessons ? <>روز {fa(day)}<Icon name={lessons[day]?.title ? "calendar-check" : "camera"}/>
+              <small>{lessons[day]?.title || "آپلود ویدئو"}</small></> : <><b>{fa(day)}</b>روز {fa(day)}</>}
           </HubLink>
         );
       })}

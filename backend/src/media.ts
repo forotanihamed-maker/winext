@@ -170,6 +170,15 @@ export async function readableMedia(pool: Pool, user: string, id: string) {
       return row;
     }
     if (!row.readyAt) throw missing();
+    if (row.purpose === "souvenir" || row.purpose === "challenge_logo") {
+      const { rowCount } = await db.query(
+        `SELECT 1 FROM winext.personal_challenges c JOIN winext.users u ON u.id=$2
+         WHERE (c.logo_id=$1 OR c.souvenir_id=$1) AND c.owner_id=$3 AND c.submitted_at IS NOT NULL
+           AND c.reviewed_at IS NULL AND u.role IN ('support_admin','admin') LIMIT 1`,
+        [id,user,row.owner]
+      );
+      if (rowCount) return row;
+    }
     if (row.purpose === "exercise_report") {
       const { rowCount } = await db.query(
         `SELECT 1 FROM winext.sport_records r JOIN winext.users u ON u.id=$2
@@ -180,14 +189,17 @@ export async function readableMedia(pool: Pool, user: string, id: string) {
     }
     if (!row.challengeId) throw missing();
     const context = await db.query(
-      `SELECT r.status, u.role IN ('content_admin','admin') AS reviewer, now() AS at
+      `SELECT r.status, u.role IN ('content_admin','admin') AS reviewer, now() AS at,
+        c.intro_id=$4 OR c.logo_id=$4 AS preview, c.challenge_id IS NOT NULL AS managed
       FROM winext.public_challenge_reservations r JOIN winext.users u ON u.id=$2
-      WHERE r.challenge_id=$1 AND r.owner_id=$3 AND r.status<>'rejected'`,
-      [row.challengeId, user, row.owner]
+      LEFT JOIN winext.public_challenges c USING(challenge_id)
+      WHERE r.challenge_id=$1 AND (r.owner_id=$3 OR c.logo_id=$4) AND r.status<>'rejected'
+        AND (c.challenge_id IS NULL OR r.status='pending' OR c.expires_at>now())`,
+      [row.challengeId, user, row.owner,id]
     );
     const access = context.rows[0];
     if (!access) throw missing();
-    if (access.reviewer) return row;
+    if (access.reviewer && (!access.managed || access.status === "pending")) return row;
     if (
       access.status !== "approved" ||
       !row.releaseFrom ||
@@ -196,9 +208,14 @@ export async function readableMedia(pool: Pool, user: string, id: string) {
       access.at >= row.releaseUntil
     )
       throw missing();
-    if ((await publicChallengeAccess(db, user, row.challengeId, access.at)).state !== "member") throw missing();
+    if (!access.preview && (await publicChallengeAccess(db, user, row.challengeId, access.at)).state !== "member") throw missing();
     return row;
   });
+}
+
+async function guardPublication(db: PoolClient, id: string | null) {
+  if (id && (await db.query("SELECT 1 FROM winext.public_challenges WHERE challenge_id=$1",[id])).rowCount)
+    throw new AuthError(409,"content_review_required");
 }
 
 export async function submitMedia(pool: Pool, user: string, id: string, challenge: string | null) {
@@ -207,10 +224,16 @@ export async function submitMedia(pool: Pool, user: string, id: string, challeng
     if (row.removedAt || !row.readyAt) throw missing();
     if (!["challenge_logo", "challenge_intro", "challenge_lesson"].includes(row.purpose))
       throw new AuthError(403, "personal_media");
+    await guardPublication(db,row.challengeId);
+    await guardPublication(db,challenge);
     if (challenge !== null) {
+      if (row.purpose === "challenge_logo" &&
+          (await db.query("SELECT 1 FROM winext.personal_challenges WHERE logo_id=$1 LIMIT 1", [id])).rowCount)
+        throw new AuthError(409, "media_already_submitted");
       const target = await db.query(
         `SELECT 1 FROM winext.public_challenge_reservations
-        WHERE challenge_id=$1 AND owner_id=$2 AND status IN ('pending','approved') FOR SHARE`,
+        WHERE challenge_id=$1 AND owner_id=$2 AND status IN ('pending','approved')
+          AND NOT EXISTS(SELECT 1 FROM winext.public_challenges WHERE challenge_id=$1) FOR SHARE`,
         [challenge, user]
       );
       if (!target.rowCount) throw missing();
@@ -239,6 +262,7 @@ export async function releaseMedia(
     if (!allowed.rowCount) throw new AuthError(403, "forbidden");
     const row = await asset(db, id, undefined, true);
     if (row.removedAt || !row.readyAt || !row.challengeId) throw missing();
+    await guardPublication(db,row.challengeId);
     if (window) {
       const { rows } = await db.query(
         `SELECT m.plan FROM winext.public_challenge_reservations r
@@ -268,7 +292,16 @@ export async function releaseMedia(
 
 export async function removeMedia(pool: Pool, store: MediaStore, user: string, id: string) {
   await transaction(pool, async (db) => {
-    await asset(db, id, user, true);
+    const row = await asset(db, id, user, true);
+    if (row.challengeId && (await db.query(`SELECT 1 FROM winext.public_challenges c
+      JOIN winext.public_challenge_reservations r USING(challenge_id) WHERE c.challenge_id=$1
+      AND (r.status='pending' OR c.changes_requested OR (r.status='approved' AND c.expires_at>now()))`,
+      [row.challengeId])).rowCount) throw new AuthError(409,"content_review_required");
+    // Deleting either attachment also withdraws the other one from support.
+    await db.query(`UPDATE winext.personal_challenges SET
+      logo_id=NULLIF(logo_id,$1), souvenir_id=NULLIF(souvenir_id,$1), revision=revision+1,
+      submitted_at=NULL,reviewed_at=NULL,reviewed_by=NULL
+      WHERE owner_id=$2 AND (logo_id=$1 OR souvenir_id=$1)`, [id,user]);
     await db.query("UPDATE winext.media_assets SET removed_at=COALESCE(removed_at,now()) WHERE id=$1", [id]);
   });
   // Revoke first. A storage outage must not restore access; maintenance resumes erasure.

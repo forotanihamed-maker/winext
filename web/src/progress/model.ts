@@ -4,7 +4,7 @@ export type Lesson = { title: string; exercises: Exercise[] };
 export type Challenge = {
   type: "challenge";
   key: string;
-  mode: Mode;
+  mode: Mode | "fixed";
   title: string;
   rules: string;
   category: string;
@@ -14,8 +14,24 @@ export type Challenge = {
   hour: string;
   retention: number;
   logoRequested: boolean;
-  status: "draft" | "personal" | "prepared";
+  status: "draft" | "personal" | "prepared" | "fixed" | "publication";
+  publication?: Publication;
+  submission?: { id: string; viewerId: string; revision: number; files: Record<string,string> };
+  account?: {
+    id: string;
+    revision: number;
+    logoId: string | null;
+    souvenirId: string | null;
+    status: "private" | "submitted" | "reviewed";
+  };
+  fixed?: { id: string; viewerId: string };
   lessons: Record<string, Lesson>;
+};
+export type Publication = {
+  id: string; title: string; category: string; startsAt: string; expiresAt: string; months: number;
+  days: number; revision: number; introId: string; logoId: string | null; logoRequested: boolean;
+  owner: boolean; reviewer: boolean; joined: boolean; note: string | null;
+  status: "pending" | "approved" | "changes_requested" | "rejected" | "expired";
 };
 export type DayTask = { id: string; title: string; done: boolean };
 export type Checklist = { type: "checklist"; key: string; tasks: DayTask[]; confirmed: boolean; confirmedAt?: number };
@@ -44,10 +60,10 @@ export const today = () => {
   ].join("-");
 };
 export const blankLesson = (): Lesson => ({ title: "", exercises: [] });
-export function newChallenge(mode: Mode): Challenge {
+export function newChallenge(mode: Challenge["mode"], key = "challenge:" + crypto.randomUUID()): Challenge {
   return {
     type: "challenge",
-    key: "challenge:" + crypto.randomUUID(),
+    key,
     mode,
     title: "",
     rules: "",
@@ -70,12 +86,12 @@ export const blankList = (key: string): Checklist => ({
   tasks: [],
   confirmed: false,
 });
-export function challengeIssue(c: Challenge, hasIntro: boolean, hasFirstLesson: boolean) {
+export function challengeIssue(c: Challenge, hasIntro: boolean, hasFirstLesson: boolean, hasLogo = false) {
   if (!c.title.trim()) return "عنوان یا هدف چالش را بنویسید.";
   if (!Number.isSafeInteger(c.days) || c.days < 1) return "مدت چالش باید تعداد صحیح و مثبت روزها باشد.";
   if (c.mode === "private") return c.rules.trim() ? "" : "قوانین چالش را بنویسید.";
   if (!hasIntro) return "ویدئوی معرفی چالش را انتخاب کنید.";
-  if (!c.logoRequested) return "درخواست طراحی لوگو را در پیش‌نویس ثبت کنید.";
+  if (!c.logoRequested && !hasLogo) return "لوگو را انتخاب کنید یا درخواست طراحی لوگو بدهید.";
   if (!c.start || !c.hour) return "تاریخ و ساعت شروع را مشخص کنید.";
   if (!c.lessons["1"]?.title.trim()) return "اطلاعات جلسهٔ روز اول را تکمیل کنید.";
   if (!hasFirstLesson) return "ویدئوی جلسهٔ روز اول را انتخاب کنید.";

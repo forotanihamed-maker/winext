@@ -6,6 +6,7 @@ type HubContext = {
   route: HubRoute;
   rows: Entry[];
   ready: boolean;
+  viewerId?: string;
   notice: (message: string) => void;
   run: (job: () => Promise<void>, success?: string) => Promise<boolean>;
 };

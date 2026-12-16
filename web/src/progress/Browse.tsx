@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { publicationLabels, publicDraft } from "./publicChallenges";
 import { hasAccountSession } from "../account/api";
 import { DuelCard, LiveDuelCards } from "./DuelCards";
 import { Icon, type IconName } from "../components/Icon";
@@ -14,6 +15,7 @@ import { FavoriteButton, HubLink, Panel } from "./ui";
 import { useHub } from "./context";
 import { liveDuelUrl } from "./navigation";
 import sampleResults from "../assets/progress/store-results.webp";
+import { accountChallengesEnabled, supportLabels } from "./accountChallenges";
 
 const tabs: [Tab, string, IconName][] = [
   ["duel", "دوئل", "duel"],
@@ -21,14 +23,20 @@ const tabs: [Tab, string, IconName][] = [
   ["store", "فروشگاه", "bag"],
 ];
 export function CreateMenu() {
-  const { rows, run, ready } = useHub(),
+  const { rows, run, ready, viewerId } = useHub(),
     busy = useRef(false);
   async function create(mode: Mode) {
     if (busy.current || !ready) return;
+    if (mode === "private" && accountChallengesEnabled()) {
+      visit({ screen: "private", item: "new:" + crypto.randomUUID() });
+      return;
+    }
+    if (mode==="public" && accountChallengesEnabled() && !viewerId) return;
     busy.current = true;
     const c =
-      rows.find((x): x is Challenge => x.type === "challenge" && x.mode === mode && x.status === "draft") ??
-      newChallenge(mode);
+      rows.find((x): x is Challenge => x.type === "challenge" && x.mode === mode && x.status === "draft" &&
+        x.submission?.viewerId === viewerId && !x.submission?.revision) ??
+      (mode==="public" && viewerId ? publicDraft(viewerId) : newChallenge(mode));
     if (await run(() => editEntry<Challenge>(c.key, (old) => old ?? c))) visit({ screen: mode, item: c.key });
     busy.current = false;
   }
@@ -40,7 +48,7 @@ export function CreateMenu() {
           ایجاد چالش خصوصی
           <Icon name="left" />
         </button>
-        <button disabled={!ready} onClick={() => void create("public")}>
+        <button disabled={!ready || accountChallengesEnabled() && !viewerId} onClick={() => void create("public")}>
           <Icon name="lock" />
           ایجاد چالش عمومی<small lang="en">PRO</small>
           <Icon name="left" />
@@ -112,15 +120,22 @@ function CardView({ card }: { card: Card }) {
   );
 }
 function DraftRow({ c }: { c: Challenge }) {
-  const screen = c.status === "personal" ? "day" : c.status === "prepared" ? "coach" : c.mode;
+  const p = c.publication;
+  const screen = p ? p.status !== "approved" ? "intro" : p.owner ? "coach" : p.joined ? "day" : "intro" :
+    c.status === "personal" || c.mode === "fixed" ? "day" : c.status === "prepared" ? "coach" : c.mode;
   return (
     <div className="ph-draft-row">
       <HubLink to={{ screen, item: c.key }}>
-        <Icon name={c.mode === "private" ? "lock" : "people"} />
+        {p?.logoId && p.status!=="expired" && p.status!=="rejected" ?
+          <img className="ph-public-logo" src={"/api/media/"+p.logoId+"/content"} loading="lazy" alt=""/> :
+          <Icon name={c.mode === "private" ? "lock" : "people"} />}
         <span>
           <b>{c.title || "چالش بدون عنوان"}</b>
           <small>
-            {c.status === "personal" ? "چالش شخصی من" : c.status === "prepared" ? "آمادهٔ ارسال" : "پیش‌نویس"}{" "}
+            {p ? (p.reviewer ? "بررسی چالش عمومی" : p.owner ? publicationLabels[p.status] : p.joined ? "چالش من" : "چالش عمومی") :
+              c.fixed ? (c.start ? "چالش ثابت من" : "پیوستن به چالش ثابت") :
+              c.account ? supportLabels[c.account.status] :
+              c.status === "personal" ? "چالش شخصی من" : c.status === "prepared" ? "آمادهٔ ارسال" : "پیش‌نویس"}{" "}
             · {fa(c.days)} روز
           </small>
         </span>

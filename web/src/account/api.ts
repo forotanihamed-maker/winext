@@ -1,5 +1,21 @@
 export type Profile = { displayName: string | null; birthDate: string | null; avatarJpeg?: string | null };
 const messages: Record<string, string> = {
+  challenge_changed: "چالش در جای دیگری تغییر کرده است. صفحه را تازه کنید و دوباره ویرایش کنید.",
+  challenge_media_unavailable: "یکی از فایل‌های چالش در دسترس نیست یا در چالش دیگری استفاده شده است.",
+  invalid_calendar: "برای هر روز یک جلسه تکمیل کنید. مدت چالش نباید از دورهٔ ماندگاری بیشتر باشد.",
+  invalid_start: "تاریخ و ساعت شروع را بررسی کنید.",
+  challenge_expired: "دورهٔ این چالش تمام شده است. زمان شروع باید اصلاح شود.",
+  challenge_revision_conflict: "نسخهٔ چالش تغییر کرده است. دوباره آن را از فهرست باز کنید.",
+  challenge_logo_required: "پیش از تأیید، لوگوی طراحی‌شده را بارگذاری کنید.",
+  paid_plan_required: "ارسال چالش عمومی به اشتراک پرو یا پرو+ نیاز دارد.",
+  plus_required: "ماندگاری یک‌ساله مخصوص اشتراک پرو+ است.",
+  public_challenge_quota_reached: "سهمیهٔ ساخت چالش عمومی این ماه تمام شده است.",
+  invalid_exercises: "تعداد و نوع گزارش تمرین‌ها را بررسی کنید.",
+  media_too_long: "مدت فیلم از حد مجاز بیشتر است.",
+  support_requires_media: "برای ارسال به پشتیبانی، هم لوگو و هم فیلم یادگاری لازم است.",
+  challenge_not_found: "چالش یا روز انتخابی در دسترس نیست.",
+  invalid_challenge_days: "تعداد روزهای چالش معتبر نیست.",
+  media_busy: "سرویس بارگذاری مشغول است. کمی بعد دوباره تلاش کنید.",
   companion_unavailable: "این دعوت معتبر نیست، منقضی شده یا پیش‌تر پذیرفته شده است.",
   invalid_record: "حرکت و مقدار رکورد را بررسی کن.",
   record_media_unavailable: "ویدئوی رکورد آماده نیست یا قبلاً با مشخصات دیگری ثبت شده است.",
@@ -42,9 +58,10 @@ export async function accountApi<T>(
   path: string,
   method = "GET",
   data?: object,
+  timeoutMs = 12000,
 ): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch("/api" + path, {
       method,

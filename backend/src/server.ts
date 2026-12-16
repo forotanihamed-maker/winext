@@ -1,6 +1,7 @@
 import { attachDuelChannel } from "./duel-channel.ts";
 import { handleAccess } from "./access-http.ts";
 import { handleMembership } from "./membership-http.ts";
+import { handleChallenges } from "./challenges-http.ts";
 import { handleInbox } from "./inbox-http.ts";
 import { handleAchievements } from "./achievements-http.ts";
 import { handleAudience } from "./duel-audience.ts";
@@ -28,6 +29,10 @@ export function createApi(pool: Pool, customAuthenticate?: Authenticate,
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");
     const path = req.url?.split("?")[0] ?? "";
+    if (/^\/(?:(?:admin\/)?fixed-challenges|(?:me|admin)\/personal-challenges|(?:(?:me|admin)\/)?public-challenges)(?:\/|$)/.test(path)) {
+      await handleChallenges(req, res, pool, authenticate, path);
+      return;
+    }
     if (path === "/records" || path.startsWith("/records/") || path === "/companions" || path.startsWith("/companions/")) {
       await handleAchievements(req, res, pool, authenticate, path);
       return;

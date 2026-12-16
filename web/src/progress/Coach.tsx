@@ -87,19 +87,20 @@ const dialogs = { members:"نفرات برتر چالش", message:"ارسال پ
 
 export function Coach({ challenge }: { challenge?: Challenge }) {
   const { route } = useHub();
+  if (challenge?.publication) return <AccountCoach item={route.item} challenge={challenge}/>;
   if (challenge?.mode === "public") return <Dashboard scope={challenge.key} challenge={challenge}/>;
   if (!challenge && isLinkedChallenge(route.item)) return <AccountCoach item={route.item}/>;
   if (!challenge && route.item === "morning") return <Dashboard scope="sample-morning" sample/>;
   return <Panel title="مدیریت چالش"><p>مدیریت این چالش برای شما در دسترس نیست.</p></Panel>;
 }
 
-function AccountCoach({ item }: {item:string}) {
+function AccountCoach({ item,challenge }: {item:string;challenge?:Challenge}) {
   const gate = useChallengeAccess(item);
   if (!gate.live || gate.error || gate.access && !gate.access.coach) return <Panel title="مدیریت چالش">
     <p>{gate.error || "این بخش مختص برگزارکنندهٔ چالش است."}</p>
   </Panel>;
   if (!gate.access?.coach) return <p role="status">در حال بررسی دسترسی مربی…</p>;
-  return <Dashboard scope={gate.access.viewerId + ":" + gate.access.challengeId} count={gate.access.coach.participantCount}/>;
+  return <Dashboard scope={gate.access.viewerId + ":" + gate.access.challengeId} count={gate.access.coach.participantCount} challenge={challenge}/>;
 }
 
 function Dashboard({ scope, challenge, sample = false, count }: {
@@ -120,7 +121,7 @@ function Dashboard({ scope, challenge, sample = false, count }: {
     <header>
       <button type="button" aria-label="بازگشت" onClick={()=>backTo({tab:"challenges"})}><Icon name="left"/></button>
       <h2 dir="auto">{route.item === "morning" ? <>Club <em>5 AM</em></> : title}</h2>
-      <p>داشبورد مربی | مدیریت چالش{sample ? " · نمونه" : challenge ? " · پیش‌نویس" : ""}</p>
+      <p>داشبورد مربی | مدیریت چالش{sample ? " · نمونه" : challenge?.publication ? " · منتشرشده" : challenge ? " · پیش‌نویس" : ""}</p>
     </header>
     <div className="coach-hero coach-tile">
       <img src={sunrise} alt=""/>

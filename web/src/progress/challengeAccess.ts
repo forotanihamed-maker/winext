@@ -16,13 +16,16 @@ const configured: Record<string, string | undefined> = {
   morning: import.meta.env.VITE_MORNING_CHALLENGE_ID,
 };
 export const invitationPattern = /^WXC-[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
+function linkedId(item: string) {
+  return item.startsWith("published:") ? item.slice(10) : configured[item] ?? "";
+}
 export function isLinkedChallenge(item: string) {
-  return !embedded() && roomCode.test(configured[item] ?? "");
+  return !embedded() && roomCode.test(linkedId(item));
 }
 
 export function useChallengeAccess(item: string) {
   const live = hasAccountSession();
-  const path = isLinkedChallenge(item) ? "/membership/public-challenges/" + configured[item] : "";
+  const path = isLinkedChallenge(item) ? "/membership/public-challenges/" + linkedId(item) : "";
   const [access, setAccess] = useState<Access>();
   const [paid, setPaid] = useState<boolean>();
   const [error, setError] = useState("");

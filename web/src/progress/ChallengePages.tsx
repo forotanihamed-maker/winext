@@ -7,7 +7,8 @@ import { Icon } from "../components/Icon";
 import { ProfileLink } from "../profile/ProfileLink";
 import { getCard } from "./catalog";
 import { blankList, checklistKey, fa, mediaKey, today } from "./model";
-import type { Challenge, Checklist, Participation } from "./model";
+import type { Challenge, Checklist, Participation, Publication } from "./model";
+import { Presentation, PublicCalendar } from "./PublicChallenge";
 import { editEntry } from "./storage";
 import { HubLink, Panel, SavedFile } from "./ui";
 import { useHub } from "./context";
@@ -16,11 +17,14 @@ import training from "../assets/progress/training.webp";
 import clubArt from "../../../mobile/assets/challenge/morning-club.webp";
 import { roomCode } from "../duels/links";
 import { embedded, visit } from "./navigation";
+import { accountApi } from "../account/api";
+import { type FixedDay, refreshChallenges, supportLabels } from "./accountChallenges";
 import { useLocalFile } from "./useLocalFile";
 
-export function Intro() {
+export function Intro({publication}:{publication?:Publication}) {
   const { route, run } = useHub(),
-    card = getCard(route.item),
+    card = route.item.startsWith("published:") && isLinkedChallenge(route.item)
+      ? {id:route.item,type:"challenge" as const,title:publication?.title ?? "چالش عمومی"} : getCard(route.item),
     [reading, setReading] = useState(false);
   const gate=useChallengeAccess(route.item);
   useEffect(() => {
@@ -45,7 +49,7 @@ export function Intro() {
     : <ProfileLink section="invite" className="ph-secondary">{title}<Icon name="right"/></ProfileLink>;
   return (
     <Panel title="معرفی چالش" close={embedded() && route.section === "sport" ? () => location.assign("/") : undefined}>
-      <button
+      {publication ? <Presentation item={publication}/> : !card.id.startsWith("published:") && <button
         className="ph-film"
         aria-label="راهنمای چالش"
         aria-expanded={reading}
@@ -56,7 +60,7 @@ export function Intro() {
           <Icon name="info" />
         </span>
         <strong>{card.title}</strong>
-      </button>
+      </button>}
       {reading && (
         <div className="ph-copy">
           <h3>{card.title}</h3>
@@ -105,7 +109,7 @@ export function Intro() {
           disabled={gate.busy}
           onClick={async () => {
             if (!(await gate.join())) return;
-            if (gate.bound) { visit({screen:"day",item:card.id}); return; }
+            if (gate.bound) { visit({screen:"day",item:card.id}); if (publication) refreshChallenges(); return; }
             const item = card.id,
               key = "participation:" + item;
             if (
@@ -139,10 +143,80 @@ export function Intro() {
 }
 
 export function ChallengeDay({ challenge }: { challenge?: Challenge }) {
-  const { route } = useHub();
+  const { route,viewerId } = useHub();
+  if (challenge?.publication) {
+    const item = challenge.publication;
+    if (item.status !== "approved")
+      return <HubLink className="ph-secondary" to={{screen:"intro",item:challenge.key}}>مشاهدهٔ وضعیت چالش</HubLink>;
+    if (route.screen === "honors" && item.joined && viewerId)
+      return <ChallengeHonors scope={viewerId+":"+item.id}/>;
+    return <PublicCalendar item={item}/>;
+  }
   if (!challenge && isLinkedChallenge(route.item)) return <MemberDay key={route.item} item={route.item} />;
+  if (challenge?.fixed) {
+    if (route.screen === "honors" && challenge.start)
+      return <ChallengeHonors scope={challenge.fixed.viewerId + ":" + route.item} />;
+    return <FixedCalendar challenge={challenge} />;
+  }
   if (route.screen === "honors") return <ChallengeHonors scope={route.item}/>;
   return <DayContent challenge={challenge} />;
+}
+function CategoryMark({ category }: { category: string }) {
+  const icon = category === "رشد ذهنی" ? "growth" : category === "آرامش درونی" ? "lotus" :
+    category === "ورزش" ? "sprint" : "target";
+  return <span className="ph-category-mark" aria-hidden="true"><Icon name={icon} /></span>;
+}
+function FixedCalendar({ challenge }: { challenge: Challenge }) {
+  const { route } = useHub();
+  const path = "/fixed-challenges/" + challenge.fixed!.id;
+  const [record, setRecord] = useState<FixedDay>();
+  const [error, setError] = useState("");
+  const [joining, setJoining] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const day = Math.min(route.day, challenge.days);
+  useEffect(() => {
+    if (!challenge.start) return;
+    let active = true;
+    void accountApi<FixedDay>(path + "/days/" + day)
+      .then(data => { if (active) setRecord(data); })
+      .catch(() => { if (active) setError("خواندن فعالیت این روز ممکن نشد."); });
+    return () => { active = false; };
+  }, [path, challenge.start, day, attempt]);
+  async function join() {
+    if (joining) return;
+    setJoining(true);
+    setError("");
+    try {
+      await accountApi(path + "/join", "PUT");
+      refreshChallenges();
+    } catch {
+      setError("عضویت ثبت نشد. دوباره تلاش کنید.");
+      setJoining(false);
+    }
+  }
+  return <div className="ph-scenic">
+    <section className="ph-scenic-shell">
+      <header className="ph-day-head">
+        <CategoryMark category={challenge.category}/>
+        <div className="ph-day-heading">
+          <small>چالش ثابت وینکست</small><h2>{challenge.title}</h2>
+          <p>{challenge.category} · {fa(challenge.days)} روز</p>
+        </div>
+      </header>
+      {!challenge.start ? <button className="ph-primary" disabled={joining} onClick={join}>
+        {joining ? "در حال عضویت…" : "پیوستن به چالش"}
+      </button> : <>
+        <DayStrip days={challenge.days} />
+        <section className="ph-glass">
+          <h3>فعالیت روز {fa(day)}</h3>
+          {record ? <p dir="auto" className="ph-fixed-activity">{record.activity}</p> :
+            !error && <p role="status">در حال خواندن فعالیت…</p>}
+        </section>
+      </>}
+      {error && <p className="ph-error" role="alert">{error}
+        {challenge.start && <button onClick={()=>{setError(""); setAttempt(n=>n+1);}}>تلاش دوباره</button>}</p>}
+    </section>
+  </div>;
 }
 function MemberDay({ item }: {item: string}) {
   const gate = useChallengeAccess(item);
@@ -212,9 +286,11 @@ function DayContent({ challenge, reportScope }: { challenge?: Challenge; reportS
       <section className="ph-scenic-shell">
         <header className={"ph-day-head" + (item === "morning" && route.section === "mind" ? " with-growth" : "")}>
           {item === "morning" && route.section === "mind" ? <GrowthCard /> :
-            <img src={logo.url ?? (personal ? training : card?.art ?? clubArt)} alt="لوگوی چالش" />}
+            challenge?.account && !challenge.account.logoId ? <CategoryMark category={challenge.category}/> :
+            <img src={challenge?.account?.logoId ? "/api/media/" + challenge.account.logoId + "/content" :
+              logo.url ?? (personal ? training : card?.art ?? clubArt)} alt="لوگوی چالش" />}
           <div className="ph-day-heading">
-            <small>{personal ? "خصوصی" : challenge ? "پیش‌نویس این دستگاه" : reportScope ? "چالش عمومی" : "چالش نمونه"}</small>
+            <small>{challenge?.account ? supportLabels[challenge.account.status] : personal ? "خصوصی" : challenge ? "پیش‌نویس این دستگاه" : reportScope ? "چالش عمومی" : "چالش نمونه"}</small>
             <h2>{title}</h2>
             <p>{personal ? challenge?.rules : "هر روز برای ساختن نسخهٔ بهتر خودت"}</p>
           </div>

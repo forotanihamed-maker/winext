@@ -17,10 +17,12 @@ import { DayRecords } from "../progress/GrowthCard";
 import { DuelNew, DuelPrepare, DuelSpectator } from "../progress/DuelPages";
 import { Membership, Professionals, Product } from "../progress/Professionals";
 import { ChallengeHonors } from "../progress/ChallengeHonors";
+import { PublicationReview } from "../progress/PublicChallenge";
 import { backTo, embedded, useHubRoute, visit } from "../progress/navigation";
 import { Hub } from "../progress/context";
 import { HubLink, Panel } from "../progress/ui";
-import { useProgressData } from "../progress/storage";
+import { accountChallengesEnabled, newPersonal, refreshChallenges, useChallengeLibrary } from "../progress/accountChallenges";
+import { activityUuid } from "../achievements/api";
 import type { Challenge } from "../progress/model";
 import "../progress/progress.css";
 import "../progress/daily-program.css";
@@ -28,7 +30,9 @@ import "../progress/membership.css";
 
 export function ProgressView({ ctx }: ViewProps) {
   const route = useHubRoute(),
-    { rows, ready, error } = useProgressData(),
+    { rows, ready, error, loading, accountError, viewerId } = useChallengeLibrary(
+      route.tab === "challenges" || route.screen === "create" || !!route.q || /^(personal|fixed|new|published|draft):/.test(route.item)
+    ),
     [message, setMessage] = useState(""),
     timer = useRef(0);
   const notice = useCallback((text: string) => {
@@ -55,7 +59,9 @@ export function ProgressView({ ctx }: ViewProps) {
     [notice]
   );
   const { screen, item, tab } = route,
-    challenge = rows.find((x): x is Challenge => x.key === item && x.type === "challenge");
+    challenge = screen === "private" && item.startsWith("new:") && activityUuid.test(item.slice(4)) && accountChallengesEnabled()
+      ? newPersonal(item.slice(4))
+      : rows.find((x): x is Challenge => x.key === item && x.type === "challenge");
   const home = embedded() ? "/" : "./",
     full = ["pros", "levels", "day", "coach", "honors", "growth-log", "souvenir", "membership"].includes(screen);
   useEffect(() => {
@@ -89,8 +95,8 @@ export function ProgressView({ ctx }: ViewProps) {
   else if (item === "focus" && ["day","souvenir","growth-log"].includes(screen)) body = <FocusDay key={route.section + ":" + route.day} />;
   else if (["day","coach","honors","souvenir","growth-log"].includes(screen)) {
     const knownSample = item === "morning" || item === "domino";
-    if (!knownSample && !ready) body = <p role="status">{error || "در حال خواندن چالش…"}</p>;
-    else if (!knownSample && !challenge) body = <p className="ph-empty">این چالش روی این دستگاه پیدا نشد.</p>;
+    if (!knownSample && !challenge && (!ready || loading)) body = <p role="status">{error || "در حال خواندن چالش…"}</p>;
+    else if (!knownSample && !challenge) body = <p className="ph-empty">این چالش در دسترس نیست.</p>;
     else
       body =
         screen !== "coach" ? (
@@ -103,7 +109,7 @@ export function ProgressView({ ctx }: ViewProps) {
   if (screen === "private" || screen === "public" || screen === "session") {
     const mode = screen === "private" ? "private" : "public";
     dialog =
-      challenge?.mode === mode ? (
+      challenge?.mode === mode && !challenge.publication ? (
         screen === "session" ? (
           <SessionEditor key={item + ":" + route.day} challenge={challenge} />
         ) : (
@@ -111,11 +117,15 @@ export function ProgressView({ ctx }: ViewProps) {
         )
       ) : (
         <Panel title="چالش">
-          <p>{error || (!ready ? "در حال خواندن چالش…" : "این پیش‌نویس روی این دستگاه پیدا نشد.")}</p>
+          <p>{error || accountError || (!ready || loading ? "در حال خواندن چالش…" : "این چالش در دسترس نیست.")}</p>
         </Panel>
       );
   } else if (screen === "create") dialog = <CreateMenu />;
-  else if (screen === "intro") dialog = <Intro key={item} />;
+  else if (screen === "intro") dialog = challenge?.publication && challenge.publication.status !== "approved"
+    ? <PublicationReview id={challenge.publication.id} key={item}/>
+    : item.startsWith("published:") && !challenge && accountChallengesEnabled()
+      ? <Panel title="معرفی چالش"><p>{loading ? "در حال خواندن چالش…" : accountError || "این چالش در دسترس نیست."}</p></Panel>
+      : <Intro key={item} publication={challenge?.publication}/>;
   else if (screen === "duel-new")
     dialog = ready ? (
       <DuelNew />
@@ -139,7 +149,7 @@ export function ProgressView({ ctx }: ViewProps) {
   else if (screen === "product") dialog = <Product />;
   else if (screen === "souvenir" || screen === "growth-log") dialog = <DayRecords />;
   return (
-    <Hub.Provider value={{ route, rows, ready, notice, run }}>
+    <Hub.Provider value={{ route, rows, ready, notice, run, viewerId }}>
       <main dir="rtl" className="ph-root" data-primary={screen === "browse" || screen==="favorites" || undefined}>
         <div className="ph-wrap" data-screen={screen === "souvenir" || screen === "growth-log" ? "day" : screen}>
           {screen === "levels" ? <Levels ctx={ctx} close={fallback}/> : screen === "honors" || screen === "coach" ? null : !full ? (
@@ -168,6 +178,7 @@ export function ProgressView({ ctx }: ViewProps) {
             )}
           </header>}
           <h1 className="sr-only">پیشرفت</h1>
+          {accountError && <p role="alert" className="ph-error">{accountError} <button type="button" onClick={refreshChallenges}>تلاش دوباره</button></p>}
           {error && (
             <p role="alert" className="ph-error">
               {error}

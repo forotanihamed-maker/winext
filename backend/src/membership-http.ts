@@ -43,7 +43,7 @@ export async function handleMembership(req: IncomingMessage, res: ServerResponse
     }
     if (req.headers["transfer-encoding"] || Number(req.headers["content-length"]) > 0) await readBody(req, []);
     switch (action) {
-      case "summary": reply(200, await readMembership(pool, user, await serverTime(pool))); break;
+      case "summary": reply(200, { viewerId:user, ...await readMembership(pool, user, await serverTime(pool)) }); break;
       case "access": reply(200, await transaction(pool, async db => {
         await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY");
         return publicChallengeAccess(db, user, id, await serverTime(db));

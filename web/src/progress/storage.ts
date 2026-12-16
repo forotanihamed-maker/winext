@@ -64,6 +64,19 @@ async function write<T extends Entry>(
   updates()?.postMessage(key);
 }
 export const editEntry = write;
+export async function clearSubmittedDraft(key: string) {
+  const database = await db();
+  await new Promise<void>((resolve,reject) => {
+    const tx = database.transaction(["entries","media"],"readwrite");
+    const range = IDBKeyRange.bound("file:" + key + ":", "file:" + key + ":\uffff");
+    tx.objectStore("entries").delete(key);
+    for (const store of ["entries","media"]) tx.objectStore(store).delete(range);
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error);
+  });
+  await refresh();
+  updates()?.postMessage(key);
+}
 export async function saveFile(key: string, file: File) {
   // Some WebKit stores stall on File writes. Buffer small photos before opening the transaction.
   const media = file.type.startsWith("image/") && file.size <= 10 * 1024 * 1024

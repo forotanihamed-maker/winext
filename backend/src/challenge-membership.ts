@@ -38,6 +38,8 @@ export async function reviewReservation(pool: Pool, reviewer: string, id: string
     const { rows } = await db.query<{status: ReservationStatus}>(
       "SELECT status FROM winext.public_challenge_reservations WHERE challenge_id=$1 FOR UPDATE", [id]);
     if (!rows.length) throw new AuthError(404, "challenge_not_found");
+    if ((await db.query("SELECT 1 FROM winext.public_challenges WHERE challenge_id=$1",[id])).rowCount)
+      throw new AuthError(409, "content_review_required");
     if (rows[0].status !== decision) {
       if (rows[0].status !== "pending") throw new AuthError(409, "reservation_already_reviewed");
       await db.query(`UPDATE winext.public_challenge_reservations
@@ -57,7 +59,8 @@ export async function publicChallengeAccess(db: PoolClient, user: string, id: st
         AND inviter_id=$2) AS "acceptedInvites"
     FROM winext.public_challenge_reservations r
     LEFT JOIN winext.public_challenge_members m ON m.challenge_id=r.challenge_id AND m.user_id=$2
-    WHERE r.challenge_id=$1 AND r.status='approved'`, [id, user]);
+    WHERE r.challenge_id=$1 AND r.status='approved' AND NOT EXISTS
+      (SELECT 1 FROM winext.public_challenges WHERE challenge_id=$1 AND expires_at <= $3)`, [id, user, at]);
   if (!rows.length) throw new AuthError(404, "challenge_not_found");
   const { plan, lastPaidEnd } = await readMembership(db, user, at);
   const { joinedAt, acceptedInvites, participantCount } = rows[0];
@@ -84,7 +87,8 @@ export async function joinPublicChallenge(pool: Pool, user: string, id: string) 
 export async function issueInvitation(pool: Pool, user: string, id: string) {
   return transaction(pool, async db => {
     const eligible = await db.query(
-      "SELECT 1 FROM winext.public_challenge_reservations WHERE challenge_id=$1 AND status='approved'", [id]);
+      `SELECT 1 FROM winext.public_challenge_reservations WHERE challenge_id=$1 AND status='approved'
+       AND NOT EXISTS (SELECT 1 FROM winext.public_challenges WHERE challenge_id=$1 AND expires_at <= now())`, [id]);
     if (!eligible.rowCount) throw new AuthError(404, "challenge_not_found");
     await db.query(`INSERT INTO winext.challenge_invitations (challenge_id,inviter_id) VALUES ($1,$2)
       ON CONFLICT (challenge_id,inviter_id) DO NOTHING`, [id, user]);
@@ -99,7 +103,8 @@ export async function acceptInvitation(db: PoolClient, user: string, code: strin
   if (!token) throw new AuthError(400, "invalid_invitation");
   const { rows } = await db.query<{id: string; inviter: string}>(`SELECT i.challenge_id AS id, i.inviter_id AS inviter
     FROM winext.challenge_invitations i JOIN winext.public_challenge_reservations r USING (challenge_id)
-    WHERE i.code=$1 AND r.status='approved'`, [token[1]]);
+    WHERE i.code=$1 AND r.status='approved' AND NOT EXISTS
+      (SELECT 1 FROM winext.public_challenges WHERE challenge_id=i.challenge_id AND expires_at <= now())`, [token[1]]);
   if (!rows.length) throw new AuthError(404, "invitation_not_found");
   const { id, inviter } = rows[0];
   if (inviter === user) throw new AuthError(409, "self_invitation");

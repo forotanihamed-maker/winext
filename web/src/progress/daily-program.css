@@ -2,7 +2,17 @@
 .ph-scenic .ph-day-head.with-growth {
   display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); direction:ltr; gap:3%;
 }
-.ph-day-heading { direction:rtl; min-width:0; }
+.ph-day-heading { direction:rtl; min-width:0; overflow-wrap:anywhere; }
+.ph-fixed-activity { white-space:pre-wrap; overflow-wrap:anywhere; }
+.ph-day-head .ph-category-mark {
+  width:33%; aspect-ratio:1; display:grid; place-items:center; border-radius:50%;
+  color:#c2f875; border:2px solid #9de766; background:radial-gradient(circle at 38% 25%,#204756,#05151d 74%);
+  box-shadow:inset 0 0 12px #63e7f64a,0 0 14px #7ce76733;
+}
+.ph-day-head .ph-category-mark svg { width:55%; height:55%; }
+.ph-form .ph-checks label { display:flex; flex-direction:row; gap:10px; align-items:center; }
+.ph-form .ph-checks label input[type=checkbox] { width:22px; min-height:22px; flex:none; }
+.ph-form .ph-checks small { display:block; line-height:1.9; }
 .ph-day-heading small { display:inline-block; padding:.15em .85em; border:1px solid #61be83; border-radius:2em; background:linear-gradient(#12402f,#05231e); color:#d5ffd9; }
 .ph-scenic .ph-mind-card {
   min-width:0; border:1px solid #58c4c6; border-left-color:#8bec4e; border-radius:12px;

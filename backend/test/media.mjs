@@ -46,6 +46,9 @@ async function fixture(t, wrapStore = (store) => store) {
   t.after(async () => {
     try {
       await new Promise((resolve) => server.close(resolve));
+      await pool.query("DELETE FROM winext.personal_challenges WHERE owner_id=ANY($1::uuid[])", [users]);
+      await pool.query(`DELETE FROM winext.public_challenges WHERE challenge_id IN
+        (SELECT challenge_id FROM winext.public_challenge_reservations WHERE owner_id=ANY($1::uuid[]))`, [users]);
       await pool.query("DELETE FROM winext.media_assets WHERE owner_id=ANY($1::uuid[])", [users]);
       await pool.query("DELETE FROM winext.public_challenge_reservations WHERE owner_id=ANY($1::uuid[])", [users]);
       await pool.query("DELETE FROM winext.users WHERE id=ANY($1::uuid[])", [users]);
@@ -99,6 +102,178 @@ async function fixture(t, wrapStore = (store) => store) {
   }
   return { directory, pool, store, account, api, reserve, stage, grant };
 }
+
+test("public challenge revisions, moderation, membership, release dates and logo design", async t => {
+  const { directory, pool, account, api, grant, stage } = await fixture(t);
+  const [owner, member, admin, stranger] = await Promise.all([account("admin"), account(), account("content_admin"), account()]);
+  await Promise.all([grant(owner),grant(member)]);
+  const video = await sample(directory,"mp4",2), png = await sample(directory,"png");
+  async function ready(who,purpose) {
+    const image = purpose === "challenge_logo";
+    const entry = await stage(who,image ? png : video,image ? "image/png" : "video/mp4",purpose);
+    assert.equal((await api(who,entry.path+"/complete","POST")).status,200);
+    return entry.id;
+  }
+  async function check(user,path,status=200,body) {
+    const response = await api(user,path,body ? "PUT" : "GET",body);
+    const data = await response.json();
+    assert.equal(response.status,status,JSON.stringify(data));
+    return data;
+  }
+  const introId = await ready(owner,"challenge_intro"), first = await ready(owner,"challenge_lesson");
+  const second = await ready(owner,"challenge_lesson"), logoId = await ready(owner,"challenge_logo");
+  const designed = await ready(admin,"challenge_logo");
+  const id = randomUUID(), catalogue="/public-challenges", detail=catalogue+"/"+id;
+  const save="/me"+detail, review="/admin"+detail+"/review";
+  const spec = { title:"تمرین صبح",category:"ورزش",introId,logoId,logoRequested:false,revision:0,months:3,
+    startsAt:new Date(Date.now()-60000).toISOString(),
+    lessons:[{ title:"اول",videoId:first,exercises:[{title:"شنا",format:"video",count:2}] },
+      { title:"دوم",videoId:second,exercises:[] }] };
+  await check(stranger,save,403,spec);
+  await check(owner,save,403,{...spec,months:12});
+  await check(owner,save,400,{...spec,lessons:[]});
+  await check(owner,save,400,{...spec,logoRequested:true});
+  await check(owner,save,422,{...spec,logoId:designed});
+  await check(owner,save,422,{...spec,introId:second,lessons:spec.lessons.slice(0,1)});
+  await check(owner,save,400,{...spec,lessons:[spec.lessons[0],spec.lessons[0]]});
+  await check(owner,save,400,{...spec,lessons:[{...spec.lessons[0],exercises:[{title:"x",format:"photo",count:8}]}]});
+  assert.equal((await check(owner,"/me/membership")).quotas.publicChallenges.used,0);
+  const submits = await Promise.all([check(owner,save,200,spec),check(owner,save,200,spec)]);
+  assert.deepEqual(submits,[{id,revision:1},{id,revision:1}]);
+  assert.equal((await check(owner,"/me/membership")).quotas.publicChallenges.used,1);
+  const listed = async user => (await check(user,catalogue)).items.find(item=>item.id===id);
+  assert.equal(await listed(member),undefined);
+  assert.equal((await listed(admin)).reviewer,true);
+  assert.equal((await check(admin,detail)).lessons.length,2);
+  await check(member,detail,404);
+  await check(member,challenge(id,"join"),404,{});
+  const head = async (user,file) => (await api(user,media(file)+"/content","HEAD")).status;
+  assert.equal(await head(stranger,introId),404);
+  assert.equal(await head(admin,first),200);
+  assert.equal((await api(owner,media(first),"DELETE")).status,409);
+  assert.equal((await api(owner,media(first)+"/submission","DELETE")).status,409);
+  await check(admin,challenge(id,"decision"),409,{decision:"approved"});
+  const approve={revision:1,decision:"approved"};
+  await check(member,review,403,approve);
+  await check(owner,review,403,approve);
+  await check(admin,review,400,{revision:1,decision:"changes_requested"});
+  await check(admin,review,200,{revision:1,decision:"changes_requested",note:"تغییر لوگو"});
+  assert.equal((await check(owner,detail)).note,"تغییر لوگو");
+  assert.equal(await head(admin,first),404);
+  assert.equal((await check(owner,"/me/membership")).quotas.publicChallenges.used,0);
+  await check(owner,save,409,{...spec,title:"تغییر"});
+  await check(owner,save,200,{...spec,revision:1,logoId:null,logoRequested:true});
+  await check(admin,review,409,approve);
+  await check(admin,review,422,{...approve,revision:2});
+  await check(admin,review,422,{...approve,revision:2,logoId});
+  const publish={...approve,revision:2,logoId:designed};
+  await Promise.all([check(admin,review,200,publish),check(admin,review,200,publish)]);
+  await check(admin,review,409,{revision:2,decision:"rejected",note:"نه"});
+  assert.equal((await listed(member)).status,"approved");
+  assert.equal((await check(member,detail)).lessons.length,0);
+  assert.equal(await head(member,introId),200);
+  assert.equal(await head(stranger,designed),200);
+  assert.equal(await head(admin,second),404);
+  assert.equal(await head(member,first),404);
+  await check(member,challenge(id,"join"),200,{});
+  assert.equal((await check(member,detail)).lessons[0].exercises[0].count,2);
+  assert.equal(await head(member,first),200);
+  assert.equal(await head(member,second),404);
+  assert.equal((await check(owner,detail)).access.coach.participantCount,1);
+  assert.equal((await api(admin,media(second)+"/publication","DELETE")).status,409);
+  await pool.query("UPDATE winext.public_challenges SET expires_at=now()-interval '1 second' WHERE challenge_id=$1",[id]);
+  assert.equal(await listed(member),undefined);
+  await check(member,detail,404);
+  await check(stranger,challenge(id,"invitation"),404,{});
+  assert.equal((await check(owner,detail)).status,"expired");
+  assert.equal(await head(member,introId),404);
+  assert.equal((await api(owner,media(first),"DELETE")).status,204);
+  const another = randomUUID();
+  const later = { ...spec, introId:await ready(owner,"challenge_intro"), lessons:[
+    { title:"جلسه",videoId:await ready(owner,"challenge_lesson"),exercises:[] },
+  ] };
+  await check(owner,"/me/public-challenges/"+another,200,later);
+  const finalReview = "/admin/public-challenges/"+another+"/review";
+  const decisions=await Promise.all(["rejected","changes_requested"].map(decision=>
+    api(admin,finalReview,"PUT",{decision,revision:1,note:"تصویر نامناسب"})));
+  assert.deepEqual(decisions.map(r=>r.status).sort(),[200,409]);
+  const reviewed=await check(owner,"/public-challenges/"+another);
+  assert.ok(["rejected","changes_requested"].includes(reviewed.status));
+  assert.equal((await check(owner,"/me/membership")).quotas.publicChallenges.used,1);
+  if (reviewed.status==="changes_requested") {
+    await check(owner,"/me/public-challenges/"+another,200,{...later,revision:1});
+    await check(admin,finalReview,200,{decision:"rejected",revision:2,note:"تصویر نامناسب"});
+  }
+  const terminal=await check(owner,"/public-challenges/"+another);
+  assert.equal(terminal.status,"rejected");
+  await check(owner,"/me/public-challenges/"+another,409,{...later,revision:terminal.revision});
+  assert.equal((await api(owner,media(later.introId),"DELETE")).status,204);
+  await transaction(pool,db=>recordPaidPeriod(db,randomUUID(),stranger.id,
+    {plan:"plus",startsAt:new Date(Date.now()-day),endsAt:new Date(Date.now()+day)}));
+  const yearlyId=randomUUID();
+  const yearly={...spec,months:12,logoId:await ready(stranger,"challenge_logo"),
+    introId:await ready(stranger,"challenge_intro"),startsAt:new Date(Date.now()+day).toISOString(),
+    lessons:[{ title:"جلسه",videoId:await ready(stranger,"challenge_lesson"),exercises:[] }]};
+  await check(stranger,"/me/public-challenges/"+yearlyId,200,yearly);
+  await check(admin,"/admin/public-challenges/"+yearlyId+"/review",200,approve);
+  const future=await check(member,"/public-challenges/"+yearlyId);
+  assert.ok([365,366].includes((Date.parse(future.expiresAt)-Date.parse(future.startsAt))/day));
+  await check(member,challenge(yearlyId,"join"),200,{});
+  assert.equal(await head(member,yearly.introId),200);
+  assert.equal(await head(member,yearly.lessons[0].videoId),404);
+});
+
+test("personal challenge support can only read the explicitly sent, unreviewed revision", async t => {
+  const { directory, account, api, stage } = await fixture(t);
+  const [owner, other, support, content] = await Promise.all([account(), account(), account("support_admin"), account("content_admin")]);
+  const logo = await stage(owner, await sample(directory, "png"), "image/png", "challenge_logo");
+  const video = await stage(owner, await sample(directory, "mp4", 180), "video/mp4", "souvenir");
+  const long = await stage(owner, await sample(directory, "mp4", 181), "video/mp4", "souvenir");
+  assert.equal((await api(owner, long.path + "/complete", "POST")).status, 422);
+  const path = "/me/personal-challenges/" + randomUUID();
+  const queue = "/admin/personal-challenges";
+  const review = path.replace("/me/", "/admin/") + "/review";
+  const data = { goal:"آرامش", rules:"هر روز", category:"آرامش درونی", level:"مبتدی", days:7, logoId:logo.id, souvenirId:video.id };
+  assert.equal((await api(owner,path,"PUT",data)).status,422);
+  for (const file of [logo,video]) assert.equal((await api(owner,file.path+"/complete","POST")).status,200);
+  assert.equal((await api(other,path,"PUT",data)).status,422);
+  assert.equal((await api(owner,path,"PUT",{...data,logoId:video.id,souvenirId:logo.id})).status,422);
+  assert.equal((await api(owner,path,"PUT",{...data,souvenirId:long.id})).status,422);
+  assert.equal((await api(owner,path,"PUT",{...data,logoId:null,sendToSupport:true})).status,400);
+  const saved = await (await api(owner,path,"PUT",data)).json();
+  assert.equal(saved.status,"private");
+  assert.equal((await api(owner,logo.path+"/submission","PUT",{challengeId:randomUUID()})).status,409);
+  const file = video.path + "/content";
+  assert.equal((await api(support,file)).status,404);
+  assert.equal((await api(content,queue)).status,403);
+  const send = {...data,revision:saved.revision,sendToSupport:true};
+  const [sent,again] = await Promise.all([1,2].map(async()=> (await api(owner,path,"PUT",send)).json()));
+  assert.equal(sent.status,"submitted");
+  assert.deepEqual(sent,again);
+  assert.equal(sent.revision,2);
+  assert.ok((await (await api(support,queue)).json()).items.some(x=>x.id===saved.id));
+  assert.equal((await api(support,file,"GET",undefined,{range:"bytes=0-1"})).status,206);
+  assert.equal((await api(support,logo.path+"/content","HEAD")).status,200);
+  for(const user of [other,content,null]) assert.equal((await api(user,file)).status,user?404:401);
+  assert.equal((await api(owner,review,"PUT",{revision:2})).status,403);
+  assert.equal((await api(owner,path,"PUT",{...data,revision:2})).status,200);
+  assert.equal((await api(support,review,"PUT",{revision:2})).status,404);
+  assert.equal((await api(support,file)).status,404);
+  assert.equal((await api(owner,path,"PUT",send)).status,409);
+  const newSend = {...send,revision:3};
+  assert.equal((await api(owner,path,"PUT",newSend)).status,200);
+  assert.equal((await api(support,review,"PUT",{revision:2})).status,404);
+  for(let i=0;i<2;i++) assert.equal((await api(support,review,"PUT",{revision:4})).status,200);
+  assert.equal((await (await api(owner,path,"PUT",newSend)).json()).status,"reviewed");
+  assert.equal((await api(support,file)).status,404);
+  assert.equal((await api(owner,file,"HEAD")).status,200);
+  assert.equal((await api(owner,path,"PUT",{...newSend,revision:4,goal:"هدف دوم"})).status,200);
+  assert.equal((await api(owner,logo.path,"DELETE")).status,204);
+  assert.equal((await api(support,file)).status,404);
+  const changed = await (await api(owner,path)).json();
+  assert.equal(changed.logoId,null);
+  assert.equal(changed.status,"private");
+});
 
 test("private photo: real sessions, repeated completion, no shared URL and correct byte ranges", async (t) => {
   const { directory, account, api, stage } = await fixture(t);

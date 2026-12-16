@@ -48,12 +48,14 @@ export function FavoriteButton({ item, title, icon="heart" }: { item: string; ti
 }
 export function Panel({
   title,
+  variant,
   children,
   wide = false,
   close,
   fallback,
 }: {
   title: string;
+  variant?: "public" | "session";
   children: ReactNode;
   wide?: boolean;
   close?: () => void;
@@ -76,6 +78,7 @@ export function Panel({
     <dialog
       ref={dialog}
       className={"ph-dialog" + (wide ? " ph-wide" : "")}
+      data-editor={variant}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();
@@ -86,8 +89,9 @@ export function Panel({
         <button type="button" aria-label="بستن" onClick={dismiss}>
           <Icon name="close" />
         </button>
-        <h2>{title}</h2>
-        <Icon name="bolt" />
+        <h2>{title}{variant && <Icon name={variant==="public" ? "people" : "calendar-check"}/>}</h2>
+        {variant==="public" ? <span className="ph-editor-pro" dir="ltr"><Icon name="crown"/> PRO</span>
+          : variant!=="session" && <Icon name="bolt" />}
       </header>
       {children}
     </dialog>
@@ -98,15 +102,33 @@ export function SavedFile({
   limits,
   accept,
   label,
+  accountFile,
+  remoteId,
+  onSaved,
+  onBusy,
 }: {
   id: string;
   limits?: number;
+  remoteId?: string;
+  onSaved?: () => Promise<void>;
+  onBusy?: (value:boolean) => void;
   accept: "image" | "video";
   label: string;
+  accountFile?: {
+    savedId: string | null;
+    selected?: File;
+    choose: (file: File) => void;
+    busy: (value: boolean) => void;
+  };
 }) {
   const { run, notice } = useHub(),
     { entry, url } = useLocalFile(id);
   const [busy, setBusy] = useState(false);
+  const [preview,setPreview] = useState("");
+  const selected = accountFile?.selected;
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  const saved = accountFile?.savedId ?? (!entry ? remoteId : undefined);
+  const source = (accountFile ? preview : url) || (saved ? "/api/media/" + saved + "/content" : "");
   async function select(file: File | undefined) {
     if (!file || busy) return;
     if (!file.type.startsWith(accept + "/")) {
@@ -114,6 +136,8 @@ export function SavedFile({
       return;
     }
     setBusy(true);
+    accountFile?.busy(true);
+    onBusy?.(true);
     await run(async () => {
       if (limits && accept === "video") {
         const video = document.createElement("video"),
@@ -132,7 +156,7 @@ export function SavedFile({
             };
             video.src = src;
           });
-          if (!Number.isFinite(duration) || duration > limits + 0.1)
+          if (!Number.isFinite(duration) || duration <= 0 || duration > (accountFile ? limits : limits + 0.1))
             throw Error("مدت ویدئو از حد مجاز این بخش بیشتر است.");
         } finally {
           video.removeAttribute("src");
@@ -140,9 +164,17 @@ export function SavedFile({
           URL.revokeObjectURL(src);
         }
       }
-      await saveFile(id, file);
-    }, "فایل روی این دستگاه ذخیره شد.");
+      if (accountFile) {
+        accountFile.choose(file);
+        setPreview(URL.createObjectURL(file));
+      } else {
+        await saveFile(id, file);
+        await onSaved?.();
+      }
+    }, accountFile ? undefined : "فایل روی این دستگاه ذخیره شد.");
     setBusy(false);
+    accountFile?.busy(false);
+    onBusy?.(false);
   }
   return (
     <div className="ph-upload">
@@ -161,15 +193,15 @@ export function SavedFile({
           }}
         />
       </label>
-      {entry && (
+      {(source || (!accountFile && entry)) && (
         <div className="ph-file-preview">
-          {url &&
+          {source &&
             (accept === "image" ? (
-              <img src={url} alt={label} />
+              <img src={source} alt={label} />
             ) : (
-              <video src={url} controls playsInline preload="none" />
+              <video src={source} controls playsInline preload="none" />
             ))}
-          <small dir="auto">{entry.name}</small>
+          <small dir="auto">{selected?.name ?? entry?.name ?? "ذخیره‌شده در حساب"}</small>
         </div>
       )}
     </div>
